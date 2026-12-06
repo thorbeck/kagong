@@ -6,7 +6,7 @@ A lightweight, privacy-first network security auditor for travellers, developers
 
 Public networks should be treated as untrusted infrastructure, not necessarily malicious infrastructure.
 
-SSIDious helps users understand their current network connection, evaluate their device's security posture and identify actionable improvements without encouraging paranoia or providing false assurances.
+kagong helps users understand their current network connection, evaluate their device's security posture and identify actionable improvements without encouraging paranoia or providing false assurances.
 
 The objective is informed awareness, not absolute security.
 
@@ -25,7 +25,7 @@ The objective is informed awareness, not absolute security.
 
 ## Non-goals
 
-SSIDious is not:
+kagong is not:
 
 - A penetration-testing toolkit.
 - A vulnerability scanner for other devices.
@@ -199,3 +199,25 @@ Additional platforms, historical reports, continuous monitoring, remediation and
 ## Guiding principle
 
 Trust the evidence, not the network.
+
+## MVP usage
+
+The MVP runs with Windows PowerShell 5.1 or later. It does not require administrator privileges.
+
+```powershell
+powershell.exe -NoProfile -File .\scripts\Invoke-SSIDious.ps1
+```
+
+Create a JSON or HTML report:
+
+```powershell
+powershell.exe -NoProfile -File .\scripts\Invoke-SSIDious.ps1 `
+  -JsonPath .\report.json `
+  -HtmlPath .\report.html
+```
+
+The HTML report is self-contained. It contains inline CSS and no scripts or remote resources.
+
+The collector currently checks firewall profiles, network category, DNS availability, Microsoft Defender protection and active wireless authentication. Unsupported or unavailable observations are reported explicitly.
+
+The project makes no external network request. It does not change system configuration.
