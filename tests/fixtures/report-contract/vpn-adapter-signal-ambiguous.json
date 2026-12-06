@@ -1,0 +1,127 @@
+{
+  "schemaVersion": "1.1",
+  "generatedAt": "2026-12-06T07:30:00Z",
+  "application": {
+    "name": "SSIDious",
+    "version": "0.1.0"
+  },
+  "platform": {
+    "name": "Windows",
+    "family": "windows",
+    "version": "10.0.22631.4602",
+    "powershell": "5.1.22621.4249"
+  },
+  "collector": {
+    "name": "windows-powershell-collector",
+    "version": "1.1",
+    "isElevated": false
+  },
+  "collectionStatus": "partial",
+  "collection": {
+    "status": "partial",
+    "limitations": [
+      {
+        "observationId": "network.vpn",
+        "kind": "permissionDenied",
+        "message": "All-user VPN query requires additional privileges.",
+        "source": "Get-VpnConnection",
+        "code": "permission.denied"
+      }
+    ],
+    "errors": []
+  },
+  "privacy": {
+    "profile": "default-redacted",
+    "redactedFields": ["ssid", "bssid", "macAddress", "hostname", "ipAddress"],
+    "containsSensitiveIdentifiers": false
+  },
+  "observations": [
+    {
+      "id": "network.interfaces",
+      "category": "network",
+      "status": "observed",
+      "confidence": "verified",
+      "verification": "verified",
+      "source": "Get-NetAdapter",
+      "collectionMethod": "api",
+      "value": {
+        "totalInterfaceCount": 8,
+        "upInterfaceCount": 3,
+        "physicalInterfaceCount": 2,
+        "wirelessInterfaceCount": 1,
+        "virtualInterfaceCount": 6
+      },
+      "error": null,
+      "errorCode": null,
+      "redactedFields": []
+    },
+    {
+      "id": "network.routing",
+      "category": "network",
+      "status": "observed",
+      "confidence": "verified",
+      "verification": "verified",
+      "source": "Get-NetRoute",
+      "collectionMethod": "api",
+      "value": {
+        "hasDefaultRoute": true,
+        "defaultRouteCount": 2,
+        "ipv4DefaultRouteCount": 1,
+        "ipv6DefaultRouteCount": 1,
+        "defaultRouteInterfaceCount": 2
+      },
+      "error": null,
+      "errorCode": null,
+      "redactedFields": ["ipAddress"]
+    },
+    {
+      "id": "network.vpn",
+      "category": "network",
+      "status": "observed",
+      "confidence": "verified",
+      "verification": "verified",
+      "source": "Get-VpnConnection;Get-NetAdapter",
+      "collectionMethod": "derived",
+      "value": {
+        "vpnConnectionApiAvailable": true,
+        "configuredConnectionCount": 0,
+        "activeConnectionCount": 0,
+        "adapterSignalCount": 2,
+        "allUserScopePermissionLimited": true
+      },
+      "error": null,
+      "errorCode": null,
+      "redactedFields": []
+    }
+  ],
+  "findings": [
+    {
+      "id": "network.vpn-active",
+      "category": "network",
+      "status": "UNKNOWN",
+      "title": "VPN state is ambiguous",
+      "description": "Uses explicit VPN session evidence. Adapter presence alone is treated as ambiguous.",
+      "observedValue": {
+        "activeConnectionCount": 0,
+        "adapterSignalCount": 2
+      },
+      "evidenceSource": "Get-VpnConnection;Get-NetAdapter",
+      "implication": "Virtual or tunnel adapter signals exist, but they do not prove an active VPN tunnel.",
+      "recommendation": "Verify VPN provider, session state and policy requirements in the VPN client.",
+      "confidence": "verified",
+      "verification": "verified",
+      "observationStatus": "observed",
+      "evidence": {
+        "source": "Get-VpnConnection;Get-NetAdapter",
+        "method": "derived",
+        "observationIds": ["network.vpn"],
+        "verification": "verified"
+      },
+      "recommendationDetail": {
+        "id": "network.vpn-active.recommendation",
+        "priority": "medium",
+        "text": "Verify VPN provider, session state and policy requirements in the VPN client."
+      }
+    }
+  ]
+}

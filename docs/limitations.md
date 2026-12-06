@@ -8,10 +8,12 @@ The MVP is a read-only observation tool. It does not scan other devices, interce
 - A capability may be unavailable because Windows edition, policy or permissions differ.
 - Permission-restricted checks are reported as `permissionDenied` instead of `unavailable`.
 - `netsh wlan` output is localized and may require a compatible fallback.
-- Active wireless security is heuristic until a native WLAN API is implemented.
-- MAC-address randomization is not checked.
+- Active wireless authentication parsing remains heuristic when native structured WLAN fields are unavailable.
+- MAC-randomization relies on available adapter and property signals; platform-wide settings may not be exposed consistently.
 - DNS privacy and public-IP routing are not checked.
-- No VPN, listener or remote-service verdict is included.
+- VPN checks prioritize explicit session evidence. Adapter-only signals remain ambiguous.
+- Listener checks report local endpoint counts only.
+- Sharing checks report local configuration context only.
 
 ## Evaluation
 
@@ -24,5 +26,6 @@ The MVP is a read-only observation tool. It does not scan other devices, interce
 
 - The report does not include SSIDs, BSSIDs, MAC addresses, hostnames or IP addresses.
 - DNS server addresses are omitted. Only DNS configuration and server count are retained.
+- VPN profile names are omitted by default.
 - The tool makes no external network request.
 - HTML uses inline styles and no script or remote resource.

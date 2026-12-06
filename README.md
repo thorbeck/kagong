@@ -227,6 +227,18 @@ powershell.exe -NoProfile -File .\scripts\Invoke-SSIDious.ps1 `
 
 The HTML report is self-contained. It contains inline CSS and no scripts or remote resources.
 
-The collector currently checks firewall profiles, network category, DNS availability, Microsoft Defender protection and active wireless authentication. Unsupported or unavailable observations are reported explicitly.
+The collector currently checks:
+
+- Active wireless connection context and wireless authentication/cipher (heuristic when native WLAN data is unavailable)
+- MAC-randomization configuration signals
+- Firewall enablement and default profile policy context
+- Network profile category
+- Microsoft Defender real-time protection and signature age
+- Interface and default-route summary
+- DNS configuration summary
+- VPN-related session evidence and adapter-signal ambiguity
+- Local listener counts plus sharing/remote-access configuration context
+
+Unsupported, unknown and permission-limited observations are reported explicitly per capability.
 
 The project makes no external network request. It does not change system configuration.

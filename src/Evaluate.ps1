@@ -80,6 +80,27 @@ function Get-SSIDiousFindings {
             -EvidenceMethod $firewall.collectionMethod `
             -ObservationIds @('device.firewall') `
             -ObservationStatus observed
+
+        $profilePolicies = @()
+        if ($firewall.value -and $firewall.value.PSObject.Properties.Name -contains 'profiles') {
+            $profilePolicies = @($firewall.value.profiles)
+        }
+        $inboundAllowProfiles = @(
+            $profilePolicies | Where-Object { [string]$_.defaultInboundAction -eq 'Allow' }
+        )
+        $findings += New-SSIDiousFinding `
+            -Id 'firewall.default-inbound-policy' -Category device `
+            -Status $(if ($inboundAllowProfiles.Count -gt 0) { 'WARN' } else { 'PASS' }) `
+            -Title 'Firewall default inbound policy' `
+            -Description 'Checks whether firewall profiles default to allowing inbound traffic.' `
+            -ObservedValue ([PSCustomObject]@{ allowProfileCount = $inboundAllowProfiles.Count; profileCount = $profilePolicies.Count }) `
+            -EvidenceSource $firewall.source `
+            -Implication 'Allowing inbound traffic by default broadens exposure on untrusted networks.' `
+            -Recommendation 'Set default inbound action to Block unless a specific environment requires otherwise.' `
+            -Confidence verified `
+            -EvidenceMethod $firewall.collectionMethod `
+            -ObservationIds @('device.firewall') `
+            -ObservationStatus observed
     }
     else {
         $findings += New-SSIDiousFinding -Id 'firewall.enabled' -Category device `
@@ -192,16 +213,41 @@ function Get-SSIDiousFindings {
             -ObservationStatus $(if ($defender) { $defender.status } else { 'unknown' })
     }
 
+    $wirelessConnection = $byId['wireless.connection']
+    if ($wirelessConnection -and $wirelessConnection.status -eq 'observed') {
+        $active = [bool]$wirelessConnection.value.hasActiveWirelessConnection
+        $findings += New-SSIDiousFinding -Id 'wireless.connection-active' -Category wireless `
+            -Status $(if ($active) { 'INFO' } else { 'UNKNOWN' }) `
+            -Title $(if ($active) { 'Wireless connection is active' } else { 'No active wireless connection evidence' }) `
+            -Description 'Reports whether at least one wireless adapter appears active.' `
+            -ObservedValue $wirelessConnection.value -EvidenceSource $wirelessConnection.source `
+            -Implication 'Without an active wireless connection, wireless security checks may remain incomplete.' `
+            -Recommendation 'Connect to Wi-Fi and rerun the audit if wireless posture is required.' `
+            -Confidence verified `
+            -EvidenceMethod $wirelessConnection.collectionMethod `
+            -ObservationIds @('wireless.connection') `
+            -ObservationStatus observed
+    }
+
     $wireless = $byId['wireless.active-profile']
     if ($wireless -and $wireless.status -eq 'observed') {
+        $connected = $null
+        if ($wireless.value.PSObject.Properties.Name -contains 'connected') {
+            $connected = [bool]$wireless.value.connected
+        }
         $authentication = [string]$wireless.value.authentication
         $cipher = [string]$wireless.value.cipher
         $text = "$authentication $cipher".ToLowerInvariant()
         $status = 'WARN'
         $title = 'Wireless security could not be classified'
-        $implication = 'The wireless authentication mode could not provide a strong MVP classification.'
+        $implication = 'The wireless authentication mode could not provide a strong classification.'
 
-        if ($text -match 'wpa3') {
+        if ($connected -eq $false) {
+            $status = 'UNKNOWN'
+            $title = 'Wireless authentication unavailable'
+            $implication = 'No active wireless session was detected for authentication and cipher checks.'
+        }
+        elseif ($text -match 'wpa3') {
             $status = 'PASS'
             $title = 'WPA3 wireless security is active'
             $implication = 'The active wireless profile reports WPA3 authentication.'
@@ -219,10 +265,10 @@ function Get-SSIDiousFindings {
 
         $findings += New-SSIDiousFinding -Id 'wireless.authentication' -Category wireless `
             -Status $status -Title $title `
-            -Description 'Uses the active interface authentication and cipher values.' `
+            -Description 'Uses active interface authentication and cipher values when available.' `
             -ObservedValue $wireless.value -EvidenceSource $wireless.source `
             -Implication $implication `
-            -Recommendation 'Prefer a WPA2 or WPA3 network and avoid sensitive traffic on open networks.' `
+            -Recommendation 'Prefer WPA2 or WPA3 and avoid sensitive traffic on open wireless networks.' `
             -Confidence heuristic `
             -EvidenceMethod $wireless.collectionMethod `
             -ObservationIds @('wireless.active-profile') `
@@ -234,11 +280,167 @@ function Get-SSIDiousFindings {
             -Description 'The active wireless profile could not be collected or parsed reliably.' `
             -ObservedValue $null -EvidenceSource $(if ($wireless) { $wireless.source } else { 'Windows WLAN API' }) `
             -Implication 'Wireless encryption could not be verified.' `
-            -Recommendation 'Verify that WLAN interfaces are available and retry the audit.' `
+            -Recommendation 'Verify WLAN availability and retry the audit.' `
             -Confidence heuristic `
             -EvidenceMethod $(if ($wireless) { $wireless.collectionMethod } else { 'derived' }) `
             -ObservationIds @('wireless.active-profile') `
             -ObservationStatus $(if ($wireless) { $wireless.status } else { 'unknown' })
+    }
+
+    $macRandomization = $byId['wireless.mac-randomization']
+    if ($macRandomization -and $macRandomization.status -eq 'observed') {
+        $knownSignals = [int]$macRandomization.value.randomizationPropertySignalCount
+        $status = if ($knownSignals -gt 0) { 'INFO' } else { 'UNKNOWN' }
+        $findings += New-SSIDiousFinding -Id 'wireless.mac-randomization-config' -Category wireless `
+            -Status $status -Title 'MAC randomization configuration evidence' `
+            -Description 'Reports configuration signals separately from observed MAC-address format.' `
+            -ObservedValue $macRandomization.value -EvidenceSource $macRandomization.source `
+            -Implication 'A locally administered MAC address does not prove randomization is enabled.' `
+            -Recommendation 'Review OS and adapter randomization settings directly if policy requires them.' `
+            -Confidence heuristic `
+            -EvidenceMethod $macRandomization.collectionMethod `
+            -ObservationIds @('wireless.mac-randomization') `
+            -ObservationStatus observed
+    }
+    else {
+        $findings += New-SSIDiousFinding -Id 'wireless.mac-randomization-config' -Category wireless `
+            -Status UNKNOWN -Title 'MAC randomization configuration unavailable' `
+            -Description 'MAC randomization configuration could not be verified reliably.' `
+            -ObservedValue $null -EvidenceSource $(if ($macRandomization) { $macRandomization.source } else { 'Windows WLAN settings' }) `
+            -Implication 'Randomization status remains unknown without explicit configuration evidence.' `
+            -Recommendation 'Check Wi-Fi randomization settings in Windows and adapter controls.' `
+            -Confidence heuristic `
+            -EvidenceMethod $(if ($macRandomization) { $macRandomization.collectionMethod } else { 'derived' }) `
+            -ObservationIds @('wireless.mac-randomization') `
+            -ObservationStatus $(if ($macRandomization) { $macRandomization.status } else { 'unknown' })
+    }
+
+    $interfaces = $byId['network.interfaces']
+    if ($interfaces -and $interfaces.status -eq 'observed') {
+        $findings += New-SSIDiousFinding -Id 'network.interfaces-summary' -Category network `
+            -Status INFO -Title 'Network interface summary collected' `
+            -Description 'Provides adapter counts without exposing adapter names or addresses.' `
+            -ObservedValue $interfaces.value -EvidenceSource $interfaces.source `
+            -Implication 'Virtual adapter presence can indicate tooling, but does not prove VPN activity.' `
+            -Recommendation 'Use this summary as context for routing, VPN and service observations.' `
+            -Confidence verified `
+            -EvidenceMethod $interfaces.collectionMethod `
+            -ObservationIds @('network.interfaces') `
+            -ObservationStatus observed
+    }
+
+    $routing = $byId['network.routing']
+    if ($routing -and $routing.status -eq 'observed') {
+        $hasDefaultRoute = [bool]$routing.value.hasDefaultRoute
+        $findings += New-SSIDiousFinding -Id 'network.default-route' -Category network `
+            -Status $(if ($hasDefaultRoute) { 'INFO' } else { 'UNKNOWN' }) `
+            -Title 'Default route evidence' `
+            -Description 'Reports whether Windows currently lists active default routes.' `
+            -ObservedValue $routing.value -EvidenceSource $routing.source `
+            -Implication 'Missing default routes can indicate offline or restricted network state.' `
+            -Recommendation 'Verify route state when diagnostics require internet-bound routing.' `
+            -Confidence verified `
+            -EvidenceMethod $routing.collectionMethod `
+            -ObservationIds @('network.routing') `
+            -ObservationStatus observed
+    }
+
+    $vpn = $byId['network.vpn']
+    if ($vpn -and $vpn.status -eq 'observed') {
+        $activeCount = $vpn.value.activeConnectionCount
+        $adapterSignals = $vpn.value.adapterSignalCount
+        $status = 'INFO'
+        $title = 'No active VPN connection evidence'
+        $implication = 'No active VPN session was reported by the VPN connection API.'
+        if ($null -ne $activeCount -and [int]$activeCount -gt 0) {
+            $status = 'INFO'
+            $title = 'VPN connection is active'
+            $implication = 'An active VPN session is reported by Windows VPN connection APIs.'
+        }
+        elseif ($null -ne $adapterSignals -and [int]$adapterSignals -gt 0) {
+            $status = 'UNKNOWN'
+            $title = 'VPN state is ambiguous'
+            $implication = 'Virtual or tunnel adapter signals exist, but they do not prove an active VPN tunnel.'
+        }
+
+        $findings += New-SSIDiousFinding -Id 'network.vpn-active' -Category network `
+            -Status $status -Title $title `
+            -Description 'Uses explicit VPN session evidence. Adapter presence alone is treated as ambiguous.' `
+            -ObservedValue $vpn.value -EvidenceSource $vpn.source `
+            -Implication $implication `
+            -Recommendation 'Verify VPN provider, session state and policy requirements in the VPN client.' `
+            -Confidence verified `
+            -EvidenceMethod $vpn.collectionMethod `
+            -ObservationIds @('network.vpn') `
+            -ObservationStatus observed
+    }
+    else {
+        $findings += New-SSIDiousFinding -Id 'network.vpn-active' -Category network `
+            -Status UNKNOWN -Title 'VPN state unavailable' `
+            -Description 'VPN-related state could not be collected reliably.' `
+            -ObservedValue $null -EvidenceSource $(if ($vpn) { $vpn.source } else { 'Windows VPN APIs' }) `
+            -Implication 'VPN session status could not be verified.' `
+            -Recommendation 'Open Windows VPN settings or your VPN client to verify connection status.' `
+            -Confidence verified `
+            -EvidenceMethod $(if ($vpn) { $vpn.collectionMethod } else { 'derived' }) `
+            -ObservationIds @('network.vpn') `
+            -ObservationStatus $(if ($vpn) { $vpn.status } else { 'unknown' })
+    }
+
+    $listeners = $byId['network.listeners']
+    if ($listeners -and $listeners.status -eq 'observed') {
+        $findings += New-SSIDiousFinding -Id 'network.listeners-summary' -Category network `
+            -Status INFO -Title 'Listening services observed' `
+            -Description 'Reports local listening endpoint counts only.' `
+            -ObservedValue $listeners.value -EvidenceSource $listeners.source `
+            -Implication 'A listening port does not prove remote accessibility because reachability depends on routing and firewall policy.' `
+            -Recommendation 'Review firewall and network-segmentation policy for externally reachable exposure.' `
+            -Confidence verified `
+            -EvidenceMethod $listeners.collectionMethod `
+            -ObservationIds @('network.listeners') `
+            -ObservationStatus observed
+    }
+    else {
+        $findings += New-SSIDiousFinding -Id 'network.listeners-summary' -Category network `
+            -Status UNKNOWN -Title 'Listening service state unavailable' `
+            -Description 'Listener state could not be collected reliably.' `
+            -ObservedValue $null -EvidenceSource $(if ($listeners) { $listeners.source } else { 'Windows TCP/UDP APIs' }) `
+            -Implication 'Local listening service context could not be verified.' `
+            -Recommendation 'Retry collection and review local endpoint state with native tools.' `
+            -Confidence verified `
+            -EvidenceMethod $(if ($listeners) { $listeners.collectionMethod } else { 'derived' }) `
+            -ObservationIds @('network.listeners') `
+            -ObservationStatus $(if ($listeners) { $listeners.status } else { 'unknown' })
+    }
+
+    $sharing = $byId['network.sharing']
+    if ($sharing -and $sharing.status -eq 'observed') {
+        $rdpAllowed = $sharing.value.remoteDesktopConnectionsAllowed
+        $sharingRunning = $sharing.value.fileSharingServiceRunning
+        $status = if (($rdpAllowed -eq $true) -or ($sharingRunning -eq $true)) { 'WARN' } else { 'INFO' }
+
+        $findings += New-SSIDiousFinding -Id 'network.sharing-config' -Category network `
+            -Status $status -Title 'Sharing and remote-access configuration context' `
+            -Description 'Reports local service and remote-desktop configuration state.' `
+            -ObservedValue $sharing.value -EvidenceSource $sharing.source `
+            -Implication 'Enabled sharing or remote-desktop configuration can increase exposure on untrusted networks.' `
+            -Recommendation 'Disable unnecessary sharing and remote access when using untrusted networks.' `
+            -Confidence verified `
+            -EvidenceMethod $sharing.collectionMethod `
+            -ObservationIds @('network.sharing') `
+            -ObservationStatus observed
+    }
+    else {
+        $findings += New-SSIDiousFinding -Id 'network.sharing-config' -Category network `
+            -Status UNKNOWN -Title 'Sharing configuration unavailable' `
+            -Description 'Sharing and remote-access configuration could not be collected reliably.' `
+            -ObservedValue $null -EvidenceSource $(if ($sharing) { $sharing.source } else { 'Windows services and registry' }) `
+            -Implication 'Sharing and remote-access posture could not be verified.' `
+            -Recommendation 'Review sharing and remote-access settings in Windows directly.' `
+            -Confidence verified `
+            -EvidenceMethod $(if ($sharing) { $sharing.collectionMethod } else { 'derived' }) `
+            -ObservationIds @('network.sharing') `
+            -ObservationStatus $(if ($sharing) { $sharing.status } else { 'unknown' })
     }
 
     return $findings

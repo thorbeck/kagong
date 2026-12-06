@@ -28,7 +28,10 @@ Describe 'SSIDious contract 1.1' {
             'wpa3-network.json',
             'network-with-vpn.json',
             'partial-collection-failures.json',
-            'offline-device.json'
+            'offline-device.json',
+            'wireless-mac-randomization-unknown.json',
+            'firewall-policy-and-listeners.json',
+            'vpn-adapter-signal-ambiguous.json'
         )
 
         foreach ($fixture in $fixtures) {
@@ -49,6 +52,34 @@ Describe 'SSIDious contract 1.1' {
             foreach ($observation in @($report.observations)) {
                 ($allowedStatuses -contains [string]$observation.status) | Should Be $true
             }
+        }
+    }
+
+    It 'covers prioritized collector capabilities in fixtures' {
+        $fixtureDirectory = Join-Path $PSScriptRoot '..\fixtures\report-contract'
+        $fixturePaths = @(Get-ChildItem -LiteralPath $fixtureDirectory -Filter '*.json' -File)
+        $allIds = @()
+        foreach ($fixturePath in $fixturePaths) {
+            $report = Get-Content -LiteralPath $fixturePath.FullName -Raw | ConvertFrom-Json
+            $allIds += @($report.observations | ForEach-Object { [string]$_.id })
+        }
+
+        $requiredObservationIds = @(
+            'wireless.active-profile',
+            'wireless.mac-randomization',
+            'network.connection-profile',
+            'device.firewall',
+            'device.defender',
+            'network.interfaces',
+            'network.routing',
+            'network.dns',
+            'network.vpn',
+            'network.listeners',
+            'network.sharing'
+        )
+
+        foreach ($requiredId in $requiredObservationIds) {
+            ($allIds -contains $requiredId) | Should Be $true
         }
     }
 }

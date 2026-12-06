@@ -1,0 +1,118 @@
+{
+  "schemaVersion": "1.1",
+  "generatedAt": "2026-12-06T07:20:00Z",
+  "application": {
+    "name": "SSIDious",
+    "version": "0.1.0"
+  },
+  "platform": {
+    "name": "Windows",
+    "family": "windows",
+    "version": "10.0.22631.4602",
+    "powershell": "5.1.22621.4249"
+  },
+  "collector": {
+    "name": "windows-powershell-collector",
+    "version": "1.1",
+    "isElevated": false
+  },
+  "collectionStatus": "complete",
+  "collection": {
+    "status": "complete",
+    "limitations": [],
+    "errors": []
+  },
+  "privacy": {
+    "profile": "default-redacted",
+    "redactedFields": ["ssid", "bssid", "macAddress", "hostname", "ipAddress"],
+    "containsSensitiveIdentifiers": false
+  },
+  "observations": [
+    {
+      "id": "device.firewall",
+      "category": "device",
+      "status": "observed",
+      "confidence": "verified",
+      "verification": "verified",
+      "source": "Get-NetFirewallProfile",
+      "collectionMethod": "api",
+      "value": {
+        "profileCount": 3,
+        "allEnabled": true,
+        "profiles": [
+          { "name": "Domain", "enabled": true, "defaultInboundAction": "Block", "defaultOutboundAction": "Allow" },
+          { "name": "Private", "enabled": true, "defaultInboundAction": "Allow", "defaultOutboundAction": "Allow" },
+          { "name": "Public", "enabled": true, "defaultInboundAction": "Block", "defaultOutboundAction": "Allow" }
+        ]
+      },
+      "error": null,
+      "errorCode": null,
+      "redactedFields": []
+    },
+    {
+      "id": "network.listeners",
+      "category": "network",
+      "status": "observed",
+      "confidence": "verified",
+      "verification": "verified",
+      "source": "Get-NetTCPConnection;Get-NetUDPEndpoint",
+      "collectionMethod": "api",
+      "value": {
+        "tcpListeningCount": 11,
+        "udpListeningCount": 4,
+        "wildcardTcpListenerCount": 3,
+        "wildcardUdpListenerCount": 2
+      },
+      "error": null,
+      "errorCode": null,
+      "redactedFields": []
+    },
+    {
+      "id": "network.sharing",
+      "category": "network",
+      "status": "observed",
+      "confidence": "verified",
+      "verification": "verified",
+      "source": "Get-Service;Registry",
+      "collectionMethod": "derived",
+      "value": {
+        "fileSharingServiceRunning": true,
+        "remoteDesktopServiceRunning": false,
+        "remoteDesktopConnectionsAllowed": false
+      },
+      "error": null,
+      "errorCode": null,
+      "redactedFields": []
+    }
+  ],
+  "findings": [
+    {
+      "id": "firewall.default-inbound-policy",
+      "category": "device",
+      "status": "WARN",
+      "title": "Firewall default inbound policy",
+      "description": "Checks whether firewall profiles default to allowing inbound traffic.",
+      "observedValue": {
+        "allowProfileCount": 1,
+        "profileCount": 3
+      },
+      "evidenceSource": "Get-NetFirewallProfile",
+      "implication": "Allowing inbound traffic by default broadens exposure on untrusted networks.",
+      "recommendation": "Set default inbound action to Block unless a specific environment requires otherwise.",
+      "confidence": "verified",
+      "verification": "verified",
+      "observationStatus": "observed",
+      "evidence": {
+        "source": "Get-NetFirewallProfile",
+        "method": "api",
+        "observationIds": ["device.firewall"],
+        "verification": "verified"
+      },
+      "recommendationDetail": {
+        "id": "firewall.default-inbound-policy.recommendation",
+        "priority": "medium",
+        "text": "Set default inbound action to Block unless a specific environment requires otherwise."
+      }
+    }
+  ]
+}

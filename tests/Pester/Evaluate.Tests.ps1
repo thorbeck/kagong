@@ -60,4 +60,70 @@ Describe 'SSIDious evaluator' {
         (Get-SSIDiousFindings -Observations $wpa3 |
             Where-Object id -EQ 'wireless.authentication').confidence | Should Be 'heuristic'
     }
+
+    It 'does not infer active VPN from virtual-adapter signals alone' {
+        $vpn = New-SSIDiousObservation -Id 'network.vpn' -Category network `
+            -Status observed -Confidence verified -Source 'test' -CollectionMethod derived `
+            -Value ([PSCustomObject]@{
+                vpnConnectionApiAvailable = $false
+                configuredConnectionCount = $null
+                activeConnectionCount = 0
+                adapterSignalCount = 2
+                allUserScopePermissionLimited = $false
+            })
+
+        $finding = Get-SSIDiousFindings -Observations @($vpn) |
+            Where-Object id -EQ 'network.vpn-active'
+
+        $finding.status | Should Be 'UNKNOWN'
+    }
+
+    It 'does not infer remote accessibility from local listeners' {
+        $listeners = New-SSIDiousObservation -Id 'network.listeners' -Category network `
+            -Status observed -Confidence verified -Source 'test' -CollectionMethod api `
+            -Value ([PSCustomObject]@{
+                tcpListeningCount = 8
+                udpListeningCount = 3
+                wildcardTcpListenerCount = 4
+                wildcardUdpListenerCount = 1
+            })
+
+        $finding = Get-SSIDiousFindings -Observations @($listeners) |
+            Where-Object id -EQ 'network.listeners-summary'
+
+        $finding.status | Should Be 'INFO'
+    }
+
+    It 'does not infer MAC randomization from locally administered addresses' {
+        $randomization = New-SSIDiousObservation -Id 'wireless.mac-randomization' -Category wireless `
+            -Status observed -Confidence heuristic -Source 'test' -CollectionMethod heuristic `
+            -Value ([PSCustomObject]@{
+                adapterCount = 1
+                randomizationPropertySignalCount = 0
+                randomizationEnabledSignalCount = 0
+                randomizationDisabledSignalCount = 0
+                locallyAdministeredMacCount = 1
+                randomizationSupportUnknown = $true
+            })
+
+        $finding = Get-SSIDiousFindings -Observations @($randomization) |
+            Where-Object id -EQ 'wireless.mac-randomization-config'
+
+        $finding.status | Should Be 'UNKNOWN'
+    }
+
+    It 'marks sharing configuration as WARN when RDP is allowed' {
+        $sharing = New-SSIDiousObservation -Id 'network.sharing' -Category network `
+            -Status observed -Confidence verified -Source 'test' -CollectionMethod derived `
+            -Value ([PSCustomObject]@{
+                fileSharingServiceRunning = $false
+                remoteDesktopServiceRunning = $true
+                remoteDesktopConnectionsAllowed = $true
+            })
+
+        $finding = Get-SSIDiousFindings -Observations @($sharing) |
+            Where-Object id -EQ 'network.sharing-config'
+
+        $finding.status | Should Be 'WARN'
+    }
 }

@@ -8,7 +8,8 @@ function Get-SSIDiousNetshWirelessObservation {
     if (-not $netsh) {
         return New-SSIDiousObservation -Id 'wireless.active-profile' -Category wireless `
             -Status unavailable -Confidence heuristic -Source 'netsh wlan' -CollectionMethod command `
-            -Value $null -Error 'netsh.exe is unavailable' -ErrorCode 'command.missing'
+            -Value $null -Error 'netsh.exe is unavailable' -ErrorCode 'command.missing' `
+            -RedactedFields @('ssid', 'bssid', 'macAddress')
     }
 
     try {
@@ -38,28 +39,604 @@ function Get-SSIDiousNetshWirelessObservation {
             }
         }
 
+        if ($values.ContainsKey('state') -and [string]::Equals([string]$values.state, 'disconnected', [System.StringComparison]::OrdinalIgnoreCase)) {
+            return New-SSIDiousObservation -Id 'wireless.active-profile' -Category wireless `
+                -Status observed -Confidence heuristic -Source 'netsh wlan' -CollectionMethod command `
+                -Value ([PSCustomObject]@{
+                    connected = $false
+                    authentication = $null
+                    cipher = $null
+                    radioType = if ($values.ContainsKey('radioType')) { $values.radioType } else { $null }
+                }) -RedactedFields @('ssid', 'bssid', 'macAddress')
+        }
+
         if (-not $values.ContainsKey('authentication') -and -not $values.ContainsKey('cipher')) {
             return New-SSIDiousObservation -Id 'wireless.active-profile' -Category wireless `
                 -Status unknown -Confidence heuristic -Source 'netsh wlan' -CollectionMethod heuristic `
-                -Value $null -Error 'The active wireless profile could not be parsed' -ErrorCode 'parse.unknown'
+                -Value $null -Error 'The active wireless profile could not be parsed from localized output' -ErrorCode 'parse.unknown' `
+                -RedactedFields @('ssid', 'bssid', 'macAddress')
         }
-
-        $auth = if ($values.ContainsKey('authentication')) { $values.authentication } else { $null }
-        $cipher = if ($values.ContainsKey('cipher')) { $values.cipher } else { $null }
 
         return New-SSIDiousObservation -Id 'wireless.active-profile' -Category wireless `
             -Status observed -Confidence heuristic -Source 'netsh wlan' -CollectionMethod command `
             -Value ([PSCustomObject]@{
-                state = if ($values.ContainsKey('state')) { $values.state } else { $null }
-                authentication = $auth
-                cipher = $cipher
+                connected = $true
+                authentication = if ($values.ContainsKey('authentication')) { $values.authentication } else { $null }
+                cipher = if ($values.ContainsKey('cipher')) { $values.cipher } else { $null }
                 radioType = if ($values.ContainsKey('radioType')) { $values.radioType } else { $null }
-            })
+            }) -RedactedFields @('ssid', 'bssid', 'macAddress')
     }
     catch {
         $failure = Get-SSIDiousCollectionFailure -Exception $_.Exception
         return New-SSIDiousObservation -Id 'wireless.active-profile' -Category wireless `
             -Status $failure.status -Confidence heuristic -Source 'netsh wlan' -CollectionMethod command `
+            -Value $null -Error $failure.message -ErrorCode $failure.code `
+            -RedactedFields @('ssid', 'bssid', 'macAddress')
+    }
+}
+
+function Get-SSIDiousWirelessConnectionObservation {
+    [CmdletBinding()]
+    param()
+
+    $adapterCmd = Get-Command Get-NetAdapter -ErrorAction SilentlyContinue
+    if (-not $adapterCmd) {
+        return New-SSIDiousObservation -Id 'wireless.connection' -Category wireless `
+            -Status unsupported -Confidence verified -Source 'Get-NetAdapter' -CollectionMethod api `
+            -Value $null -Error 'Get-NetAdapter is unavailable' -ErrorCode 'api.unsupported'
+    }
+
+    try {
+        $adapters = @(Get-NetAdapter -ErrorAction Stop)
+        $wifiAdapters = @(
+            $adapters | Where-Object {
+                $_.NdisPhysicalMedium -eq 'Native 802.11' -or
+                $_.Name -match 'wi-?fi|wlan|wireless' -or
+                $_.InterfaceDescription -match 'wi-?fi|wlan|wireless'
+            }
+        )
+        $active = @($wifiAdapters | Where-Object { $_.Status -eq 'Up' })
+        $maxRx = @($active | ForEach-Object { [double]$_.ReceiveLinkSpeed }) | Sort-Object -Descending | Select-Object -First 1
+        $maxTx = @($active | ForEach-Object { [double]$_.TransmitLinkSpeed }) | Sort-Object -Descending | Select-Object -First 1
+        $maxRxMbps = if ($maxRx) { [Math]::Round(($maxRx / 1000000.0), 2) } else { $null }
+        $maxTxMbps = if ($maxTx) { [Math]::Round(($maxTx / 1000000.0), 2) } else { $null }
+
+        return New-SSIDiousObservation -Id 'wireless.connection' -Category wireless `
+            -Status observed -Confidence verified -Source 'Get-NetAdapter' -CollectionMethod api `
+            -Value ([PSCustomObject]@{
+                adapterCount = $wifiAdapters.Count
+                activeAdapterCount = $active.Count
+                hasWirelessAdapter = [bool]($wifiAdapters.Count -gt 0)
+                hasActiveWirelessConnection = [bool]($active.Count -gt 0)
+                maxReceiveLinkMbps = $maxRxMbps
+                maxTransmitLinkMbps = $maxTxMbps
+            })
+    }
+    catch {
+        $failure = Get-SSIDiousCollectionFailure -Exception $_.Exception
+        return New-SSIDiousObservation -Id 'wireless.connection' -Category wireless `
+            -Status $failure.status -Confidence verified -Source 'Get-NetAdapter' -CollectionMethod api `
+            -Value $null -Error $failure.message -ErrorCode $failure.code
+    }
+}
+
+function Get-SSIDiousMacRandomizationObservation {
+    [CmdletBinding()]
+    param()
+
+    $adapterCmd = Get-Command Get-NetAdapter -ErrorAction SilentlyContinue
+    $advancedCmd = Get-Command Get-NetAdapterAdvancedProperty -ErrorAction SilentlyContinue
+    if (-not $adapterCmd) {
+        return New-SSIDiousObservation -Id 'wireless.mac-randomization' -Category wireless `
+            -Status unsupported -Confidence heuristic -Source 'Get-NetAdapter' -CollectionMethod api `
+            -Value $null -Error 'Get-NetAdapter is unavailable' -ErrorCode 'api.unsupported' `
+            -RedactedFields @('macAddress')
+    }
+
+    try {
+        $adapters = @(Get-NetAdapter -ErrorAction Stop)
+        $wifiAdapters = @(
+            $adapters | Where-Object {
+                $_.NdisPhysicalMedium -eq 'Native 802.11' -or
+                $_.Name -match 'wi-?fi|wlan|wireless' -or
+                $_.InterfaceDescription -match 'wi-?fi|wlan|wireless'
+            }
+        )
+
+        $locallyAdministeredCount = 0
+        foreach ($adapter in $wifiAdapters) {
+            $mac = [string]$adapter.MacAddress
+            if (-not $mac) {
+                continue
+            }
+
+            $hex = ($mac -replace '[-:]', '')
+            if ($hex.Length -lt 2) {
+                continue
+            }
+
+            try {
+                $firstByte = [Convert]::ToInt32($hex.Substring(0, 2), 16)
+                if (($firstByte -band 2) -eq 2) {
+                    $locallyAdministeredCount++
+                }
+            }
+            catch {
+            }
+        }
+
+        $signals = @()
+        if ($advancedCmd) {
+            foreach ($adapter in $wifiAdapters) {
+                try {
+                    $props = @(Get-NetAdapterAdvancedProperty -Name $adapter.Name -AllProperties -ErrorAction Stop)
+                    foreach ($prop in $props) {
+                        $displayName = [string]$prop.DisplayName
+                        $keyword = [string]$prop.RegistryKeyword
+                        if ($displayName -match 'random|hardware address|locally administered' -or $keyword -match 'random|networkaddress') {
+                            $signals += $prop
+                        }
+                    }
+                }
+                catch {
+                }
+            }
+        }
+
+        $enabledSignals = @(
+            $signals | Where-Object {
+                ([string]$_.DisplayValue) -match 'enable|enabled|on|yes|random' -or
+                ([string]$_.RegistryValue) -eq '1'
+            }
+        ).Count
+        $disabledSignals = @(
+            $signals | Where-Object {
+                ([string]$_.DisplayValue) -match 'disable|disabled|off|no' -or
+                ([string]$_.RegistryValue) -eq '0'
+            }
+        ).Count
+
+        return New-SSIDiousObservation -Id 'wireless.mac-randomization' -Category wireless `
+            -Status observed -Confidence heuristic -Source 'Get-NetAdapter;Get-NetAdapterAdvancedProperty' -CollectionMethod heuristic `
+            -Value ([PSCustomObject]@{
+                adapterCount = $wifiAdapters.Count
+                randomizationPropertySignalCount = $signals.Count
+                randomizationEnabledSignalCount = $enabledSignals
+                randomizationDisabledSignalCount = $disabledSignals
+                locallyAdministeredMacCount = $locallyAdministeredCount
+                randomizationSupportUnknown = [bool]($signals.Count -eq 0)
+            }) -RedactedFields @('macAddress')
+    }
+    catch {
+        $failure = Get-SSIDiousCollectionFailure -Exception $_.Exception
+        return New-SSIDiousObservation -Id 'wireless.mac-randomization' -Category wireless `
+            -Status $failure.status -Confidence heuristic -Source 'Get-NetAdapter;Get-NetAdapterAdvancedProperty' -CollectionMethod heuristic `
+            -Value $null -Error $failure.message -ErrorCode $failure.code `
+            -RedactedFields @('macAddress')
+    }
+}
+
+function Get-SSIDiousFirewallObservation {
+    [CmdletBinding()]
+    param()
+
+    $firewallCmd = Get-Command Get-NetFirewallProfile -ErrorAction SilentlyContinue
+    if (-not $firewallCmd) {
+        return New-SSIDiousObservation -Id 'device.firewall' -Category device `
+            -Status unsupported -Confidence verified -Source 'Get-NetFirewallProfile' -CollectionMethod api `
+            -Value $null -Error 'Get-NetFirewallProfile is unavailable' -ErrorCode 'api.unsupported'
+    }
+
+    try {
+        $profiles = @(Get-NetFirewallProfile -ErrorAction Stop)
+        $allEnabled = $profiles.Count -gt 0 -and @($profiles | Where-Object { -not $_.Enabled }).Count -eq 0
+        $profilePolicies = @(
+            $profiles | ForEach-Object {
+                [PSCustomObject]@{
+                    name = [string]$_.Name
+                    enabled = [bool]$_.Enabled
+                    defaultInboundAction = [string]$_.DefaultInboundAction
+                    defaultOutboundAction = [string]$_.DefaultOutboundAction
+                }
+            }
+        )
+
+        return New-SSIDiousObservation -Id 'device.firewall' -Category device `
+            -Status observed -Confidence verified -Source 'Get-NetFirewallProfile' -CollectionMethod api `
+            -Value ([PSCustomObject]@{
+                profileCount = $profiles.Count
+                allEnabled = [bool]$allEnabled
+                profiles = $profilePolicies
+            })
+    }
+    catch {
+        $failure = Get-SSIDiousCollectionFailure -Exception $_.Exception
+        return New-SSIDiousObservation -Id 'device.firewall' -Category device `
+            -Status $failure.status -Confidence verified -Source 'Get-NetFirewallProfile' -CollectionMethod api `
+            -Value $null -Error $failure.message -ErrorCode $failure.code
+    }
+}
+
+function Get-SSIDiousNetworkProfileObservation {
+    [CmdletBinding()]
+    param()
+
+    $profileCmd = Get-Command Get-NetConnectionProfile -ErrorAction SilentlyContinue
+    if (-not $profileCmd) {
+        return New-SSIDiousObservation -Id 'network.connection-profile' -Category network `
+            -Status unsupported -Confidence verified -Source 'Get-NetConnectionProfile' -CollectionMethod api `
+            -Value $null -Error 'Get-NetConnectionProfile is unavailable' -ErrorCode 'api.unsupported'
+    }
+
+    try {
+        $profiles = @(Get-NetConnectionProfile -ErrorAction Stop)
+        $categories = @($profiles | ForEach-Object { $_.NetworkCategory.ToString() } | Select-Object -Unique)
+        $ipv4 = @($profiles | Where-Object { $_.IPv4Connectivity -ne 'Disconnected' }).Count -gt 0
+        $ipv6 = @($profiles | Where-Object { $_.IPv6Connectivity -ne 'Disconnected' }).Count -gt 0
+
+        return New-SSIDiousObservation -Id 'network.connection-profile' -Category network `
+            -Status observed -Confidence verified -Source 'Get-NetConnectionProfile' -CollectionMethod api `
+            -Value ([PSCustomObject]@{
+                profileCount = $profiles.Count
+                categories = @($categories)
+                hasIpv4Connectivity = [bool]$ipv4
+                hasIpv6Connectivity = [bool]$ipv6
+            })
+    }
+    catch {
+        $failure = Get-SSIDiousCollectionFailure -Exception $_.Exception
+        return New-SSIDiousObservation -Id 'network.connection-profile' -Category network `
+            -Status $failure.status -Confidence verified -Source 'Get-NetConnectionProfile' -CollectionMethod api `
+            -Value $null -Error $failure.message -ErrorCode $failure.code
+    }
+}
+
+function Get-SSIDiousDnsObservation {
+    [CmdletBinding()]
+    param()
+
+    $dnsCmd = Get-Command Get-DnsClientServerAddress -ErrorAction SilentlyContinue
+    if (-not $dnsCmd) {
+        return New-SSIDiousObservation -Id 'network.dns' -Category network `
+            -Status unsupported -Confidence verified -Source 'Get-DnsClientServerAddress' -CollectionMethod api `
+            -Value $null -Error 'Get-DnsClientServerAddress is unavailable' -ErrorCode 'api.unsupported'
+    }
+
+    try {
+        $dns = @(Get-DnsClientServerAddress -ErrorAction Stop)
+        $serversByInterface = @(
+            $dns | ForEach-Object {
+                $addresses = @($_.ServerAddresses | Where-Object { $_ })
+                [PSCustomObject]@{
+                    interfaceIndex = [int]$_.InterfaceIndex
+                    serverCount = $addresses.Count
+                }
+            }
+        )
+        $serverCount = @($serversByInterface | Measure-Object -Property serverCount -Sum).Sum
+        if ($null -eq $serverCount) {
+            $serverCount = 0
+        }
+        $withDns = @($serversByInterface | Where-Object { $_.serverCount -gt 0 }).Count
+
+        return New-SSIDiousObservation -Id 'network.dns' -Category network `
+            -Status observed -Confidence verified -Source 'Get-DnsClientServerAddress' -CollectionMethod api `
+            -Value ([PSCustomObject]@{
+                configured = [bool]($serverCount -gt 0)
+                serverCount = [int]$serverCount
+                interfaceCount = $serversByInterface.Count
+                interfaceCountWithDns = $withDns
+            }) -RedactedFields @('ipAddress')
+    }
+    catch {
+        $failure = Get-SSIDiousCollectionFailure -Exception $_.Exception
+        return New-SSIDiousObservation -Id 'network.dns' -Category network `
+            -Status $failure.status -Confidence verified -Source 'Get-DnsClientServerAddress' -CollectionMethod api `
+            -Value $null -Error $failure.message -ErrorCode $failure.code `
+            -RedactedFields @('ipAddress')
+    }
+}
+
+function Get-SSIDiousDefenderObservation {
+    [CmdletBinding()]
+    param()
+
+    $mpCmd = Get-Command Get-MpComputerStatus -ErrorAction SilentlyContinue
+    if (-not $mpCmd) {
+        return New-SSIDiousObservation -Id 'device.defender' -Category device `
+            -Status unsupported -Confidence verified -Source 'Get-MpComputerStatus' -CollectionMethod api `
+            -Value $null -Error 'Get-MpComputerStatus is unavailable' -ErrorCode 'api.unsupported'
+    }
+
+    try {
+        $status = Get-MpComputerStatus -ErrorAction Stop
+        $signatureAge = $null
+        if ($null -ne $status.AntivirusSignatureAge) {
+            $signatureAge = [int]$status.AntivirusSignatureAge
+        }
+
+        return New-SSIDiousObservation -Id 'device.defender' -Category device `
+            -Status observed -Confidence verified -Source 'Get-MpComputerStatus' -CollectionMethod api `
+            -Value ([PSCustomObject]@{
+                realTimeProtectionEnabled = [bool]$status.RealTimeProtectionEnabled
+                antivirusEnabled = [bool]$status.AntivirusEnabled
+                antiSpywareEnabled = [bool]$status.AntispywareEnabled
+                signatureAgeDays = $signatureAge
+                isTamperProtected = if ($null -ne $status.IsTamperProtected) { [bool]$status.IsTamperProtected } else { $null }
+            })
+    }
+    catch {
+        $failure = Get-SSIDiousCollectionFailure -Exception $_.Exception
+        return New-SSIDiousObservation -Id 'device.defender' -Category device `
+            -Status $failure.status -Confidence verified -Source 'Get-MpComputerStatus' -CollectionMethod api `
+            -Value $null -Error $failure.message -ErrorCode $failure.code
+    }
+}
+
+function Get-SSIDiousNetworkInterfacesObservation {
+    [CmdletBinding()]
+    param()
+
+    $adapterCmd = Get-Command Get-NetAdapter -ErrorAction SilentlyContinue
+    if (-not $adapterCmd) {
+        return New-SSIDiousObservation -Id 'network.interfaces' -Category network `
+            -Status unsupported -Confidence verified -Source 'Get-NetAdapter' -CollectionMethod api `
+            -Value $null -Error 'Get-NetAdapter is unavailable' -ErrorCode 'api.unsupported'
+    }
+
+    try {
+        $adapters = @(Get-NetAdapter -ErrorAction Stop)
+        $up = @($adapters | Where-Object { $_.Status -eq 'Up' })
+        $physical = @($adapters | Where-Object { $_.HardwareInterface -eq $true })
+        $wireless = @(
+            $adapters | Where-Object {
+                $_.NdisPhysicalMedium -eq 'Native 802.11' -or
+                $_.Name -match 'wi-?fi|wlan|wireless' -or
+                $_.InterfaceDescription -match 'wi-?fi|wlan|wireless'
+            }
+        )
+
+        return New-SSIDiousObservation -Id 'network.interfaces' -Category network `
+            -Status observed -Confidence verified -Source 'Get-NetAdapter' -CollectionMethod api `
+            -Value ([PSCustomObject]@{
+                totalInterfaceCount = $adapters.Count
+                upInterfaceCount = $up.Count
+                physicalInterfaceCount = $physical.Count
+                wirelessInterfaceCount = $wireless.Count
+                virtualInterfaceCount = [Math]::Max($adapters.Count - $physical.Count, 0)
+            })
+    }
+    catch {
+        $failure = Get-SSIDiousCollectionFailure -Exception $_.Exception
+        return New-SSIDiousObservation -Id 'network.interfaces' -Category network `
+            -Status $failure.status -Confidence verified -Source 'Get-NetAdapter' -CollectionMethod api `
+            -Value $null -Error $failure.message -ErrorCode $failure.code
+    }
+}
+
+function Get-SSIDiousRoutingObservation {
+    [CmdletBinding()]
+    param()
+
+    $routeCmd = Get-Command Get-NetRoute -ErrorAction SilentlyContinue
+    if (-not $routeCmd) {
+        return New-SSIDiousObservation -Id 'network.routing' -Category network `
+            -Status unsupported -Confidence verified -Source 'Get-NetRoute' -CollectionMethod api `
+            -Value $null -Error 'Get-NetRoute is unavailable' -ErrorCode 'api.unsupported'
+    }
+
+    try {
+        $routes = @(Get-NetRoute -ErrorAction Stop)
+        $defaults = @(
+            $routes | Where-Object {
+                $_.DestinationPrefix -in @('0.0.0.0/0', '::/0') -and $_.State -eq 'Alive'
+            }
+        )
+        $defaultV4 = @($defaults | Where-Object { $_.DestinationPrefix -eq '0.0.0.0/0' })
+        $defaultV6 = @($defaults | Where-Object { $_.DestinationPrefix -eq '::/0' })
+        $interfaces = @($defaults | ForEach-Object { $_.InterfaceIndex } | Select-Object -Unique)
+
+        return New-SSIDiousObservation -Id 'network.routing' -Category network `
+            -Status observed -Confidence verified -Source 'Get-NetRoute' -CollectionMethod api `
+            -Value ([PSCustomObject]@{
+                hasDefaultRoute = [bool]($defaults.Count -gt 0)
+                defaultRouteCount = $defaults.Count
+                ipv4DefaultRouteCount = $defaultV4.Count
+                ipv6DefaultRouteCount = $defaultV6.Count
+                defaultRouteInterfaceCount = $interfaces.Count
+            }) -RedactedFields @('ipAddress')
+    }
+    catch {
+        $failure = Get-SSIDiousCollectionFailure -Exception $_.Exception
+        return New-SSIDiousObservation -Id 'network.routing' -Category network `
+            -Status $failure.status -Confidence verified -Source 'Get-NetRoute' -CollectionMethod api `
+            -Value $null -Error $failure.message -ErrorCode $failure.code `
+            -RedactedFields @('ipAddress')
+    }
+}
+
+function Get-SSIDiousVpnObservation {
+    [CmdletBinding()]
+    param()
+
+    $vpnCmd = Get-Command Get-VpnConnection -ErrorAction SilentlyContinue
+    $adapterCmd = Get-Command Get-NetAdapter -ErrorAction SilentlyContinue
+    if (-not $vpnCmd -and -not $adapterCmd) {
+        return New-SSIDiousObservation -Id 'network.vpn' -Category network `
+            -Status unsupported -Confidence verified -Source 'Get-VpnConnection;Get-NetAdapter' -CollectionMethod derived `
+            -Value $null -Error 'VPN-related APIs are unavailable' -ErrorCode 'api.unsupported'
+    }
+
+    $configured = $null
+    $active = $null
+    $allUserPermissionLimited = $false
+    $adapterSignals = $null
+
+    if ($vpnCmd) {
+        try {
+            $userConnections = @(Get-VpnConnection -ErrorAction Stop)
+            $configured = $userConnections.Count
+            $active = @($userConnections | Where-Object { $_.ConnectionStatus -eq 'Connected' }).Count
+
+            try {
+                $allUserConnections = @(Get-VpnConnection -AllUserConnection -ErrorAction Stop)
+                if ($allUserConnections.Count -gt $configured) {
+                    $configured = $allUserConnections.Count
+                    $active = @($allUserConnections | Where-Object { $_.ConnectionStatus -eq 'Connected' }).Count
+                }
+            }
+            catch {
+                $allUserFailure = Get-SSIDiousCollectionFailure -Exception $_.Exception
+                if ($allUserFailure.status -eq 'permissionDenied') {
+                    $allUserPermissionLimited = $true
+                }
+            }
+        }
+        catch {
+            $failure = Get-SSIDiousCollectionFailure -Exception $_.Exception
+            return New-SSIDiousObservation -Id 'network.vpn' -Category network `
+                -Status $failure.status -Confidence verified -Source 'Get-VpnConnection' -CollectionMethod api `
+                -Value $null -Error $failure.message -ErrorCode $failure.code
+        }
+    }
+
+    if ($adapterCmd) {
+        try {
+            $adapters = @(Get-NetAdapter -ErrorAction Stop)
+            $signals = @(
+                $adapters | Where-Object {
+                    $_.Name -match 'vpn|wireguard|openvpn|tunnel|tap|ppp|ikev2|sstp|l2tp' -or
+                    $_.InterfaceDescription -match 'vpn|wireguard|openvpn|tunnel|tap|ppp|ikev2|sstp|l2tp'
+                }
+            )
+            $adapterSignals = $signals.Count
+        }
+        catch {
+            if (-not $vpnCmd) {
+                $failure = Get-SSIDiousCollectionFailure -Exception $_.Exception
+                return New-SSIDiousObservation -Id 'network.vpn' -Category network `
+                    -Status $failure.status -Confidence heuristic -Source 'Get-NetAdapter' -CollectionMethod heuristic `
+                    -Value $null -Error $failure.message -ErrorCode $failure.code
+            }
+        }
+    }
+
+    return New-SSIDiousObservation -Id 'network.vpn' -Category network `
+        -Status observed -Confidence verified -Source 'Get-VpnConnection;Get-NetAdapter' -CollectionMethod derived `
+        -Value ([PSCustomObject]@{
+            vpnConnectionApiAvailable = [bool]$vpnCmd
+            configuredConnectionCount = $configured
+            activeConnectionCount = $active
+            adapterSignalCount = $adapterSignals
+            allUserScopePermissionLimited = [bool]$allUserPermissionLimited
+        })
+}
+
+function Get-SSIDiousListenersObservation {
+    [CmdletBinding()]
+    param()
+
+    $tcpCmd = Get-Command Get-NetTCPConnection -ErrorAction SilentlyContinue
+    $udpCmd = Get-Command Get-NetUDPEndpoint -ErrorAction SilentlyContinue
+    if (-not $tcpCmd -and -not $udpCmd) {
+        return New-SSIDiousObservation -Id 'network.listeners' -Category network `
+            -Status unsupported -Confidence verified -Source 'Get-NetTCPConnection;Get-NetUDPEndpoint' -CollectionMethod api `
+            -Value $null -Error 'Listener APIs are unavailable' -ErrorCode 'api.unsupported'
+    }
+
+    try {
+        $tcpListeners = @()
+        $udpListeners = @()
+        if ($tcpCmd) {
+            $tcpListeners = @(Get-NetTCPConnection -State Listen -ErrorAction Stop)
+        }
+        if ($udpCmd) {
+            $udpListeners = @(Get-NetUDPEndpoint -ErrorAction Stop)
+        }
+
+        $wildcardTcp = @(
+            $tcpListeners | Where-Object {
+                $_.LocalAddress -in @('0.0.0.0', '::', '*')
+            }
+        ).Count
+        $wildcardUdp = @(
+            $udpListeners | Where-Object {
+                $_.LocalAddress -in @('0.0.0.0', '::', '*')
+            }
+        ).Count
+
+        return New-SSIDiousObservation -Id 'network.listeners' -Category network `
+            -Status observed -Confidence verified -Source 'Get-NetTCPConnection;Get-NetUDPEndpoint' -CollectionMethod api `
+            -Value ([PSCustomObject]@{
+                tcpListeningCount = $tcpListeners.Count
+                udpListeningCount = $udpListeners.Count
+                wildcardTcpListenerCount = $wildcardTcp
+                wildcardUdpListenerCount = $wildcardUdp
+            })
+    }
+    catch {
+        $failure = Get-SSIDiousCollectionFailure -Exception $_.Exception
+        return New-SSIDiousObservation -Id 'network.listeners' -Category network `
+            -Status $failure.status -Confidence verified -Source 'Get-NetTCPConnection;Get-NetUDPEndpoint' -CollectionMethod api `
+            -Value $null -Error $failure.message -ErrorCode $failure.code
+    }
+}
+
+function Get-SSIDiousSharingObservation {
+    [CmdletBinding()]
+    param()
+
+    try {
+        $fileSharingService = $null
+        $remoteDesktopService = $null
+        $rdpConnectionsAllowed = $null
+        $serviceCmd = Get-Command Get-Service -ErrorAction SilentlyContinue
+
+        if ($serviceCmd) {
+            $serviceResults = @{}
+            try {
+                foreach ($service in @(Get-Service -Name 'LanmanServer', 'TermService' -ErrorAction Stop)) {
+                    $serviceResults[[string]$service.Name] = [string]$service.Status
+                }
+            }
+            catch {
+            }
+
+            if ($serviceResults.ContainsKey('LanmanServer')) {
+                $fileSharingService = [string]$serviceResults['LanmanServer'] -eq 'Running'
+            }
+            if ($serviceResults.ContainsKey('TermService')) {
+                $remoteDesktopService = [string]$serviceResults['TermService'] -eq 'Running'
+            }
+        }
+
+        try {
+            $terminalServer = Get-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server' -Name 'fDenyTSConnections' -ErrorAction Stop
+            if ($null -ne $terminalServer.fDenyTSConnections) {
+                $rdpConnectionsAllowed = ([int]$terminalServer.fDenyTSConnections -eq 0)
+            }
+        }
+        catch {
+        }
+
+        if ($null -eq $fileSharingService -and $null -eq $remoteDesktopService -and $null -eq $rdpConnectionsAllowed) {
+            return New-SSIDiousObservation -Id 'network.sharing' -Category network `
+                -Status unknown -Confidence verified -Source 'Get-Service;Registry' -CollectionMethod derived `
+                -Value $null -Error 'Sharing-related service and registry state could not be collected' -ErrorCode 'collection.unknown'
+        }
+
+        return New-SSIDiousObservation -Id 'network.sharing' -Category network `
+            -Status observed -Confidence verified -Source 'Get-Service;Registry' -CollectionMethod derived `
+            -Value ([PSCustomObject]@{
+                fileSharingServiceRunning = $fileSharingService
+                remoteDesktopServiceRunning = $remoteDesktopService
+                remoteDesktopConnectionsAllowed = $rdpConnectionsAllowed
+            })
+    }
+    catch {
+        $failure = Get-SSIDiousCollectionFailure -Exception $_.Exception
+        return New-SSIDiousObservation -Id 'network.sharing' -Category network `
+            -Status $failure.status -Confidence verified -Source 'Get-Service;Registry' -CollectionMethod derived `
             -Value $null -Error $failure.message -ErrorCode $failure.code
     }
 }
@@ -69,115 +646,17 @@ function Get-SSIDiousWindowsObservations {
     param()
 
     $observations = @()
-
-    $firewallCmd = Get-Command Get-NetFirewallProfile -ErrorAction SilentlyContinue
-    if ($firewallCmd) {
-        try {
-            $profiles = @(Get-NetFirewallProfile -ErrorAction Stop)
-            $allEnabled = $profiles.Count -gt 0 -and @($profiles | Where-Object { -not $_.Enabled }).Count -eq 0
-            $observations += New-SSIDiousObservation -Id 'device.firewall' -Category device `
-                -Status observed -Confidence verified -Source 'Get-NetFirewallProfile' -CollectionMethod api `
-                -Value ([PSCustomObject]@{
-                    profileCount = $profiles.Count
-                    allEnabled = [bool]$allEnabled
-                })
-        }
-        catch {
-            $failure = Get-SSIDiousCollectionFailure -Exception $_.Exception
-            $observations += New-SSIDiousObservation -Id 'device.firewall' -Category device `
-                -Status $failure.status -Confidence verified -Source 'Get-NetFirewallProfile' -CollectionMethod api `
-                -Value $null -Error $failure.message -ErrorCode $failure.code
-        }
-    }
-    else {
-        $observations += New-SSIDiousObservation -Id 'device.firewall' -Category device `
-            -Status unsupported -Confidence verified -Source 'Get-NetFirewallProfile' -CollectionMethod api `
-            -Value $null -Error 'Get-NetFirewallProfile is unavailable' -ErrorCode 'api.unsupported'
-    }
-
-    $profileCmd = Get-Command Get-NetConnectionProfile -ErrorAction SilentlyContinue
-    if ($profileCmd) {
-        try {
-            $profiles = @(Get-NetConnectionProfile -ErrorAction Stop)
-            $categories = @($profiles | ForEach-Object { $_.NetworkCategory.ToString() } | Select-Object -Unique)
-            $ipv4 = @($profiles | Where-Object { $_.IPv4Connectivity -ne 'Disconnected' }).Count -gt 0
-            $ipv6 = @($profiles | Where-Object { $_.IPv6Connectivity -ne 'Disconnected' }).Count -gt 0
-            $observations += New-SSIDiousObservation -Id 'network.connection-profile' -Category network `
-                -Status observed -Confidence verified -Source 'Get-NetConnectionProfile' -CollectionMethod api `
-                -Value ([PSCustomObject]@{
-                    categories = @($categories)
-                    hasIpv4Connectivity = [bool]$ipv4
-                    hasIpv6Connectivity = [bool]$ipv6
-                })
-        }
-        catch {
-            $failure = Get-SSIDiousCollectionFailure -Exception $_.Exception
-            $observations += New-SSIDiousObservation -Id 'network.connection-profile' -Category network `
-                -Status $failure.status -Confidence verified -Source 'Get-NetConnectionProfile' -CollectionMethod api `
-                -Value $null -Error $failure.message -ErrorCode $failure.code
-        }
-    }
-    else {
-        $observations += New-SSIDiousObservation -Id 'network.connection-profile' -Category network `
-            -Status unsupported -Confidence verified -Source 'Get-NetConnectionProfile' -CollectionMethod api `
-            -Value $null -Error 'Get-NetConnectionProfile is unavailable' -ErrorCode 'api.unsupported'
-    }
-
-    $dnsCmd = Get-Command Get-DnsClientServerAddress -ErrorAction SilentlyContinue
-    if ($dnsCmd) {
-        try {
-            $dns = @(Get-DnsClientServerAddress -ErrorAction Stop)
-            $serverCount = @($dns | ForEach-Object { $_.ServerAddresses } | Where-Object { $_ }).Count
-            $observations += New-SSIDiousObservation -Id 'network.dns' -Category network `
-                -Status observed -Confidence verified -Source 'Get-DnsClientServerAddress' -CollectionMethod api `
-                -Value ([PSCustomObject]@{
-                    configured = [bool]($serverCount -gt 0)
-                    serverCount = $serverCount
-                })
-        }
-        catch {
-            $failure = Get-SSIDiousCollectionFailure -Exception $_.Exception
-            $observations += New-SSIDiousObservation -Id 'network.dns' -Category network `
-                -Status $failure.status -Confidence verified -Source 'Get-DnsClientServerAddress' -CollectionMethod api `
-                -Value $null -Error $failure.message -ErrorCode $failure.code
-        }
-    }
-    else {
-        $observations += New-SSIDiousObservation -Id 'network.dns' -Category network `
-            -Status unsupported -Confidence verified -Source 'Get-DnsClientServerAddress' -CollectionMethod api `
-            -Value $null -Error 'Get-DnsClientServerAddress is unavailable' -ErrorCode 'api.unsupported'
-    }
-
-    $mpCmd = Get-Command Get-MpComputerStatus -ErrorAction SilentlyContinue
-    if ($mpCmd) {
-        try {
-            $status = Get-MpComputerStatus -ErrorAction Stop
-            $signatureAge = $null
-            if ($null -ne $status.AntivirusSignatureAge) {
-                $signatureAge = [int]$status.AntivirusSignatureAge
-            }
-
-            $observations += New-SSIDiousObservation -Id 'device.defender' -Category device `
-                -Status observed -Confidence verified -Source 'Get-MpComputerStatus' -CollectionMethod api `
-                -Value ([PSCustomObject]@{
-                    realTimeProtectionEnabled = [bool]$status.RealTimeProtectionEnabled
-                    antivirusEnabled = [bool]$status.AntivirusEnabled
-                    signatureAgeDays = $signatureAge
-                })
-        }
-        catch {
-            $failure = Get-SSIDiousCollectionFailure -Exception $_.Exception
-            $observations += New-SSIDiousObservation -Id 'device.defender' -Category device `
-                -Status $failure.status -Confidence verified -Source 'Get-MpComputerStatus' -CollectionMethod api `
-                -Value $null -Error $failure.message -ErrorCode $failure.code
-        }
-    }
-    else {
-        $observations += New-SSIDiousObservation -Id 'device.defender' -Category device `
-            -Status unsupported -Confidence verified -Source 'Get-MpComputerStatus' -CollectionMethod api `
-            -Value $null -Error 'Get-MpComputerStatus is unavailable' -ErrorCode 'api.unsupported'
-    }
-
+    $observations += Get-SSIDiousFirewallObservation
+    $observations += Get-SSIDiousNetworkProfileObservation
+    $observations += Get-SSIDiousDnsObservation
+    $observations += Get-SSIDiousDefenderObservation
+    $observations += Get-SSIDiousWirelessConnectionObservation
     $observations += Get-SSIDiousNetshWirelessObservation
+    $observations += Get-SSIDiousMacRandomizationObservation
+    $observations += Get-SSIDiousNetworkInterfacesObservation
+    $observations += Get-SSIDiousRoutingObservation
+    $observations += Get-SSIDiousVpnObservation
+    $observations += Get-SSIDiousListenersObservation
+    $observations += Get-SSIDiousSharingObservation
     return $observations
 }
