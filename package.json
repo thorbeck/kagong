@@ -1,5 +1,8 @@
 {
   "devDependencies": {
     "@thorbeck/ai-core": "^1.0.2"
+  },
+  "dependencies": {
+    "@thorbeck/embla": "^2.0.1"
   }
 }
