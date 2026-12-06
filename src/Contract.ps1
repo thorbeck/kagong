@@ -1,6 +1,6 @@
 Set-StrictMode -Version 2.0
 
-function Get-SSIDiousCollectionFailure {
+function Get-KagongCollectionFailure {
     [CmdletBinding()]
     param(
         [AllowNull()]
@@ -26,7 +26,7 @@ function Get-SSIDiousCollectionFailure {
     }
 }
 
-function New-SSIDiousCollectionIssue {
+function New-KagongCollectionIssue {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory)]
@@ -55,7 +55,7 @@ function New-SSIDiousCollectionIssue {
     }
 }
 
-function New-SSIDiousObservation {
+function New-KagongObservation {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory)]

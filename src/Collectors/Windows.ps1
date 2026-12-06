@@ -1,12 +1,12 @@
 Set-StrictMode -Version 2.0
 
-function Get-SSIDiousNetshWirelessObservation {
+function Get-KagongNetshWirelessObservation {
     [CmdletBinding()]
     param()
 
     $netsh = Get-Command netsh.exe -ErrorAction SilentlyContinue
     if (-not $netsh) {
-        return New-SSIDiousObservation -Id 'wireless.active-profile' -Category wireless `
+        return New-KagongObservation -Id 'wireless.active-profile' -Category wireless `
             -Status unavailable -Confidence heuristic -Source 'netsh wlan' -CollectionMethod command `
             -Value $null -Error 'netsh.exe is unavailable' -ErrorCode 'command.missing' `
             -RedactedFields @('ssid', 'bssid', 'macAddress')
@@ -40,7 +40,7 @@ function Get-SSIDiousNetshWirelessObservation {
         }
 
         if ($values.ContainsKey('state') -and [string]::Equals([string]$values.state, 'disconnected', [System.StringComparison]::OrdinalIgnoreCase)) {
-            return New-SSIDiousObservation -Id 'wireless.active-profile' -Category wireless `
+            return New-KagongObservation -Id 'wireless.active-profile' -Category wireless `
                 -Status observed -Confidence heuristic -Source 'netsh wlan' -CollectionMethod command `
                 -Value ([PSCustomObject]@{
                     connected = $false
@@ -51,13 +51,13 @@ function Get-SSIDiousNetshWirelessObservation {
         }
 
         if (-not $values.ContainsKey('authentication') -and -not $values.ContainsKey('cipher')) {
-            return New-SSIDiousObservation -Id 'wireless.active-profile' -Category wireless `
+            return New-KagongObservation -Id 'wireless.active-profile' -Category wireless `
                 -Status unknown -Confidence heuristic -Source 'netsh wlan' -CollectionMethod heuristic `
                 -Value $null -Error 'The active wireless profile could not be parsed from localized output' -ErrorCode 'parse.unknown' `
                 -RedactedFields @('ssid', 'bssid', 'macAddress')
         }
 
-        return New-SSIDiousObservation -Id 'wireless.active-profile' -Category wireless `
+        return New-KagongObservation -Id 'wireless.active-profile' -Category wireless `
             -Status observed -Confidence heuristic -Source 'netsh wlan' -CollectionMethod command `
             -Value ([PSCustomObject]@{
                 connected = $true
@@ -67,21 +67,21 @@ function Get-SSIDiousNetshWirelessObservation {
             }) -RedactedFields @('ssid', 'bssid', 'macAddress')
     }
     catch {
-        $failure = Get-SSIDiousCollectionFailure -Exception $_.Exception
-        return New-SSIDiousObservation -Id 'wireless.active-profile' -Category wireless `
+        $failure = Get-KagongCollectionFailure -Exception $_.Exception
+        return New-KagongObservation -Id 'wireless.active-profile' -Category wireless `
             -Status $failure.status -Confidence heuristic -Source 'netsh wlan' -CollectionMethod command `
             -Value $null -Error $failure.message -ErrorCode $failure.code `
             -RedactedFields @('ssid', 'bssid', 'macAddress')
     }
 }
 
-function Get-SSIDiousWirelessConnectionObservation {
+function Get-KagongWirelessConnectionObservation {
     [CmdletBinding()]
     param()
 
     $adapterCmd = Get-Command Get-NetAdapter -ErrorAction SilentlyContinue
     if (-not $adapterCmd) {
-        return New-SSIDiousObservation -Id 'wireless.connection' -Category wireless `
+        return New-KagongObservation -Id 'wireless.connection' -Category wireless `
             -Status unsupported -Confidence verified -Source 'Get-NetAdapter' -CollectionMethod api `
             -Value $null -Error 'Get-NetAdapter is unavailable' -ErrorCode 'api.unsupported'
     }
@@ -101,7 +101,7 @@ function Get-SSIDiousWirelessConnectionObservation {
         $maxRxMbps = if ($maxRx) { [Math]::Round(($maxRx / 1000000.0), 2) } else { $null }
         $maxTxMbps = if ($maxTx) { [Math]::Round(($maxTx / 1000000.0), 2) } else { $null }
 
-        return New-SSIDiousObservation -Id 'wireless.connection' -Category wireless `
+        return New-KagongObservation -Id 'wireless.connection' -Category wireless `
             -Status observed -Confidence verified -Source 'Get-NetAdapter' -CollectionMethod api `
             -Value ([PSCustomObject]@{
                 adapterCount = $wifiAdapters.Count
@@ -113,21 +113,21 @@ function Get-SSIDiousWirelessConnectionObservation {
             })
     }
     catch {
-        $failure = Get-SSIDiousCollectionFailure -Exception $_.Exception
-        return New-SSIDiousObservation -Id 'wireless.connection' -Category wireless `
+        $failure = Get-KagongCollectionFailure -Exception $_.Exception
+        return New-KagongObservation -Id 'wireless.connection' -Category wireless `
             -Status $failure.status -Confidence verified -Source 'Get-NetAdapter' -CollectionMethod api `
             -Value $null -Error $failure.message -ErrorCode $failure.code
     }
 }
 
-function Get-SSIDiousMacRandomizationObservation {
+function Get-KagongMacRandomizationObservation {
     [CmdletBinding()]
     param()
 
     $adapterCmd = Get-Command Get-NetAdapter -ErrorAction SilentlyContinue
     $advancedCmd = Get-Command Get-NetAdapterAdvancedProperty -ErrorAction SilentlyContinue
     if (-not $adapterCmd) {
-        return New-SSIDiousObservation -Id 'wireless.mac-randomization' -Category wireless `
+        return New-KagongObservation -Id 'wireless.mac-randomization' -Category wireless `
             -Status unsupported -Confidence heuristic -Source 'Get-NetAdapter' -CollectionMethod api `
             -Value $null -Error 'Get-NetAdapter is unavailable' -ErrorCode 'api.unsupported' `
             -RedactedFields @('macAddress')
@@ -196,7 +196,7 @@ function Get-SSIDiousMacRandomizationObservation {
             }
         ).Count
 
-        return New-SSIDiousObservation -Id 'wireless.mac-randomization' -Category wireless `
+        return New-KagongObservation -Id 'wireless.mac-randomization' -Category wireless `
             -Status observed -Confidence heuristic -Source 'Get-NetAdapter;Get-NetAdapterAdvancedProperty' -CollectionMethod heuristic `
             -Value ([PSCustomObject]@{
                 adapterCount = $wifiAdapters.Count
@@ -208,21 +208,21 @@ function Get-SSIDiousMacRandomizationObservation {
             }) -RedactedFields @('macAddress')
     }
     catch {
-        $failure = Get-SSIDiousCollectionFailure -Exception $_.Exception
-        return New-SSIDiousObservation -Id 'wireless.mac-randomization' -Category wireless `
+        $failure = Get-KagongCollectionFailure -Exception $_.Exception
+        return New-KagongObservation -Id 'wireless.mac-randomization' -Category wireless `
             -Status $failure.status -Confidence heuristic -Source 'Get-NetAdapter;Get-NetAdapterAdvancedProperty' -CollectionMethod heuristic `
             -Value $null -Error $failure.message -ErrorCode $failure.code `
             -RedactedFields @('macAddress')
     }
 }
 
-function Get-SSIDiousFirewallObservation {
+function Get-KagongFirewallObservation {
     [CmdletBinding()]
     param()
 
     $firewallCmd = Get-Command Get-NetFirewallProfile -ErrorAction SilentlyContinue
     if (-not $firewallCmd) {
-        return New-SSIDiousObservation -Id 'device.firewall' -Category device `
+        return New-KagongObservation -Id 'device.firewall' -Category device `
             -Status unsupported -Confidence verified -Source 'Get-NetFirewallProfile' -CollectionMethod api `
             -Value $null -Error 'Get-NetFirewallProfile is unavailable' -ErrorCode 'api.unsupported'
     }
@@ -241,7 +241,7 @@ function Get-SSIDiousFirewallObservation {
             }
         )
 
-        return New-SSIDiousObservation -Id 'device.firewall' -Category device `
+        return New-KagongObservation -Id 'device.firewall' -Category device `
             -Status observed -Confidence verified -Source 'Get-NetFirewallProfile' -CollectionMethod api `
             -Value ([PSCustomObject]@{
                 profileCount = $profiles.Count
@@ -250,20 +250,20 @@ function Get-SSIDiousFirewallObservation {
             })
     }
     catch {
-        $failure = Get-SSIDiousCollectionFailure -Exception $_.Exception
-        return New-SSIDiousObservation -Id 'device.firewall' -Category device `
+        $failure = Get-KagongCollectionFailure -Exception $_.Exception
+        return New-KagongObservation -Id 'device.firewall' -Category device `
             -Status $failure.status -Confidence verified -Source 'Get-NetFirewallProfile' -CollectionMethod api `
             -Value $null -Error $failure.message -ErrorCode $failure.code
     }
 }
 
-function Get-SSIDiousNetworkProfileObservation {
+function Get-KagongNetworkProfileObservation {
     [CmdletBinding()]
     param()
 
     $profileCmd = Get-Command Get-NetConnectionProfile -ErrorAction SilentlyContinue
     if (-not $profileCmd) {
-        return New-SSIDiousObservation -Id 'network.connection-profile' -Category network `
+        return New-KagongObservation -Id 'network.connection-profile' -Category network `
             -Status unsupported -Confidence verified -Source 'Get-NetConnectionProfile' -CollectionMethod api `
             -Value $null -Error 'Get-NetConnectionProfile is unavailable' -ErrorCode 'api.unsupported'
     }
@@ -274,7 +274,7 @@ function Get-SSIDiousNetworkProfileObservation {
         $ipv4 = @($profiles | Where-Object { $_.IPv4Connectivity -ne 'Disconnected' }).Count -gt 0
         $ipv6 = @($profiles | Where-Object { $_.IPv6Connectivity -ne 'Disconnected' }).Count -gt 0
 
-        return New-SSIDiousObservation -Id 'network.connection-profile' -Category network `
+        return New-KagongObservation -Id 'network.connection-profile' -Category network `
             -Status observed -Confidence verified -Source 'Get-NetConnectionProfile' -CollectionMethod api `
             -Value ([PSCustomObject]@{
                 profileCount = $profiles.Count
@@ -284,20 +284,20 @@ function Get-SSIDiousNetworkProfileObservation {
             })
     }
     catch {
-        $failure = Get-SSIDiousCollectionFailure -Exception $_.Exception
-        return New-SSIDiousObservation -Id 'network.connection-profile' -Category network `
+        $failure = Get-KagongCollectionFailure -Exception $_.Exception
+        return New-KagongObservation -Id 'network.connection-profile' -Category network `
             -Status $failure.status -Confidence verified -Source 'Get-NetConnectionProfile' -CollectionMethod api `
             -Value $null -Error $failure.message -ErrorCode $failure.code
     }
 }
 
-function Get-SSIDiousDnsObservation {
+function Get-KagongDnsObservation {
     [CmdletBinding()]
     param()
 
     $dnsCmd = Get-Command Get-DnsClientServerAddress -ErrorAction SilentlyContinue
     if (-not $dnsCmd) {
-        return New-SSIDiousObservation -Id 'network.dns' -Category network `
+        return New-KagongObservation -Id 'network.dns' -Category network `
             -Status unsupported -Confidence verified -Source 'Get-DnsClientServerAddress' -CollectionMethod api `
             -Value $null -Error 'Get-DnsClientServerAddress is unavailable' -ErrorCode 'api.unsupported'
     }
@@ -319,7 +319,7 @@ function Get-SSIDiousDnsObservation {
         }
         $withDns = @($serversByInterface | Where-Object { $_.serverCount -gt 0 }).Count
 
-        return New-SSIDiousObservation -Id 'network.dns' -Category network `
+        return New-KagongObservation -Id 'network.dns' -Category network `
             -Status observed -Confidence verified -Source 'Get-DnsClientServerAddress' -CollectionMethod api `
             -Value ([PSCustomObject]@{
                 configured = [bool]($serverCount -gt 0)
@@ -329,21 +329,21 @@ function Get-SSIDiousDnsObservation {
             }) -RedactedFields @('ipAddress')
     }
     catch {
-        $failure = Get-SSIDiousCollectionFailure -Exception $_.Exception
-        return New-SSIDiousObservation -Id 'network.dns' -Category network `
+        $failure = Get-KagongCollectionFailure -Exception $_.Exception
+        return New-KagongObservation -Id 'network.dns' -Category network `
             -Status $failure.status -Confidence verified -Source 'Get-DnsClientServerAddress' -CollectionMethod api `
             -Value $null -Error $failure.message -ErrorCode $failure.code `
             -RedactedFields @('ipAddress')
     }
 }
 
-function Get-SSIDiousDefenderObservation {
+function Get-KagongDefenderObservation {
     [CmdletBinding()]
     param()
 
     $mpCmd = Get-Command Get-MpComputerStatus -ErrorAction SilentlyContinue
     if (-not $mpCmd) {
-        return New-SSIDiousObservation -Id 'device.defender' -Category device `
+        return New-KagongObservation -Id 'device.defender' -Category device `
             -Status unsupported -Confidence verified -Source 'Get-MpComputerStatus' -CollectionMethod api `
             -Value $null -Error 'Get-MpComputerStatus is unavailable' -ErrorCode 'api.unsupported'
     }
@@ -355,7 +355,7 @@ function Get-SSIDiousDefenderObservation {
             $signatureAge = [int]$status.AntivirusSignatureAge
         }
 
-        return New-SSIDiousObservation -Id 'device.defender' -Category device `
+        return New-KagongObservation -Id 'device.defender' -Category device `
             -Status observed -Confidence verified -Source 'Get-MpComputerStatus' -CollectionMethod api `
             -Value ([PSCustomObject]@{
                 realTimeProtectionEnabled = [bool]$status.RealTimeProtectionEnabled
@@ -366,20 +366,20 @@ function Get-SSIDiousDefenderObservation {
             })
     }
     catch {
-        $failure = Get-SSIDiousCollectionFailure -Exception $_.Exception
-        return New-SSIDiousObservation -Id 'device.defender' -Category device `
+        $failure = Get-KagongCollectionFailure -Exception $_.Exception
+        return New-KagongObservation -Id 'device.defender' -Category device `
             -Status $failure.status -Confidence verified -Source 'Get-MpComputerStatus' -CollectionMethod api `
             -Value $null -Error $failure.message -ErrorCode $failure.code
     }
 }
 
-function Get-SSIDiousNetworkInterfacesObservation {
+function Get-KagongNetworkInterfacesObservation {
     [CmdletBinding()]
     param()
 
     $adapterCmd = Get-Command Get-NetAdapter -ErrorAction SilentlyContinue
     if (-not $adapterCmd) {
-        return New-SSIDiousObservation -Id 'network.interfaces' -Category network `
+        return New-KagongObservation -Id 'network.interfaces' -Category network `
             -Status unsupported -Confidence verified -Source 'Get-NetAdapter' -CollectionMethod api `
             -Value $null -Error 'Get-NetAdapter is unavailable' -ErrorCode 'api.unsupported'
     }
@@ -396,7 +396,7 @@ function Get-SSIDiousNetworkInterfacesObservation {
             }
         )
 
-        return New-SSIDiousObservation -Id 'network.interfaces' -Category network `
+        return New-KagongObservation -Id 'network.interfaces' -Category network `
             -Status observed -Confidence verified -Source 'Get-NetAdapter' -CollectionMethod api `
             -Value ([PSCustomObject]@{
                 totalInterfaceCount = $adapters.Count
@@ -407,20 +407,20 @@ function Get-SSIDiousNetworkInterfacesObservation {
             })
     }
     catch {
-        $failure = Get-SSIDiousCollectionFailure -Exception $_.Exception
-        return New-SSIDiousObservation -Id 'network.interfaces' -Category network `
+        $failure = Get-KagongCollectionFailure -Exception $_.Exception
+        return New-KagongObservation -Id 'network.interfaces' -Category network `
             -Status $failure.status -Confidence verified -Source 'Get-NetAdapter' -CollectionMethod api `
             -Value $null -Error $failure.message -ErrorCode $failure.code
     }
 }
 
-function Get-SSIDiousRoutingObservation {
+function Get-KagongRoutingObservation {
     [CmdletBinding()]
     param()
 
     $routeCmd = Get-Command Get-NetRoute -ErrorAction SilentlyContinue
     if (-not $routeCmd) {
-        return New-SSIDiousObservation -Id 'network.routing' -Category network `
+        return New-KagongObservation -Id 'network.routing' -Category network `
             -Status unsupported -Confidence verified -Source 'Get-NetRoute' -CollectionMethod api `
             -Value $null -Error 'Get-NetRoute is unavailable' -ErrorCode 'api.unsupported'
     }
@@ -436,7 +436,7 @@ function Get-SSIDiousRoutingObservation {
         $defaultV6 = @($defaults | Where-Object { $_.DestinationPrefix -eq '::/0' })
         $interfaces = @($defaults | ForEach-Object { $_.InterfaceIndex } | Select-Object -Unique)
 
-        return New-SSIDiousObservation -Id 'network.routing' -Category network `
+        return New-KagongObservation -Id 'network.routing' -Category network `
             -Status observed -Confidence verified -Source 'Get-NetRoute' -CollectionMethod api `
             -Value ([PSCustomObject]@{
                 hasDefaultRoute = [bool]($defaults.Count -gt 0)
@@ -447,22 +447,22 @@ function Get-SSIDiousRoutingObservation {
             }) -RedactedFields @('ipAddress')
     }
     catch {
-        $failure = Get-SSIDiousCollectionFailure -Exception $_.Exception
-        return New-SSIDiousObservation -Id 'network.routing' -Category network `
+        $failure = Get-KagongCollectionFailure -Exception $_.Exception
+        return New-KagongObservation -Id 'network.routing' -Category network `
             -Status $failure.status -Confidence verified -Source 'Get-NetRoute' -CollectionMethod api `
             -Value $null -Error $failure.message -ErrorCode $failure.code `
             -RedactedFields @('ipAddress')
     }
 }
 
-function Get-SSIDiousVpnObservation {
+function Get-KagongVpnObservation {
     [CmdletBinding()]
     param()
 
     $vpnCmd = Get-Command Get-VpnConnection -ErrorAction SilentlyContinue
     $adapterCmd = Get-Command Get-NetAdapter -ErrorAction SilentlyContinue
     if (-not $vpnCmd -and -not $adapterCmd) {
-        return New-SSIDiousObservation -Id 'network.vpn' -Category network `
+        return New-KagongObservation -Id 'network.vpn' -Category network `
             -Status unsupported -Confidence verified -Source 'Get-VpnConnection;Get-NetAdapter' -CollectionMethod derived `
             -Value $null -Error 'VPN-related APIs are unavailable' -ErrorCode 'api.unsupported'
     }
@@ -486,15 +486,15 @@ function Get-SSIDiousVpnObservation {
                 }
             }
             catch {
-                $allUserFailure = Get-SSIDiousCollectionFailure -Exception $_.Exception
+                $allUserFailure = Get-KagongCollectionFailure -Exception $_.Exception
                 if ($allUserFailure.status -eq 'permissionDenied') {
                     $allUserPermissionLimited = $true
                 }
             }
         }
         catch {
-            $failure = Get-SSIDiousCollectionFailure -Exception $_.Exception
-            return New-SSIDiousObservation -Id 'network.vpn' -Category network `
+            $failure = Get-KagongCollectionFailure -Exception $_.Exception
+            return New-KagongObservation -Id 'network.vpn' -Category network `
                 -Status $failure.status -Confidence verified -Source 'Get-VpnConnection' -CollectionMethod api `
                 -Value $null -Error $failure.message -ErrorCode $failure.code
         }
@@ -513,15 +513,15 @@ function Get-SSIDiousVpnObservation {
         }
         catch {
             if (-not $vpnCmd) {
-                $failure = Get-SSIDiousCollectionFailure -Exception $_.Exception
-                return New-SSIDiousObservation -Id 'network.vpn' -Category network `
+                $failure = Get-KagongCollectionFailure -Exception $_.Exception
+                return New-KagongObservation -Id 'network.vpn' -Category network `
                     -Status $failure.status -Confidence heuristic -Source 'Get-NetAdapter' -CollectionMethod heuristic `
                     -Value $null -Error $failure.message -ErrorCode $failure.code
             }
         }
     }
 
-    return New-SSIDiousObservation -Id 'network.vpn' -Category network `
+    return New-KagongObservation -Id 'network.vpn' -Category network `
         -Status observed -Confidence verified -Source 'Get-VpnConnection;Get-NetAdapter' -CollectionMethod derived `
         -Value ([PSCustomObject]@{
             vpnConnectionApiAvailable = [bool]$vpnCmd
@@ -532,14 +532,14 @@ function Get-SSIDiousVpnObservation {
         })
 }
 
-function Get-SSIDiousListenersObservation {
+function Get-KagongListenersObservation {
     [CmdletBinding()]
     param()
 
     $tcpCmd = Get-Command Get-NetTCPConnection -ErrorAction SilentlyContinue
     $udpCmd = Get-Command Get-NetUDPEndpoint -ErrorAction SilentlyContinue
     if (-not $tcpCmd -and -not $udpCmd) {
-        return New-SSIDiousObservation -Id 'network.listeners' -Category network `
+        return New-KagongObservation -Id 'network.listeners' -Category network `
             -Status unsupported -Confidence verified -Source 'Get-NetTCPConnection;Get-NetUDPEndpoint' -CollectionMethod api `
             -Value $null -Error 'Listener APIs are unavailable' -ErrorCode 'api.unsupported'
     }
@@ -565,7 +565,7 @@ function Get-SSIDiousListenersObservation {
             }
         ).Count
 
-        return New-SSIDiousObservation -Id 'network.listeners' -Category network `
+        return New-KagongObservation -Id 'network.listeners' -Category network `
             -Status observed -Confidence verified -Source 'Get-NetTCPConnection;Get-NetUDPEndpoint' -CollectionMethod api `
             -Value ([PSCustomObject]@{
                 tcpListeningCount = $tcpListeners.Count
@@ -575,14 +575,14 @@ function Get-SSIDiousListenersObservation {
             })
     }
     catch {
-        $failure = Get-SSIDiousCollectionFailure -Exception $_.Exception
-        return New-SSIDiousObservation -Id 'network.listeners' -Category network `
+        $failure = Get-KagongCollectionFailure -Exception $_.Exception
+        return New-KagongObservation -Id 'network.listeners' -Category network `
             -Status $failure.status -Confidence verified -Source 'Get-NetTCPConnection;Get-NetUDPEndpoint' -CollectionMethod api `
             -Value $null -Error $failure.message -ErrorCode $failure.code
     }
 }
 
-function Get-SSIDiousSharingObservation {
+function Get-KagongSharingObservation {
     [CmdletBinding()]
     param()
 
@@ -620,12 +620,12 @@ function Get-SSIDiousSharingObservation {
         }
 
         if ($null -eq $fileSharingService -and $null -eq $remoteDesktopService -and $null -eq $rdpConnectionsAllowed) {
-            return New-SSIDiousObservation -Id 'network.sharing' -Category network `
+            return New-KagongObservation -Id 'network.sharing' -Category network `
                 -Status unknown -Confidence verified -Source 'Get-Service;Registry' -CollectionMethod derived `
                 -Value $null -Error 'Sharing-related service and registry state could not be collected' -ErrorCode 'collection.unknown'
         }
 
-        return New-SSIDiousObservation -Id 'network.sharing' -Category network `
+        return New-KagongObservation -Id 'network.sharing' -Category network `
             -Status observed -Confidence verified -Source 'Get-Service;Registry' -CollectionMethod derived `
             -Value ([PSCustomObject]@{
                 fileSharingServiceRunning = $fileSharingService
@@ -634,29 +634,29 @@ function Get-SSIDiousSharingObservation {
             })
     }
     catch {
-        $failure = Get-SSIDiousCollectionFailure -Exception $_.Exception
-        return New-SSIDiousObservation -Id 'network.sharing' -Category network `
+        $failure = Get-KagongCollectionFailure -Exception $_.Exception
+        return New-KagongObservation -Id 'network.sharing' -Category network `
             -Status $failure.status -Confidence verified -Source 'Get-Service;Registry' -CollectionMethod derived `
             -Value $null -Error $failure.message -ErrorCode $failure.code
     }
 }
 
-function Get-SSIDiousWindowsObservations {
+function Get-KagongWindowsObservations {
     [CmdletBinding()]
     param()
 
     $observations = @()
-    $observations += Get-SSIDiousFirewallObservation
-    $observations += Get-SSIDiousNetworkProfileObservation
-    $observations += Get-SSIDiousDnsObservation
-    $observations += Get-SSIDiousDefenderObservation
-    $observations += Get-SSIDiousWirelessConnectionObservation
-    $observations += Get-SSIDiousNetshWirelessObservation
-    $observations += Get-SSIDiousMacRandomizationObservation
-    $observations += Get-SSIDiousNetworkInterfacesObservation
-    $observations += Get-SSIDiousRoutingObservation
-    $observations += Get-SSIDiousVpnObservation
-    $observations += Get-SSIDiousListenersObservation
-    $observations += Get-SSIDiousSharingObservation
+    $observations += Get-KagongFirewallObservation
+    $observations += Get-KagongNetworkProfileObservation
+    $observations += Get-KagongDnsObservation
+    $observations += Get-KagongDefenderObservation
+    $observations += Get-KagongWirelessConnectionObservation
+    $observations += Get-KagongNetshWirelessObservation
+    $observations += Get-KagongMacRandomizationObservation
+    $observations += Get-KagongNetworkInterfacesObservation
+    $observations += Get-KagongRoutingObservation
+    $observations += Get-KagongVpnObservation
+    $observations += Get-KagongListenersObservation
+    $observations += Get-KagongSharingObservation
     return $observations
 }

@@ -5,19 +5,19 @@ $script:ModuleRoot = $PSScriptRoot
 . (Join-Path $PSScriptRoot 'Evaluate.ps1')
 . (Join-Path $PSScriptRoot 'Presenters.ps1')
 
-function Invoke-SSIDiousAudit {
+function Invoke-KagongAudit {
     [CmdletBinding()]
     param()
 
-    $observations = @(Get-SSIDiousWindowsObservations)
-    $findings = @(Get-SSIDiousFindings -Observations $observations)
+    $observations = @(Get-KagongWindowsObservations)
+    $findings = @(Get-KagongFindings -Observations $observations)
     $unavailable = @($observations | Where-Object { $_.status -ne 'observed' })
     $collectionStatus = if ($unavailable.Count -eq 0) { 'complete' } else { 'partial' }
     $limitations = @()
     $errors = @()
     foreach ($observation in $unavailable) {
         $message = if ($observation.error) { $observation.error } else { 'Collection capability is limited.' }
-        $issue = New-SSIDiousCollectionIssue `
+        $issue = New-KagongCollectionIssue `
             -ObservationId $observation.id `
             -Kind $observation.status `
             -Message $message `
@@ -35,7 +35,7 @@ function Invoke-SSIDiousAudit {
         schemaVersion = '1.2'
         generatedAt = [DateTime]::UtcNow.ToString('o')
         application = [PSCustomObject]@{
-            name = 'SSIDious'
+            name = 'Kagong'
             version = '0.1.0'
         }
         platform = [PSCustomObject]@{
@@ -66,11 +66,11 @@ function Invoke-SSIDiousAudit {
 }
 
 Export-ModuleMember -Function @(
-    'Invoke-SSIDiousAudit',
-    'New-SSIDiousObservation',
-    'Get-SSIDiousWindowsObservations',
-    'Get-SSIDiousFindings',
-    'Write-SSIDiousTerminal',
-    'Write-SSIDiousJson',
-    'Write-SSIDiousHtml'
+    'Invoke-KagongAudit',
+    'New-KagongObservation',
+    'Get-KagongWindowsObservations',
+    'Get-KagongFindings',
+    'Write-KagongTerminal',
+    'Write-KagongJson',
+    'Write-KagongHtml'
 )

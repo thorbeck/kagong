@@ -1,6 +1,6 @@
 Set-StrictMode -Version 2.0
 
-function ConvertTo-SSIDiousHtmlText {
+function ConvertTo-KagongHtmlText {
     param([AllowNull()][object]$Value)
 
     if ($null -eq $Value) {
@@ -11,14 +11,14 @@ function ConvertTo-SSIDiousHtmlText {
     return [System.Security.SecurityElement]::Escape([string]$text)
 }
 
-function Write-SSIDiousTerminal {
+function Write-KagongTerminal {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory)]
         [object]$Report
     )
 
-    Write-Output "SSIDious $($Report.application.version) - $($Report.generatedAt)"
+    Write-Output "Kagong $($Report.application.version) - $($Report.generatedAt)"
     Write-Output "Collection: $($Report.collectionStatus)"
 
     foreach ($finding in $Report.findings) {
@@ -51,7 +51,7 @@ function Write-SSIDiousTerminal {
     }
 }
 
-function Write-SSIDiousJson {
+function Write-KagongJson {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory)]
@@ -73,7 +73,7 @@ function Write-SSIDiousJson {
     Move-Item -LiteralPath $temp -Destination $resolved -Force
 }
 
-function Write-SSIDiousHtml {
+function Write-KagongHtml {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory)]
@@ -93,56 +93,56 @@ function Write-SSIDiousHtml {
     foreach ($finding in $Report.findings) {
         [void]$rows.Append('<article class="finding">')
         [void]$rows.Append('<h3>')
-        [void]$rows.Append((ConvertTo-SSIDiousHtmlText $finding.status))
+        [void]$rows.Append((ConvertTo-KagongHtmlText $finding.status))
         [void]$rows.Append(' - ')
-        [void]$rows.Append((ConvertTo-SSIDiousHtmlText $finding.title))
+        [void]$rows.Append((ConvertTo-KagongHtmlText $finding.title))
         [void]$rows.Append('</h3>')
         [void]$rows.Append('<p>')
-        [void]$rows.Append((ConvertTo-SSIDiousHtmlText $finding.description))
+        [void]$rows.Append((ConvertTo-KagongHtmlText $finding.description))
         [void]$rows.Append('</p>')
         if ($finding.evaluation) {
             [void]$rows.Append('<p><strong>Observed:</strong> ')
-            [void]$rows.Append((ConvertTo-SSIDiousHtmlText $finding.evaluation.observed))
+            [void]$rows.Append((ConvertTo-KagongHtmlText $finding.evaluation.observed))
             [void]$rows.Append('</p>')
             [void]$rows.Append('<p><strong>Verified by:</strong> ')
-            [void]$rows.Append((ConvertTo-SSIDiousHtmlText $finding.evaluation.verifiedBy))
+            [void]$rows.Append((ConvertTo-KagongHtmlText $finding.evaluation.verifiedBy))
             [void]$rows.Append('</p>')
             [void]$rows.Append('<p><strong>Context:</strong> ')
-            [void]$rows.Append((ConvertTo-SSIDiousHtmlText $finding.evaluation.context))
+            [void]$rows.Append((ConvertTo-KagongHtmlText $finding.evaluation.context))
             [void]$rows.Append('</p>')
             [void]$rows.Append('<p><strong>Conclusion:</strong> ')
-            [void]$rows.Append((ConvertTo-SSIDiousHtmlText $finding.evaluation.conclusion))
+            [void]$rows.Append((ConvertTo-KagongHtmlText $finding.evaluation.conclusion))
             [void]$rows.Append('</p>')
         }
         if ($finding.implication) {
             [void]$rows.Append('<p><strong>Implication:</strong> ')
-            [void]$rows.Append((ConvertTo-SSIDiousHtmlText $finding.implication))
+            [void]$rows.Append((ConvertTo-KagongHtmlText $finding.implication))
             [void]$rows.Append('</p>')
         }
         if ($finding.recommendation) {
             [void]$rows.Append('<p><strong>Recommendation:</strong> ')
-            [void]$rows.Append((ConvertTo-SSIDiousHtmlText $finding.recommendation))
+            [void]$rows.Append((ConvertTo-KagongHtmlText $finding.recommendation))
             [void]$rows.Append('</p>')
         }
         [void]$rows.Append('<details><summary>Evidence</summary><dl>')
         [void]$rows.Append('<dt>Source</dt><dd>')
-        [void]$rows.Append((ConvertTo-SSIDiousHtmlText $finding.evidenceSource))
+        [void]$rows.Append((ConvertTo-KagongHtmlText $finding.evidenceSource))
         [void]$rows.Append('</dd><dt>Confidence</dt><dd>')
-        [void]$rows.Append((ConvertTo-SSIDiousHtmlText $finding.confidence))
+        [void]$rows.Append((ConvertTo-KagongHtmlText $finding.confidence))
         [void]$rows.Append('</dd><dt>Observed value</dt><dd><code>')
-        [void]$rows.Append((ConvertTo-SSIDiousHtmlText $finding.observedValue))
+        [void]$rows.Append((ConvertTo-KagongHtmlText $finding.observedValue))
         [void]$rows.Append('</code></dd></dl></details></article>')
     }
 
     $limitations = New-Object System.Text.StringBuilder
     foreach ($observation in @($Report.observations | Where-Object { $_.status -ne 'observed' })) {
         [void]$limitations.Append('<li>')
-        [void]$limitations.Append((ConvertTo-SSIDiousHtmlText $observation.id))
+        [void]$limitations.Append((ConvertTo-KagongHtmlText $observation.id))
         [void]$limitations.Append(' - ')
-        [void]$limitations.Append((ConvertTo-SSIDiousHtmlText $observation.status))
+        [void]$limitations.Append((ConvertTo-KagongHtmlText $observation.status))
         if ($observation.error) {
             [void]$limitations.Append(': ')
-            [void]$limitations.Append((ConvertTo-SSIDiousHtmlText $observation.error))
+            [void]$limitations.Append((ConvertTo-KagongHtmlText $observation.error))
         }
         [void]$limitations.Append('</li>')
     }
@@ -154,7 +154,7 @@ function Write-SSIDiousHtml {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'none'; font-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>SSIDious security report</title>
+  <title>Kagong security report</title>
   <style>
     :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
     body { max-width: 52rem; margin: 0 auto; padding: 2rem 1rem; line-height: 1.5; }
@@ -169,9 +169,9 @@ function Write-SSIDiousHtml {
 </head>
 <body>
   <header>
-    <h1>SSIDious security report</h1>
-    <p>Generated: $(ConvertTo-SSIDiousHtmlText $Report.generatedAt)</p>
-    <p>Collection status: $(ConvertTo-SSIDiousHtmlText $Report.collectionStatus)</p>
+    <h1>Kagong security report</h1>
+    <p>Generated: $(ConvertTo-KagongHtmlText $Report.generatedAt)</p>
+    <p>Collection status: $(ConvertTo-KagongHtmlText $Report.collectionStatus)</p>
   </header>
   <main>
     <h2>Findings</h2>

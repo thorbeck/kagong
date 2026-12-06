@@ -1,6 +1,6 @@
 Set-StrictMode -Version 2.0
 
-function New-SSIDiousFinding {
+function New-KagongFinding {
     [CmdletBinding()]
     param(
         [string]$Id,
@@ -70,7 +70,7 @@ function New-SSIDiousFinding {
     }
 }
 
-function Get-SSIDiousFindings {
+function Get-KagongFindings {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory)]
@@ -87,7 +87,7 @@ function Get-SSIDiousFindings {
     $firewall = $byId['device.firewall']
     if ($firewall -and $firewall.status -eq 'observed') {
         $enabled = [bool]$firewall.value.allEnabled
-        $findings += New-SSIDiousFinding `
+        $findings += New-KagongFinding `
             -Id 'firewall.enabled' -Category device `
             -Status $(if ($enabled) { 'PASS' } else { 'FAIL' }) `
             -Title 'Windows Firewall is enabled' `
@@ -108,7 +108,7 @@ function Get-SSIDiousFindings {
         $inboundAllowProfiles = @(
             $profilePolicies | Where-Object { [string]$_.defaultInboundAction -eq 'Allow' }
         )
-        $findings += New-SSIDiousFinding `
+        $findings += New-KagongFinding `
             -Id 'firewall.default-inbound-policy' -Category device `
             -Status $(if ($inboundAllowProfiles.Count -gt 0) { 'WARN' } else { 'PASS' }) `
             -Title 'Firewall default inbound policy' `
@@ -123,7 +123,7 @@ function Get-SSIDiousFindings {
             -ObservationStatus observed
     }
     else {
-        $findings += New-SSIDiousFinding -Id 'firewall.enabled' -Category device `
+        $findings += New-KagongFinding -Id 'firewall.enabled' -Category device `
             -Status UNKNOWN -Title 'Windows Firewall status unavailable' `
             -Description 'The firewall observation could not be collected reliably.' `
             -ObservedValue $null -EvidenceSource $(if ($firewall) { $firewall.source } else { 'Windows Firewall API' }) `
@@ -169,7 +169,7 @@ function Get-SSIDiousFindings {
             $context = 'No automatic failure is inferred from a private profile without additional trust and exposure context.'
         }
 
-        $findings += New-SSIDiousFinding -Id 'network.profile' -Category network `
+        $findings += New-KagongFinding -Id 'network.profile' -Category network `
             -Status $status -Title $title `
             -Description 'Reports the Windows network category without SSID or IP identifiers.' `
             -ObservedValue $network.value -EvidenceSource $network.source `
@@ -182,7 +182,7 @@ function Get-SSIDiousFindings {
             -ObservationStatus observed
     }
     else {
-        $findings += New-SSIDiousFinding -Id 'network.profile' -Category network `
+        $findings += New-KagongFinding -Id 'network.profile' -Category network `
             -Status UNKNOWN -Title 'Network profile unavailable' `
             -Description 'The network category could not be collected reliably.' `
             -ObservedValue $null -EvidenceSource $(if ($network) { $network.source } else { 'Windows Network API' }) `
@@ -197,7 +197,7 @@ function Get-SSIDiousFindings {
     $dns = $byId['network.dns']
     if ($dns -and $dns.status -eq 'observed') {
         $configured = [bool]$dns.value.configured
-        $findings += New-SSIDiousFinding -Id 'network.dns-configured' -Category network `
+        $findings += New-KagongFinding -Id 'network.dns-configured' -Category network `
             -Status $(if ($configured) { 'INFO' } else { 'WARN' }) `
             -Title $(if ($configured) { 'DNS configuration is available' } else { 'DNS configuration is missing' }) `
             -Description 'Checks whether at least one DNS server is configured.' `
@@ -211,7 +211,7 @@ function Get-SSIDiousFindings {
             -ObservationStatus observed
     }
     else {
-        $findings += New-SSIDiousFinding -Id 'network.dns-configured' -Category network `
+        $findings += New-KagongFinding -Id 'network.dns-configured' -Category network `
             -Status UNKNOWN -Title 'DNS configuration unavailable' `
             -Description 'DNS server configuration could not be collected reliably.' `
             -ObservedValue $null -EvidenceSource $(if ($dns) { $dns.source } else { 'Windows DNS API' }) `
@@ -259,7 +259,7 @@ function Get-SSIDiousFindings {
             $recommendation = 'Enable Defender real-time protection or another managed antivirus product.'
         }
 
-        $findings += New-SSIDiousFinding -Id 'defender.realtime-and-signatures' -Category device `
+        $findings += New-KagongFinding -Id 'defender.realtime-and-signatures' -Category device `
             -Status $status -Title 'Microsoft Defender protection status' `
             -Description 'Checks real-time protection and signature age.' `
             -ObservedValue $defender.value -EvidenceSource $defender.source `
@@ -272,7 +272,7 @@ function Get-SSIDiousFindings {
             -ObservationStatus observed
     }
     else {
-        $findings += New-SSIDiousFinding -Id 'defender.realtime-and-signatures' -Category device `
+        $findings += New-KagongFinding -Id 'defender.realtime-and-signatures' -Category device `
             -Status UNKNOWN -Title 'Microsoft Defender status unavailable' `
             -Description 'Microsoft Defender status could not be collected reliably.' `
             -ObservedValue $null -EvidenceSource $(if ($defender) { $defender.source } else { 'Windows Defender API' }) `
@@ -287,7 +287,7 @@ function Get-SSIDiousFindings {
     $wirelessConnection = $byId['wireless.connection']
     if ($wirelessConnection -and $wirelessConnection.status -eq 'observed') {
         $active = [bool]$wirelessConnection.value.hasActiveWirelessConnection
-        $findings += New-SSIDiousFinding -Id 'wireless.connection-active' -Category wireless `
+        $findings += New-KagongFinding -Id 'wireless.connection-active' -Category wireless `
             -Status $(if ($active) { 'INFO' } else { 'UNKNOWN' }) `
             -Title $(if ($active) { 'Wireless connection is active' } else { 'No active wireless connection evidence' }) `
             -Description 'Reports whether at least one wireless adapter appears active.' `
@@ -344,7 +344,7 @@ function Get-SSIDiousFindings {
             $recommendation = 'Use HTTPS applications, avoid sensitive local-network activity, and prefer trusted encrypted Wi-Fi when possible.'
         }
 
-        $findings += New-SSIDiousFinding -Id 'wireless.authentication' -Category wireless `
+        $findings += New-KagongFinding -Id 'wireless.authentication' -Category wireless `
             -Status $status -Title $title `
             -Description 'Uses active interface authentication and cipher values when available.' `
             -ObservedValue $wireless.value -EvidenceSource $wireless.source `
@@ -357,7 +357,7 @@ function Get-SSIDiousFindings {
             -ObservationStatus observed
     }
     else {
-        $findings += New-SSIDiousFinding -Id 'wireless.authentication' -Category wireless `
+        $findings += New-KagongFinding -Id 'wireless.authentication' -Category wireless `
             -Status UNKNOWN -Title 'Wireless authentication unavailable' `
             -Description 'The active wireless profile could not be collected or parsed reliably.' `
             -ObservedValue $null -EvidenceSource $(if ($wireless) { $wireless.source } else { 'Windows WLAN API' }) `
@@ -373,7 +373,7 @@ function Get-SSIDiousFindings {
     if ($macRandomization -and $macRandomization.status -eq 'observed') {
         $knownSignals = [int]$macRandomization.value.randomizationPropertySignalCount
         $status = if ($knownSignals -gt 0) { 'INFO' } else { 'UNKNOWN' }
-        $findings += New-SSIDiousFinding -Id 'wireless.mac-randomization-config' -Category wireless `
+        $findings += New-KagongFinding -Id 'wireless.mac-randomization-config' -Category wireless `
             -Status $status -Title 'MAC randomization configuration evidence' `
             -Description 'Reports configuration signals separately from observed MAC-address format.' `
             -ObservedValue $macRandomization.value -EvidenceSource $macRandomization.source `
@@ -385,7 +385,7 @@ function Get-SSIDiousFindings {
             -ObservationStatus observed
     }
     else {
-        $findings += New-SSIDiousFinding -Id 'wireless.mac-randomization-config' -Category wireless `
+        $findings += New-KagongFinding -Id 'wireless.mac-randomization-config' -Category wireless `
             -Status UNKNOWN -Title 'MAC randomization configuration unavailable' `
             -Description 'MAC randomization configuration could not be verified reliably.' `
             -ObservedValue $null -EvidenceSource $(if ($macRandomization) { $macRandomization.source } else { 'Windows WLAN settings' }) `
@@ -399,7 +399,7 @@ function Get-SSIDiousFindings {
 
     $interfaces = $byId['network.interfaces']
     if ($interfaces -and $interfaces.status -eq 'observed') {
-        $findings += New-SSIDiousFinding -Id 'network.interfaces-summary' -Category network `
+        $findings += New-KagongFinding -Id 'network.interfaces-summary' -Category network `
             -Status INFO -Title 'Network interface summary collected' `
             -Description 'Provides adapter counts without exposing adapter names or addresses.' `
             -ObservedValue $interfaces.value -EvidenceSource $interfaces.source `
@@ -414,7 +414,7 @@ function Get-SSIDiousFindings {
     $routing = $byId['network.routing']
     if ($routing -and $routing.status -eq 'observed') {
         $hasDefaultRoute = [bool]$routing.value.hasDefaultRoute
-        $findings += New-SSIDiousFinding -Id 'network.default-route' -Category network `
+        $findings += New-KagongFinding -Id 'network.default-route' -Category network `
             -Status $(if ($hasDefaultRoute) { 'INFO' } else { 'UNKNOWN' }) `
             -Title 'Default route evidence' `
             -Description 'Reports whether Windows currently lists active default routes.' `
@@ -448,7 +448,7 @@ function Get-SSIDiousFindings {
             $context = 'Adapter evidence alone is heuristic context and cannot establish session state.'
         }
 
-        $findings += New-SSIDiousFinding -Id 'network.vpn-active' -Category network `
+        $findings += New-KagongFinding -Id 'network.vpn-active' -Category network `
             -Status $status -Title $title `
             -Description 'Uses explicit VPN session evidence. Adapter presence alone is treated as ambiguous.' `
             -ObservedValue $vpn.value -EvidenceSource $vpn.source `
@@ -461,7 +461,7 @@ function Get-SSIDiousFindings {
             -ObservationStatus observed
     }
     else {
-        $findings += New-SSIDiousFinding -Id 'network.vpn-active' -Category network `
+        $findings += New-KagongFinding -Id 'network.vpn-active' -Category network `
             -Status UNKNOWN -Title 'VPN state unavailable' `
             -Description 'VPN-related state could not be collected reliably.' `
             -ObservedValue $null -EvidenceSource $(if ($vpn) { $vpn.source } else { 'Windows VPN APIs' }) `
@@ -475,7 +475,7 @@ function Get-SSIDiousFindings {
 
     $listeners = $byId['network.listeners']
     if ($listeners -and $listeners.status -eq 'observed') {
-        $findings += New-SSIDiousFinding -Id 'network.listeners-summary' -Category network `
+        $findings += New-KagongFinding -Id 'network.listeners-summary' -Category network `
             -Status INFO -Title 'Listening services observed' `
             -Description 'Reports local listening endpoint counts only.' `
             -ObservedValue $listeners.value -EvidenceSource $listeners.source `
@@ -487,7 +487,7 @@ function Get-SSIDiousFindings {
             -ObservationStatus observed
     }
     else {
-        $findings += New-SSIDiousFinding -Id 'network.listeners-summary' -Category network `
+        $findings += New-KagongFinding -Id 'network.listeners-summary' -Category network `
             -Status UNKNOWN -Title 'Listening service state unavailable' `
             -Description 'Listener state could not be collected reliably.' `
             -ObservedValue $null -EvidenceSource $(if ($listeners) { $listeners.source } else { 'Windows TCP/UDP APIs' }) `
@@ -505,7 +505,7 @@ function Get-SSIDiousFindings {
         $sharingRunning = $sharing.value.fileSharingServiceRunning
         $status = if (($rdpAllowed -eq $true) -or ($sharingRunning -eq $true)) { 'WARN' } else { 'INFO' }
 
-        $findings += New-SSIDiousFinding -Id 'network.sharing-config' -Category network `
+        $findings += New-KagongFinding -Id 'network.sharing-config' -Category network `
             -Status $status -Title 'Sharing and remote-access configuration context' `
             -Description 'Reports local service and remote-desktop configuration state.' `
             -ObservedValue $sharing.value -EvidenceSource $sharing.source `
@@ -517,7 +517,7 @@ function Get-SSIDiousFindings {
             -ObservationStatus observed
     }
     else {
-        $findings += New-SSIDiousFinding -Id 'network.sharing-config' -Category network `
+        $findings += New-KagongFinding -Id 'network.sharing-config' -Category network `
             -Status UNKNOWN -Title 'Sharing configuration unavailable' `
             -Description 'Sharing and remote-access configuration could not be collected reliably.' `
             -ObservedValue $null -EvidenceSource $(if ($sharing) { $sharing.source } else { 'Windows services and registry' }) `

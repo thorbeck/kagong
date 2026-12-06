@@ -1,6 +1,6 @@
 # Security checks
 
-SSIDious uses conservative, deterministic checks for the MVP.
+Kagong uses conservative, deterministic checks for the MVP.
 
 ## Firewall
 

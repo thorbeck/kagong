@@ -1,8 +1,8 @@
-Import-Module (Join-Path $PSScriptRoot '..\..\src\SSIDious.psd1') -Force
+Import-Module (Join-Path $PSScriptRoot '..\..\src\Kagong.psd1') -Force
 
-Describe 'SSIDious contract 1.2' {
+Describe 'Kagong contract 1.2' {
     It 'distinguishes false from unavailable-like states in observations' {
-        $observation = New-SSIDiousObservation -Id 'device.firewall' -Category device `
+        $observation = New-KagongObservation -Id 'device.firewall' -Category device `
             -Status observed -Confidence verified -Source 'test' -CollectionMethod api `
             -Value ([PSCustomObject]@{ allEnabled = $false }) `
             -Error $null -ErrorCode $null
@@ -12,7 +12,7 @@ Describe 'SSIDious contract 1.2' {
     }
 
     It 'supports permissionDenied as an explicit collection status' {
-        $observation = New-SSIDiousObservation -Id 'device.defender' -Category device `
+        $observation = New-KagongObservation -Id 'device.defender' -Category device `
             -Status permissionDenied -Confidence verified -Source 'test' -CollectionMethod api `
             -Value $null -Error 'Access denied' -ErrorCode 'permission.denied'
 

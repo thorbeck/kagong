@@ -1,11 +1,11 @@
-Import-Module (Join-Path $PSScriptRoot '..\..\src\SSIDious.psd1') -Force
+Import-Module (Join-Path $PSScriptRoot '..\..\src\Kagong.psd1') -Force
 
-Describe 'SSIDious presenters' {
+Describe 'Kagong presenters' {
     function New-TestReport {
         [PSCustomObject]@{
             schemaVersion = '1.2'
             generatedAt = '2026-12-06T00:00:00Z'
-            application = [PSCustomObject]@{ name = 'SSIDious'; version = '0.1.0' }
+            application = [PSCustomObject]@{ name = 'Kagong'; version = '0.1.0' }
             platform = [PSCustomObject]@{ name = 'Windows'; family = 'windows'; version = '10'; powershell = '5.1' }
             collector = [PSCustomObject]@{ name = 'windows-powershell-collector'; version = '1.2'; isElevated = $false }
             collectionStatus = 'partial'
@@ -20,7 +20,7 @@ Describe 'SSIDious presenters' {
                 containsSensitiveIdentifiers = $false
             }
             observations = @(
-                New-SSIDiousObservation -Id 'device.firewall' -Category device `
+                New-KagongObservation -Id 'device.firewall' -Category device `
                     -Status unavailable -Confidence verified -Source 'test' -CollectionMethod api `
                     -Value $null -Error '<missing>'
             )
@@ -72,7 +72,7 @@ Describe 'SSIDious presenters' {
         $testDirectory = New-TestDirectory
         $report = New-TestReport
         $path = Join-Path $testDirectory 'report.json'
-        Write-SSIDiousJson -Report $report -Path $path
+        Write-KagongJson -Report $report -Path $path
 
         Test-Path $path | Should Be $true
         $parsed = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json
@@ -84,7 +84,7 @@ Describe 'SSIDious presenters' {
         $testDirectory = New-TestDirectory
         $report = New-TestReport
         $path = Join-Path $testDirectory 'report.html'
-        Write-SSIDiousHtml -Report $report -Path $path
+        Write-KagongHtml -Report $report -Path $path
 
         $html = Get-Content -LiteralPath $path -Raw
         $html | Should Match 'Test &lt;title&gt;'

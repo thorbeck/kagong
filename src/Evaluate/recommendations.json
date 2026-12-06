@@ -7,12 +7,12 @@
       "reviewedAt": "2026-12-06"
     },
     "network.profile": {
-      "source": "SSIDious network-category recommendation",
+      "source": "Kagong network-category recommendation",
       "severity": "Use the Public profile for untrusted networks.",
       "reviewedAt": "2026-12-06"
     },
     "network.dns-configured": {
-      "source": "SSIDious DNS availability recommendation",
+      "source": "Kagong DNS availability recommendation",
       "severity": "A DNS server must be configured for normal name resolution.",
       "reviewedAt": "2026-12-06"
     },
@@ -22,7 +22,7 @@
       "reviewedAt": "2026-12-06"
     },
     "wireless.authentication": {
-      "source": "SSIDious wireless authentication recommendation",
+      "source": "Kagong wireless authentication recommendation",
       "severity": "Prefer WPA2 or WPA3. Open networks receive a warning.",
       "reviewedAt": "2026-12-06"
     }

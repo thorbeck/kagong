@@ -221,13 +221,13 @@ Trust the evidence, not the network.
 The MVP runs with Windows PowerShell 5.1 or later. It does not require administrator privileges.
 
 ```powershell
-powershell.exe -NoProfile -File .\scripts\Invoke-SSIDious.ps1
+powershell.exe -NoProfile -File .\scripts\Invoke-Kagong.ps1
 ```
 
 Create a JSON or HTML report:
 
 ```powershell
-powershell.exe -NoProfile -File .\scripts\Invoke-SSIDious.ps1 `
+powershell.exe -NoProfile -File .\scripts\Invoke-Kagong.ps1 `
   -JsonPath .\report.json `
   -HtmlPath .\report.html
 ```
