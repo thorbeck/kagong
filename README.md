@@ -1,0 +1,201 @@
+# kagong
+
+A lightweight, privacy-first network security auditor for travellers, developers and anyone connecting to untrusted networks.
+
+## Philosophy
+
+Public networks should be treated as untrusted infrastructure, not necessarily malicious infrastructure.
+
+SSIDious helps users understand their current network connection, evaluate their device's security posture and identify actionable improvements without encouraging paranoia or providing false assurances.
+
+The objective is informed awareness, not absolute security.
+
+## Core principles
+
+- **Privacy first:** No telemetry, tracking, analytics or unnecessary external requests.
+- **Local first:** Collect, process and present information locally.
+- **Offline first:** Core functionality must work without internet access.
+- **Read-only by default:** Never modify system configuration without explicit user consent.
+- **Transparency:** Explain what is being checked, why it matters and what the result means.
+- **Evidence over assumptions:** Distinguish verified findings from heuristics and unavailable information.
+- **Minimal dependencies:** Prefer native platform capabilities and established web standards.
+- **Portability:** Avoid unnecessary installation, background services and runtime requirements.
+- **Progressive enhancement:** Advanced capabilities should complement rather than replace basic functionality.
+- **Developer experience:** Keep the architecture understandable, maintainable, testable and extensible.
+
+## Non-goals
+
+SSIDious is not:
+
+- A penetration-testing toolkit.
+- A vulnerability scanner for other devices.
+- An antivirus or firewall replacement.
+- A VPN provider.
+- An intrusion detection system.
+- A guarantee that a network is safe.
+- A tool for monitoring other network users.
+
+The application must not actively probe other devices, intercept traffic or attempt to exploit vulnerabilities.
+
+## Architecture
+
+Separate platform-specific data collection from platform-independent analysis and presentation.
+
+### Collectors
+
+Platform-specific collectors retrieve information using native operating system capabilities.
+
+Initial implementation:
+
+- Windows
+- PowerShell
+- Native Windows commands and APIs
+
+Potential future platforms:
+
+- macOS
+- Linux
+
+Collectors should produce structured, versioned JSON rather than presentation-specific output.
+
+### Analysis
+
+Collected observations are evaluated against explicit, documented security recommendations.
+
+Analysis should be deterministic, independently testable and separated from data acquisition where practical.
+
+### Presentation
+
+Use established web standards:
+
+- Semantic HTML
+- Modern CSS
+- TypeScript
+- Native browser APIs
+- Web Components where justified
+
+Avoid frontend frameworks and third-party dependencies unless a concrete requirement justifies their introduction.
+
+The initial interface may be delivered as a self-contained HTML report that can be opened directly in a browser.
+
+A PWA or native application shell may be considered later without requiring changes to the underlying data contract.
+
+## Security checks
+
+Potential checks include:
+
+### Wireless connection
+
+- Connection status
+- SSID
+- Authentication protocol
+- Encryption cipher
+- Wireless protocol
+- Frequency band
+- Signal strength
+- MAC address randomization
+- Automatic connection configuration
+
+### Device security
+
+- Firewall status
+- Active firewall profile
+- Default inbound and outbound policies
+- Antivirus status
+- Real-time protection
+- Security signature freshness
+
+### Network configuration
+
+- Public or private network profile
+- Network interfaces
+- Default routes
+- DNS configuration
+- VPN detection
+- Listening services
+- File sharing
+- Remote desktop configuration
+
+### Optional online diagnostics
+
+- Public IP address
+- HTTPS connectivity
+- Potential VPN routing inconsistencies
+- DNS leak diagnostics
+
+Online diagnostics must be explicitly enabled and clearly disclose any external services involved.
+
+## Result classification
+
+Each check must return one of the following statuses:
+
+| Status | Meaning |
+|---|---|
+| PASS | A defined security recommendation is satisfied. |
+| WARN | A potential weakness or improvement has been identified. |
+| FAIL | An important security requirement is not satisfied. |
+| INFO | An observation without an inherent security judgement. |
+| UNKNOWN | Insufficient information to reach a reliable conclusion. |
+
+Missing information must never automatically be interpreted as a failed check.
+
+Heuristic observations must be clearly identified.
+
+Avoid aggregate security scores, percentages and claims that a network is completely safe.
+
+## Reporting
+
+Each finding should include:
+
+- Stable identifier
+- Category
+- Status
+- Human-readable title
+- Description
+- Observed value, where appropriate
+- Evidence source
+- Explanation of security implications
+- Actionable recommendation, where applicable
+- Verification method or confidence classification
+
+Reports must include a schema version and collection timestamp.
+
+Sensitive identifiers should be omitted or redacted by default, particularly MAC addresses, BSSIDs, hostnames and IP addresses.
+
+## Error handling
+
+- Individual check failures must not terminate the entire audit.
+- Unavailable capabilities must be reported explicitly.
+- Unsupported platforms and permission limitations must be handled gracefully.
+- Avoid interpreting localized command output where structured APIs are available.
+- Never fabricate missing observations.
+- Administrator privileges must not be required unless a specific capability genuinely requires them.
+
+## User experience
+
+The interface should be calm, accessible and informative.
+
+Prioritize actionable findings while allowing users to inspect underlying evidence and technical details.
+
+Do not use fear-based language or exaggerate the significance of ordinary network configurations.
+
+The interface must support keyboard navigation, responsive layouts, accessible contrast and reduced-motion preferences.
+
+## Initial scope
+
+The first release should provide:
+
+- A standalone Windows PowerShell collector.
+- A versioned JSON report format.
+- A human-readable terminal report.
+- A self-contained HTML report.
+- Documented security checks and limitations.
+- Automated tests for parsing and evaluation logic.
+
+Keep the initial implementation deliberately small.
+
+Additional platforms, historical reports, continuous monitoring, remediation and application packaging are future considerations.
+
+## Guiding principle
+
+Trust the evidence, not the network.
