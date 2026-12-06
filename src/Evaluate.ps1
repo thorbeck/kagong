@@ -19,9 +19,21 @@ function New-SSIDiousFinding {
         [string]$EvidenceMethod = 'derived',
         [string[]]$ObservationIds = @(),
         [string]$RecommendationPriority = 'medium',
+        [string]$EvaluationContext = 'Evaluated with locally collected observations only.',
         [ValidateSet('observed', 'unknown', 'unavailable', 'unsupported', 'permissionDenied')]
         [string]$ObservationStatus = 'observed'
     )
+
+    $conclusionType = if ($Confidence -eq 'verified') { 'definitive' } else { 'heuristic' }
+    $evidenceMethodText = if ([string]::IsNullOrWhiteSpace($EvidenceMethod)) { 'derived' } else { $EvidenceMethod }
+    $observationList = @($ObservationIds | Where-Object { -not [string]::IsNullOrWhiteSpace([string]$_) })
+    $observedSummary = if ($observationList.Count -gt 0) {
+        "Observed using " + ($observationList -join ', ') + '.'
+    }
+    else {
+        'Observed data came from available local collection inputs.'
+    }
+    $verificationSummary = "Verified by $EvidenceSource using $evidenceMethodText evidence collection."
 
     [PSCustomObject]@{
         id = $Id
@@ -36,6 +48,14 @@ function New-SSIDiousFinding {
         confidence = $Confidence
         verification = $Confidence
         observationStatus = $ObservationStatus
+        evaluation = [PSCustomObject]@{
+            observed = $observedSummary
+            verifiedBy = $verificationSummary
+            whyItMatters = $Implication
+            context = $EvaluationContext
+            conclusion = $conclusionType
+            userAction = $Recommendation
+        }
         evidence = [PSCustomObject]@{
             source = $EvidenceSource
             method = $EvidenceMethod
@@ -115,21 +135,38 @@ function Get-SSIDiousFindings {
             -ObservationStatus $(if ($firewall) { $firewall.status } else { 'unknown' })
     }
 
+    $wirelessProfileObservation = $byId['wireless.active-profile']
     $network = $byId['network.connection-profile']
     if ($network -and $network.status -eq 'observed') {
         $categories = @($network.value.categories)
         $status = 'INFO'
         $title = 'Network profile information'
         $implication = 'The network category provides context, but does not prove that a network is safe.'
-        if ($categories -contains 'Public') {
+        $context = 'A profile category is meaningful only with network trust context and other observations.'
+        $hasPublic = $categories -contains 'Public'
+        $hasPrivate = $categories -contains 'Private'
+        $wirelessText = ''
+        if ($wirelessProfileObservation -and $wirelessProfileObservation.status -eq 'observed') {
+            $wirelessText = ("{0} {1}" -f [string]$wirelessProfileObservation.value.authentication, [string]$wirelessProfileObservation.value.cipher).ToLowerInvariant()
+        }
+
+        if ($hasPublic -and -not $hasPrivate) {
             $status = 'PASS'
             $title = 'Public network profile is active'
             $implication = 'A public profile applies stricter discovery defaults where Windows has configured them.'
+            $context = 'Public profile defaults can reduce local discoverability, but they do not prove network trustworthiness.'
         }
-        elseif ($categories -contains 'Private') {
+        elseif ($hasPrivate -and -not $hasPublic -and $wirelessText -match 'open|none') {
             $status = 'WARN'
-            $title = 'Private network profile is active'
-            $implication = 'Private networks may permit more discovery and file-sharing behavior.'
+            $title = 'Private profile on open wireless context'
+            $implication = 'Private profile settings can increase local discovery exposure when combined with open wireless authentication.'
+            $context = 'This warning is contextual: the private profile is not always wrong, but it is riskier on open Wi-Fi.'
+        }
+        elseif ($hasPrivate -and -not $hasPublic) {
+            $status = 'INFO'
+            $title = 'Private network profile requires trust context'
+            $implication = 'Private profile settings may be appropriate on trusted networks and inappropriate on unfamiliar networks.'
+            $context = 'No automatic failure is inferred from a private profile without additional trust and exposure context.'
         }
 
         $findings += New-SSIDiousFinding -Id 'network.profile' -Category network `
@@ -141,6 +178,7 @@ function Get-SSIDiousFindings {
             -Confidence verified `
             -EvidenceMethod $network.collectionMethod `
             -ObservationIds @('network.connection-profile') `
+            -EvaluationContext $context `
             -ObservationStatus observed
     }
     else {
@@ -160,15 +198,16 @@ function Get-SSIDiousFindings {
     if ($dns -and $dns.status -eq 'observed') {
         $configured = [bool]$dns.value.configured
         $findings += New-SSIDiousFinding -Id 'network.dns-configured' -Category network `
-            -Status $(if ($configured) { 'PASS' } else { 'WARN' }) `
-            -Title 'DNS configuration is available' `
+            -Status $(if ($configured) { 'INFO' } else { 'WARN' }) `
+            -Title $(if ($configured) { 'DNS configuration is available' } else { 'DNS configuration is missing' }) `
             -Description 'Checks whether at least one DNS server is configured.' `
             -ObservedValue $dns.value -EvidenceSource $dns.source `
-            -Implication 'No configured DNS server can prevent normal name resolution.' `
+            -Implication $(if ($configured) { 'Configured DNS servers support name resolution, but this evidence does not establish DNS traffic encryption.' } else { 'No configured DNS server can prevent normal name resolution.' }) `
             -Recommendation 'Verify the network DNS settings and retry if resolution fails.' `
             -Confidence verified `
             -EvidenceMethod $dns.collectionMethod `
             -ObservationIds @('network.dns') `
+            -EvaluationContext 'DNS server configuration is availability context. It is not proof of DNS-over-HTTPS or DNS-over-TLS use.' `
             -ObservationStatus observed
     }
     else {
@@ -186,18 +225,50 @@ function Get-SSIDiousFindings {
 
     $defender = $byId['device.defender']
     if ($defender -and $defender.status -eq 'observed') {
-        $enabled = [bool]$defender.value.realTimeProtectionEnabled
+        $enabled = $defender.value.realTimeProtectionEnabled -eq $true
+        $antivirusEnabled = $defender.value.antivirusEnabled -eq $true
         $signatureAge = $defender.value.signatureAgeDays
-        $status = if (-not $enabled) { 'FAIL' } elseif ($null -eq $signatureAge) { 'UNKNOWN' } elseif ([int]$signatureAge -gt 7) { 'WARN' } else { 'PASS' }
+        $status = 'UNKNOWN'
+        $implication = 'Security product state could not be fully classified.'
+        $recommendation = 'Review your active antivirus product and update status in Windows Security.'
+        if ($enabled) {
+            if ($null -eq $signatureAge) {
+                $status = 'UNKNOWN'
+                $implication = 'Real-time protection is enabled, but signature age could not be verified.'
+                $recommendation = 'Confirm signature freshness in your antivirus product.'
+            }
+            elseif ([int]$signatureAge -gt 7) {
+                $status = 'WARN'
+                $implication = 'Real-time protection is enabled, but older signatures can reduce malware detection coverage.'
+                $recommendation = 'Update antivirus signatures.'
+            }
+            else {
+                $status = 'PASS'
+                $implication = 'Microsoft Defender reports enabled real-time protection with recent signatures.'
+                $recommendation = 'Keep real-time protection enabled and signatures updated.'
+            }
+        }
+        elseif ($antivirusEnabled) {
+            $status = 'INFO'
+            $implication = 'Microsoft Defender real-time protection is disabled while another antivirus product appears registered.'
+            $recommendation = 'Confirm that your non-Defender antivirus is active, updated and policy-compliant.'
+        }
+        else {
+            $status = 'FAIL'
+            $implication = 'No active real-time antivirus protection signal was observed from Defender telemetry.'
+            $recommendation = 'Enable Defender real-time protection or another managed antivirus product.'
+        }
+
         $findings += New-SSIDiousFinding -Id 'defender.realtime-and-signatures' -Category device `
             -Status $status -Title 'Microsoft Defender protection status' `
             -Description 'Checks real-time protection and signature age.' `
             -ObservedValue $defender.value -EvidenceSource $defender.source `
-            -Implication 'Inactive protection or stale signatures reduce malware detection coverage.' `
-            -Recommendation 'Enable real-time protection and update Defender signatures.' `
+            -Implication $implication `
+            -Recommendation $recommendation `
             -Confidence verified `
             -EvidenceMethod $defender.collectionMethod `
             -ObservationIds @('device.defender') `
+            -EvaluationContext 'Defender-only telemetry does not prove that no alternative antivirus product is protecting the device.' `
             -ObservationStatus observed
     }
     else {
@@ -241,26 +312,36 @@ function Get-SSIDiousFindings {
         $status = 'WARN'
         $title = 'Wireless security could not be classified'
         $implication = 'The wireless authentication mode could not provide a strong classification.'
+        $context = 'Wireless authentication values are interpreted as local link-layer context.'
+        $recommendation = 'Prefer WPA2 or WPA3 and avoid sensitive traffic on open wireless networks.'
 
         if ($connected -eq $false) {
             $status = 'UNKNOWN'
             $title = 'Wireless authentication unavailable'
             $implication = 'No active wireless session was detected for authentication and cipher checks.'
+            $context = 'A disconnected wireless session does not allow authentication classification.'
+            $recommendation = 'Connect to Wi-Fi and rerun the audit if wireless posture is required.'
         }
         elseif ($text -match 'wpa3') {
             $status = 'PASS'
             $title = 'WPA3 wireless security is active'
-            $implication = 'The active wireless profile reports WPA3 authentication.'
+            $implication = 'The active wireless profile reports WPA3 authentication for local link encryption.'
+            $context = 'WPA3 protects local link traffic, but does not by itself establish access-point authenticity or endpoint trust.'
+            $recommendation = 'Keep WPA3 where available and verify hotspot identity when on unfamiliar networks.'
         }
         elseif ($text -match 'wpa2') {
             $status = 'PASS'
             $title = 'WPA2 wireless security is active'
-            $implication = 'The active wireless profile reports WPA2 authentication.'
+            $implication = 'The active wireless profile reports WPA2 authentication for local link encryption.'
+            $context = 'WPA2-Personal usually uses shared credentials. Credential sharing risk differs from per-user enterprise authentication.'
+            $recommendation = 'Prefer WPA2/WPA3 with trusted credentials and avoid reusing shared passwords across unrelated networks.'
         }
         elseif ($text -match 'open|none') {
             $status = 'WARN'
             $title = 'Open wireless network'
-            $implication = 'Open wireless authentication does not encrypt traffic inside the local network.'
+            $implication = 'Open wireless authentication does not encrypt traffic on the local link.'
+            $context = 'Open Wi-Fi does not imply HTTPS sessions are unencrypted, but it does increase exposure of non-encrypted local traffic and metadata.'
+            $recommendation = 'Use HTTPS applications, avoid sensitive local-network activity, and prefer trusted encrypted Wi-Fi when possible.'
         }
 
         $findings += New-SSIDiousFinding -Id 'wireless.authentication' -Category wireless `
@@ -268,10 +349,11 @@ function Get-SSIDiousFindings {
             -Description 'Uses active interface authentication and cipher values when available.' `
             -ObservedValue $wireless.value -EvidenceSource $wireless.source `
             -Implication $implication `
-            -Recommendation 'Prefer WPA2 or WPA3 and avoid sensitive traffic on open wireless networks.' `
+            -Recommendation $recommendation `
             -Confidence heuristic `
             -EvidenceMethod $wireless.collectionMethod `
             -ObservationIds @('wireless.active-profile') `
+            -EvaluationContext $context `
             -ObservationStatus observed
     }
     else {
@@ -352,15 +434,18 @@ function Get-SSIDiousFindings {
         $status = 'INFO'
         $title = 'No active VPN connection evidence'
         $implication = 'No active VPN session was reported by the VPN connection API.'
+        $context = 'A missing VPN signal is not automatically a critical failure. Risk depends on network trust, policy, and workload.'
         if ($null -ne $activeCount -and [int]$activeCount -gt 0) {
             $status = 'INFO'
             $title = 'VPN connection is active'
             $implication = 'An active VPN session is reported by Windows VPN connection APIs.'
+            $context = 'An active VPN can reduce local network exposure but does not prove endpoint trust or complete traffic coverage.'
         }
         elseif ($null -ne $adapterSignals -and [int]$adapterSignals -gt 0) {
             $status = 'UNKNOWN'
             $title = 'VPN state is ambiguous'
             $implication = 'Virtual or tunnel adapter signals exist, but they do not prove an active VPN tunnel.'
+            $context = 'Adapter evidence alone is heuristic context and cannot establish session state.'
         }
 
         $findings += New-SSIDiousFinding -Id 'network.vpn-active' -Category network `
@@ -372,6 +457,7 @@ function Get-SSIDiousFindings {
             -Confidence verified `
             -EvidenceMethod $vpn.collectionMethod `
             -ObservationIds @('network.vpn') `
+            -EvaluationContext $context `
             -ObservationStatus observed
     }
     else {

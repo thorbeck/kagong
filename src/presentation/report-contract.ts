@@ -9,6 +9,7 @@ export type ObservationStatus =
   | 'permissionDenied';
 export type CollectionMethod = 'api' | 'command' | 'heuristic' | 'derived';
 export type FindingStatus = 'PASS' | 'WARN' | 'FAIL' | 'INFO' | 'UNKNOWN';
+export type EvaluationConclusion = 'definitive' | 'heuristic';
 export type CollectionIssueKind =
   | 'unknown'
   | 'unavailable'
@@ -17,7 +18,7 @@ export type CollectionIssueKind =
 export type RecommendationPriority = 'high' | 'medium' | 'low';
 
 export interface KagongReport {
-  schemaVersion: '1.1';
+  schemaVersion: '1.2';
   generatedAt: string;
   application: {
     name: string;
@@ -84,6 +85,14 @@ export interface Finding {
   confidence: Verification;
   verification: Verification;
   observationStatus: ObservationStatus;
+  evaluation: {
+    observed: string;
+    verifiedBy: string;
+    whyItMatters: string;
+    context: string;
+    conclusion: EvaluationConclusion;
+    userAction: string;
+  };
   evidence: {
     source: string;
     method: CollectionMethod;

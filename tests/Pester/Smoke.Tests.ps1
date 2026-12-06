@@ -7,7 +7,7 @@ Describe 'SSIDious Windows smoke audit' {
         }
 
         $report = Invoke-SSIDiousAudit
-        $report.schemaVersion | Should Be '1.1'
+        $report.schemaVersion | Should Be '1.2'
         $report.application.name | Should Be 'SSIDious'
         @($report.observations).Count | Should BeGreaterThan 0
         @($report.findings).Count | Should BeGreaterThan 0

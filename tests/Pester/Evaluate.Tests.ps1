@@ -126,4 +126,83 @@ Describe 'SSIDious evaluator' {
 
         $finding.status | Should Be 'WARN'
     }
+
+    It 'treats private profile as contextual INFO on secured wireless' {
+        $profile = New-SSIDiousObservation -Id 'network.connection-profile' -Category network `
+            -Status observed -Confidence verified -Source 'test' -CollectionMethod api `
+            -Value ([PSCustomObject]@{ categories = @('Private') })
+        $wireless = New-SSIDiousObservation -Id 'wireless.active-profile' -Category wireless `
+            -Status observed -Confidence heuristic -Source 'test' -CollectionMethod command `
+            -Value ([PSCustomObject]@{ authentication = 'WPA2-Personal'; cipher = 'CCMP' })
+
+        $finding = Get-SSIDiousFindings -Observations @($profile, $wireless) |
+            Where-Object id -EQ 'network.profile'
+
+        $finding.status | Should Be 'INFO'
+    }
+
+    It 'warns on private profile with open wireless context' {
+        $profile = New-SSIDiousObservation -Id 'network.connection-profile' -Category network `
+            -Status observed -Confidence verified -Source 'test' -CollectionMethod api `
+            -Value ([PSCustomObject]@{ categories = @('Private') })
+        $wireless = New-SSIDiousObservation -Id 'wireless.active-profile' -Category wireless `
+            -Status observed -Confidence heuristic -Source 'test' -CollectionMethod command `
+            -Value ([PSCustomObject]@{ authentication = 'Open'; cipher = 'None' })
+
+        $finding = Get-SSIDiousFindings -Observations @($profile, $wireless) |
+            Where-Object id -EQ 'network.profile'
+
+        $finding.status | Should Be 'WARN'
+    }
+
+    It 'does not fail when Defender is off but another antivirus is enabled' {
+        $defender = New-SSIDiousObservation -Id 'device.defender' -Category device `
+            -Status observed -Confidence verified -Source 'test' -CollectionMethod api `
+            -Value ([PSCustomObject]@{
+                realTimeProtectionEnabled = $false
+                antivirusEnabled = $true
+                signatureAgeDays = $null
+            })
+
+        $finding = Get-SSIDiousFindings -Observations @($defender) |
+            Where-Object id -EQ 'defender.realtime-and-signatures'
+
+        $finding.status | Should Be 'INFO'
+    }
+
+    It 'records heuristic context for open wireless findings' {
+        $open = New-SSIDiousObservation -Id 'wireless.active-profile' -Category wireless `
+            -Status observed -Confidence heuristic -Source 'test' -CollectionMethod command `
+            -Value ([PSCustomObject]@{ authentication = 'Open'; cipher = 'None' })
+
+        $finding = Get-SSIDiousFindings -Observations @($open) |
+            Where-Object id -EQ 'wireless.authentication'
+
+        $finding.evaluation.conclusion | Should Be 'heuristic'
+        $finding.evaluation.context | Should Match 'Open Wi-Fi does not imply HTTPS'
+    }
+
+    It 'uses INFO for configured DNS without claiming encrypted DNS' {
+        $dns = New-SSIDiousObservation -Id 'network.dns' -Category network `
+            -Status observed -Confidence verified -Source 'test' -CollectionMethod api `
+            -Value ([PSCustomObject]@{ configured = $true; serverCount = 2 })
+
+        $finding = Get-SSIDiousFindings -Observations @($dns) |
+            Where-Object id -EQ 'network.dns-configured'
+
+        $finding.status | Should Be 'INFO'
+        $finding.evaluation.context | Should Match 'not proof of DNS-over-HTTPS'
+    }
+
+    It 'maps unsupported observations to UNKNOWN findings' {
+        $dns = New-SSIDiousObservation -Id 'network.dns' -Category network `
+            -Status unsupported -Confidence verified -Source 'test' -CollectionMethod api `
+            -Value $null -Error 'Capability not present' -ErrorCode 'unsupported.capability'
+
+        $finding = Get-SSIDiousFindings -Observations @($dns) |
+            Where-Object id -EQ 'network.dns-configured'
+
+        $finding.status | Should Be 'UNKNOWN'
+        $finding.observationStatus | Should Be 'unsupported'
+    }
 }

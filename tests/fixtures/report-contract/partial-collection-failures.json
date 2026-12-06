@@ -1,121 +1,145 @@
 {
-  "schemaVersion": "1.1",
-  "generatedAt": "2026-12-06T06:20:00Z",
-  "application": {
-    "name": "SSIDious",
-    "version": "0.1.0"
-  },
-  "platform": {
-    "name": "Windows",
-    "family": "windows",
-    "version": "10.0.22631.4602",
-    "powershell": "5.1.22621.4249"
-  },
-  "collector": {
-    "name": "windows-powershell-collector",
-    "version": "1.1",
-    "isElevated": false
-  },
-  "collectionStatus": "partial",
-  "collection": {
-    "status": "partial",
-    "limitations": [
-      {
-        "observationId": "device.defender",
-        "kind": "permissionDenied",
-        "message": "Access denied when querying Defender status.",
-        "source": "Get-MpComputerStatus",
-        "code": "permission.denied"
-      }
-    ],
-    "errors": [
-      {
-        "observationId": "network.dns",
-        "kind": "unavailable",
-        "message": "DNS query timed out.",
-        "source": "Get-DnsClientServerAddress",
-        "code": "collection.unavailable"
-      },
-      {
-        "observationId": "wireless.active-profile",
-        "kind": "unknown",
-        "message": "Wireless profile could not be parsed from localized output.",
-        "source": "netsh wlan",
-        "code": "parse.unknown"
-      }
-    ]
-  },
-  "privacy": {
-    "profile": "default-redacted",
-    "redactedFields": ["ssid", "bssid", "macAddress", "hostname", "ipAddress"],
-    "containsSensitiveIdentifiers": false
-  },
-  "observations": [
-    {
-      "id": "device.defender",
-      "category": "device",
-      "status": "permissionDenied",
-      "confidence": "verified",
-      "verification": "verified",
-      "source": "Get-MpComputerStatus",
-      "collectionMethod": "api",
-      "value": null,
-      "error": "Access denied when querying Defender status.",
-      "errorCode": "permission.denied",
-      "redactedFields": []
-    },
-    {
-      "id": "network.dns",
-      "category": "network",
-      "status": "unavailable",
-      "confidence": "verified",
-      "verification": "verified",
-      "source": "Get-DnsClientServerAddress",
-      "collectionMethod": "api",
-      "value": null,
-      "error": "DNS query timed out.",
-      "errorCode": "collection.unavailable",
-      "redactedFields": []
-    },
-    {
-      "id": "wireless.active-profile",
-      "category": "wireless",
-      "status": "unknown",
-      "confidence": "heuristic",
-      "verification": "heuristic",
-      "source": "netsh wlan",
-      "collectionMethod": "heuristic",
-      "value": null,
-      "error": "Wireless profile could not be parsed from localized output.",
-      "errorCode": "parse.unknown",
-      "redactedFields": ["ssid", "bssid", "macAddress"]
-    }
-  ],
-  "findings": [
-    {
-      "id": "defender.realtime-and-signatures",
-      "category": "device",
-      "status": "UNKNOWN",
-      "title": "Microsoft Defender status unavailable",
-      "description": "Microsoft Defender status could not be collected reliably.",
-      "observedValue": null,
-      "evidenceSource": "Get-MpComputerStatus",
-      "implication": "Defender protection could not be verified.",
-      "recommendation": "Open Windows Security and review protection status.",
-      "confidence": "verified",
-      "verification": "verified",
-      "observationStatus": "permissionDenied",
-      "evidence": {
-        "source": "Get-MpComputerStatus",
-        "method": "api",
-        "observationIds": ["device.defender"],
-        "verification": "verified"
-      },
-      "recommendationDetail": {
-        "id": "defender.realtime-and-signatures.recommendation",
-        "priority": "high",
-        "text": "Open Windows Security and review protection status."
-      }
-    }
-  ]
+    "schemaVersion":  "1.2",
+    "generatedAt":  "2026-12-06T06:20:00Z",
+    "application":  {
+                        "name":  "SSIDious",
+                        "version":  "0.1.0"
+                    },
+    "platform":  {
+                     "name":  "Windows",
+                     "family":  "windows",
+                     "version":  "10.0.22631.4602",
+                     "powershell":  "5.1.22621.4249"
+                 },
+    "collector":  {
+                      "name":  "windows-powershell-collector",
+                      "version":  "1.2",
+                      "isElevated":  false
+                  },
+    "collectionStatus":  "partial",
+    "collection":  {
+                       "status":  "partial",
+                       "limitations":  [
+                                           {
+                                               "observationId":  "device.defender",
+                                               "kind":  "permissionDenied",
+                                               "message":  "Access denied when querying Defender status.",
+                                               "source":  "Get-MpComputerStatus",
+                                               "code":  "permission.denied"
+                                           }
+                                       ],
+                       "errors":  [
+                                      {
+                                          "observationId":  "network.dns",
+                                          "kind":  "unavailable",
+                                          "message":  "DNS query timed out.",
+                                          "source":  "Get-DnsClientServerAddress",
+                                          "code":  "collection.unavailable"
+                                      },
+                                      {
+                                          "observationId":  "wireless.active-profile",
+                                          "kind":  "unknown",
+                                          "message":  "Wireless profile could not be parsed from localized output.",
+                                          "source":  "netsh wlan",
+                                          "code":  "parse.unknown"
+                                      }
+                                  ]
+                   },
+    "privacy":  {
+                    "profile":  "default-redacted",
+                    "redactedFields":  [
+                                           "ssid",
+                                           "bssid",
+                                           "macAddress",
+                                           "hostname",
+                                           "ipAddress"
+                                       ],
+                    "containsSensitiveIdentifiers":  false
+                },
+    "observations":  [
+                         {
+                             "id":  "device.defender",
+                             "category":  "device",
+                             "status":  "permissionDenied",
+                             "confidence":  "verified",
+                             "verification":  "verified",
+                             "source":  "Get-MpComputerStatus",
+                             "collectionMethod":  "api",
+                             "value":  null,
+                             "error":  "Access denied when querying Defender status.",
+                             "errorCode":  "permission.denied",
+                             "redactedFields":  [
+
+                                                ]
+                         },
+                         {
+                             "id":  "network.dns",
+                             "category":  "network",
+                             "status":  "unavailable",
+                             "confidence":  "verified",
+                             "verification":  "verified",
+                             "source":  "Get-DnsClientServerAddress",
+                             "collectionMethod":  "api",
+                             "value":  null,
+                             "error":  "DNS query timed out.",
+                             "errorCode":  "collection.unavailable",
+                             "redactedFields":  [
+
+                                                ]
+                         },
+                         {
+                             "id":  "wireless.active-profile",
+                             "category":  "wireless",
+                             "status":  "unknown",
+                             "confidence":  "heuristic",
+                             "verification":  "heuristic",
+                             "source":  "netsh wlan",
+                             "collectionMethod":  "heuristic",
+                             "value":  null,
+                             "error":  "Wireless profile could not be parsed from localized output.",
+                             "errorCode":  "parse.unknown",
+                             "redactedFields":  [
+                                                    "ssid",
+                                                    "bssid",
+                                                    "macAddress"
+                                                ]
+                         }
+                     ],
+    "findings":  [
+                     {
+                         "id":  "defender.realtime-and-signatures",
+                         "category":  "device",
+                         "status":  "UNKNOWN",
+                         "title":  "Microsoft Defender status unavailable",
+                         "description":  "Microsoft Defender status could not be collected reliably.",
+                         "observedValue":  null,
+                         "evidenceSource":  "Get-MpComputerStatus",
+                         "implication":  "Defender protection could not be verified.",
+                         "recommendation":  "Open Windows Security and review protection status.",
+                         "confidence":  "verified",
+                         "verification":  "verified",
+                         "observationStatus":  "permissionDenied",
+                         "evidence":  {
+                                          "source":  "Get-MpComputerStatus",
+                                          "method":  "api",
+                                          "observationIds":  [
+                                                                 "device.defender"
+                                                             ],
+                                          "verification":  "verified"
+                                      },
+                         "recommendationDetail":  {
+                                                      "id":  "defender.realtime-and-signatures.recommendation",
+                                                      "priority":  "high",
+                                                      "text":  "Open Windows Security and review protection status."
+                                                  },
+                         "evaluation":  {
+                                            "observed":  "Observed using device.defender.",
+                                            "verifiedBy":  "Verified by Get-MpComputerStatus using api evidence collection.",
+                                            "whyItMatters":  "Defender protection could not be verified.",
+                                            "context":  "Evaluated with locally collected observations only.",
+                                            "conclusion":  "definitive",
+                                            "userAction":  "Open Windows Security and review protection status."
+                                        }
+                     }
+                 ]
 }

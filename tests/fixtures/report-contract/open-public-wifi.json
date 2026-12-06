@@ -1,124 +1,164 @@
 {
-  "schemaVersion": "1.1",
-  "generatedAt": "2026-12-06T06:00:00Z",
-  "application": {
-    "name": "SSIDious",
-    "version": "0.1.0"
-  },
-  "platform": {
-    "name": "Windows",
-    "family": "windows",
-    "version": "10.0.22631.4602",
-    "powershell": "5.1.22621.4249"
-  },
-  "collector": {
-    "name": "windows-powershell-collector",
-    "version": "1.1",
-    "isElevated": false
-  },
-  "collectionStatus": "complete",
-  "collection": {
-    "status": "complete",
-    "limitations": [],
-    "errors": []
-  },
-  "privacy": {
-    "profile": "default-redacted",
-    "redactedFields": ["ssid", "bssid", "macAddress", "hostname", "ipAddress"],
-    "containsSensitiveIdentifiers": false
-  },
-  "observations": [
-    {
-      "id": "network.connection-profile",
-      "category": "network",
-      "status": "observed",
-      "confidence": "verified",
-      "verification": "verified",
-      "source": "Get-NetConnectionProfile",
-      "collectionMethod": "api",
-      "value": {
-        "categories": ["Public"],
-        "hasIpv4Connectivity": true,
-        "hasIpv6Connectivity": true
-      },
-      "error": null,
-      "errorCode": null,
-      "redactedFields": []
-    },
-    {
-      "id": "wireless.active-profile",
-      "category": "wireless",
-      "status": "observed",
-      "confidence": "heuristic",
-      "verification": "heuristic",
-      "source": "netsh wlan",
-      "collectionMethod": "command",
-      "value": {
-        "state": "connected",
-        "authentication": "Open",
-        "cipher": "None",
-        "radioType": "802.11ac"
-      },
-      "error": null,
-      "errorCode": null,
-      "redactedFields": ["ssid", "bssid", "macAddress"]
-    }
-  ],
-  "findings": [
-    {
-      "id": "network.profile",
-      "category": "network",
-      "status": "PASS",
-      "title": "Public network profile is active",
-      "description": "Reports the Windows network category without SSID or IP identifiers.",
-      "observedValue": {
-        "categories": ["Public"]
-      },
-      "evidenceSource": "Get-NetConnectionProfile",
-      "implication": "A public profile applies stricter discovery defaults where Windows has configured them.",
-      "recommendation": "Use the Public profile when connecting to an untrusted network.",
-      "confidence": "verified",
-      "verification": "verified",
-      "observationStatus": "observed",
-      "evidence": {
-        "source": "Get-NetConnectionProfile",
-        "method": "api",
-        "observationIds": ["network.connection-profile"],
-        "verification": "verified"
-      },
-      "recommendationDetail": {
-        "id": "network.profile.recommendation",
-        "priority": "medium",
-        "text": "Use the Public profile when connecting to an untrusted network."
-      }
-    },
-    {
-      "id": "wireless.authentication",
-      "category": "wireless",
-      "status": "WARN",
-      "title": "Open wireless network",
-      "description": "Uses the active interface authentication and cipher values.",
-      "observedValue": {
-        "authentication": "Open",
-        "cipher": "None"
-      },
-      "evidenceSource": "netsh wlan",
-      "implication": "Open wireless authentication does not encrypt traffic inside the local network.",
-      "recommendation": "Prefer a WPA2 or WPA3 network and avoid sensitive traffic on open networks.",
-      "confidence": "heuristic",
-      "verification": "heuristic",
-      "observationStatus": "observed",
-      "evidence": {
-        "source": "netsh wlan",
-        "method": "command",
-        "observationIds": ["wireless.active-profile"],
-        "verification": "heuristic"
-      },
-      "recommendationDetail": {
-        "id": "wireless.authentication.recommendation",
-        "priority": "high",
-        "text": "Prefer a WPA2 or WPA3 network and avoid sensitive traffic on open networks."
-      }
-    }
-  ]
+    "schemaVersion":  "1.2",
+    "generatedAt":  "2026-12-06T06:00:00Z",
+    "application":  {
+                        "name":  "SSIDious",
+                        "version":  "0.1.0"
+                    },
+    "platform":  {
+                     "name":  "Windows",
+                     "family":  "windows",
+                     "version":  "10.0.22631.4602",
+                     "powershell":  "5.1.22621.4249"
+                 },
+    "collector":  {
+                      "name":  "windows-powershell-collector",
+                      "version":  "1.2",
+                      "isElevated":  false
+                  },
+    "collectionStatus":  "complete",
+    "collection":  {
+                       "status":  "complete",
+                       "limitations":  [
+
+                                       ],
+                       "errors":  [
+
+                                  ]
+                   },
+    "privacy":  {
+                    "profile":  "default-redacted",
+                    "redactedFields":  [
+                                           "ssid",
+                                           "bssid",
+                                           "macAddress",
+                                           "hostname",
+                                           "ipAddress"
+                                       ],
+                    "containsSensitiveIdentifiers":  false
+                },
+    "observations":  [
+                         {
+                             "id":  "network.connection-profile",
+                             "category":  "network",
+                             "status":  "observed",
+                             "confidence":  "verified",
+                             "verification":  "verified",
+                             "source":  "Get-NetConnectionProfile",
+                             "collectionMethod":  "api",
+                             "value":  {
+                                           "categories":  [
+                                                              "Public"
+                                                          ],
+                                           "hasIpv4Connectivity":  true,
+                                           "hasIpv6Connectivity":  true
+                                       },
+                             "error":  null,
+                             "errorCode":  null,
+                             "redactedFields":  [
+
+                                                ]
+                         },
+                         {
+                             "id":  "wireless.active-profile",
+                             "category":  "wireless",
+                             "status":  "observed",
+                             "confidence":  "heuristic",
+                             "verification":  "heuristic",
+                             "source":  "netsh wlan",
+                             "collectionMethod":  "command",
+                             "value":  {
+                                           "state":  "connected",
+                                           "authentication":  "Open",
+                                           "cipher":  "None",
+                                           "radioType":  "802.11ac"
+                                       },
+                             "error":  null,
+                             "errorCode":  null,
+                             "redactedFields":  [
+                                                    "ssid",
+                                                    "bssid",
+                                                    "macAddress"
+                                                ]
+                         }
+                     ],
+    "findings":  [
+                     {
+                         "id":  "network.profile",
+                         "category":  "network",
+                         "status":  "PASS",
+                         "title":  "Public network profile is active",
+                         "description":  "Reports the Windows network category without SSID or IP identifiers.",
+                         "observedValue":  {
+                                               "categories":  [
+                                                                  "Public"
+                                                              ]
+                                           },
+                         "evidenceSource":  "Get-NetConnectionProfile",
+                         "implication":  "A public profile applies stricter discovery defaults where Windows has configured them.",
+                         "recommendation":  "Use the Public profile when connecting to an untrusted network.",
+                         "confidence":  "verified",
+                         "verification":  "verified",
+                         "observationStatus":  "observed",
+                         "evidence":  {
+                                          "source":  "Get-NetConnectionProfile",
+                                          "method":  "api",
+                                          "observationIds":  [
+                                                                 "network.connection-profile"
+                                                             ],
+                                          "verification":  "verified"
+                                      },
+                         "recommendationDetail":  {
+                                                      "id":  "network.profile.recommendation",
+                                                      "priority":  "medium",
+                                                      "text":  "Use the Public profile when connecting to an untrusted network."
+                                                  },
+                         "evaluation":  {
+                                            "observed":  "Observed using network.connection-profile.",
+                                            "verifiedBy":  "Verified by Get-NetConnectionProfile using api evidence collection.",
+                                            "whyItMatters":  "A public profile applies stricter discovery defaults where Windows has configured them.",
+                                            "context":  "Evaluated with locally collected observations only.",
+                                            "conclusion":  "definitive",
+                                            "userAction":  "Use the Public profile when connecting to an untrusted network."
+                                        }
+                     },
+                     {
+                         "id":  "wireless.authentication",
+                         "category":  "wireless",
+                         "status":  "WARN",
+                         "title":  "Open wireless network",
+                         "description":  "Uses the active interface authentication and cipher values.",
+                         "observedValue":  {
+                                               "authentication":  "Open",
+                                               "cipher":  "None"
+                                           },
+                         "evidenceSource":  "netsh wlan",
+                         "implication":  "Open wireless authentication does not encrypt traffic inside the local network.",
+                         "recommendation":  "Prefer a WPA2 or WPA3 network and avoid sensitive traffic on open networks.",
+                         "confidence":  "heuristic",
+                         "verification":  "heuristic",
+                         "observationStatus":  "observed",
+                         "evidence":  {
+                                          "source":  "netsh wlan",
+                                          "method":  "command",
+                                          "observationIds":  [
+                                                                 "wireless.active-profile"
+                                                             ],
+                                          "verification":  "heuristic"
+                                      },
+                         "recommendationDetail":  {
+                                                      "id":  "wireless.authentication.recommendation",
+                                                      "priority":  "high",
+                                                      "text":  "Prefer a WPA2 or WPA3 network and avoid sensitive traffic on open networks."
+                                                  },
+                         "evaluation":  {
+                                            "observed":  "Observed using wireless.active-profile.",
+                                            "verifiedBy":  "Verified by netsh wlan using command evidence collection.",
+                                            "whyItMatters":  "Open wireless authentication does not encrypt traffic inside the local network.",
+                                            "context":  "Evaluated with locally collected observations only.",
+                                            "conclusion":  "heuristic",
+                                            "userAction":  "Prefer a WPA2 or WPA3 network and avoid sensitive traffic on open networks."
+                                        }
+                     }
+                 ]
 }

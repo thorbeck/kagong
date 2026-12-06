@@ -1,123 +1,149 @@
 {
-  "schemaVersion": "1.1",
-  "generatedAt": "2026-12-06T07:10:00Z",
-  "application": {
-    "name": "SSIDious",
-    "version": "0.1.0"
-  },
-  "platform": {
-    "name": "Windows",
-    "family": "windows",
-    "version": "10.0.22631.4602",
-    "powershell": "5.1.22621.4249"
-  },
-  "collector": {
-    "name": "windows-powershell-collector",
-    "version": "1.1",
-    "isElevated": false
-  },
-  "collectionStatus": "partial",
-  "collection": {
-    "status": "partial",
-    "limitations": [],
-    "errors": [
-      {
-        "observationId": "wireless.active-profile",
-        "kind": "unknown",
-        "message": "Wireless profile could not be parsed from localized output.",
-        "source": "netsh wlan",
-        "code": "parse.unknown"
-      }
-    ]
-  },
-  "privacy": {
-    "profile": "default-redacted",
-    "redactedFields": ["ssid", "bssid", "macAddress", "hostname", "ipAddress"],
-    "containsSensitiveIdentifiers": false
-  },
-  "observations": [
-    {
-      "id": "wireless.connection",
-      "category": "wireless",
-      "status": "observed",
-      "confidence": "verified",
-      "verification": "verified",
-      "source": "Get-NetAdapter",
-      "collectionMethod": "api",
-      "value": {
-        "adapterCount": 1,
-        "activeAdapterCount": 1,
-        "hasWirelessAdapter": true,
-        "hasActiveWirelessConnection": true,
-        "maxReceiveLinkMbps": 866.7,
-        "maxTransmitLinkMbps": 866.7
-      },
-      "error": null,
-      "errorCode": null,
-      "redactedFields": []
-    },
-    {
-      "id": "wireless.active-profile",
-      "category": "wireless",
-      "status": "unknown",
-      "confidence": "heuristic",
-      "verification": "heuristic",
-      "source": "netsh wlan",
-      "collectionMethod": "heuristic",
-      "value": null,
-      "error": "Wireless profile could not be parsed from localized output.",
-      "errorCode": "parse.unknown",
-      "redactedFields": ["ssid", "bssid", "macAddress"]
-    },
-    {
-      "id": "wireless.mac-randomization",
-      "category": "wireless",
-      "status": "observed",
-      "confidence": "heuristic",
-      "verification": "heuristic",
-      "source": "Get-NetAdapter;Get-NetAdapterAdvancedProperty",
-      "collectionMethod": "heuristic",
-      "value": {
-        "adapterCount": 1,
-        "randomizationPropertySignalCount": 0,
-        "randomizationEnabledSignalCount": 0,
-        "randomizationDisabledSignalCount": 0,
-        "locallyAdministeredMacCount": 1,
-        "randomizationSupportUnknown": true
-      },
-      "error": null,
-      "errorCode": null,
-      "redactedFields": ["macAddress"]
-    }
-  ],
-  "findings": [
-    {
-      "id": "wireless.mac-randomization-config",
-      "category": "wireless",
-      "status": "UNKNOWN",
-      "title": "MAC randomization configuration unavailable",
-      "description": "MAC randomization configuration could not be verified reliably.",
-      "observedValue": {
-        "adapterCount": 1,
-        "randomizationPropertySignalCount": 0
-      },
-      "evidenceSource": "Get-NetAdapter;Get-NetAdapterAdvancedProperty",
-      "implication": "A locally administered MAC address does not prove randomization is enabled.",
-      "recommendation": "Check Wi-Fi randomization settings in Windows and adapter controls.",
-      "confidence": "heuristic",
-      "verification": "heuristic",
-      "observationStatus": "observed",
-      "evidence": {
-        "source": "Get-NetAdapter;Get-NetAdapterAdvancedProperty",
-        "method": "heuristic",
-        "observationIds": ["wireless.mac-randomization"],
-        "verification": "heuristic"
-      },
-      "recommendationDetail": {
-        "id": "wireless.mac-randomization-config.recommendation",
-        "priority": "medium",
-        "text": "Check Wi-Fi randomization settings in Windows and adapter controls."
-      }
-    }
-  ]
+    "schemaVersion":  "1.2",
+    "generatedAt":  "2026-12-06T07:10:00Z",
+    "application":  {
+                        "name":  "SSIDious",
+                        "version":  "0.1.0"
+                    },
+    "platform":  {
+                     "name":  "Windows",
+                     "family":  "windows",
+                     "version":  "10.0.22631.4602",
+                     "powershell":  "5.1.22621.4249"
+                 },
+    "collector":  {
+                      "name":  "windows-powershell-collector",
+                      "version":  "1.2",
+                      "isElevated":  false
+                  },
+    "collectionStatus":  "partial",
+    "collection":  {
+                       "status":  "partial",
+                       "limitations":  [
+
+                                       ],
+                       "errors":  [
+                                      {
+                                          "observationId":  "wireless.active-profile",
+                                          "kind":  "unknown",
+                                          "message":  "Wireless profile could not be parsed from localized output.",
+                                          "source":  "netsh wlan",
+                                          "code":  "parse.unknown"
+                                      }
+                                  ]
+                   },
+    "privacy":  {
+                    "profile":  "default-redacted",
+                    "redactedFields":  [
+                                           "ssid",
+                                           "bssid",
+                                           "macAddress",
+                                           "hostname",
+                                           "ipAddress"
+                                       ],
+                    "containsSensitiveIdentifiers":  false
+                },
+    "observations":  [
+                         {
+                             "id":  "wireless.connection",
+                             "category":  "wireless",
+                             "status":  "observed",
+                             "confidence":  "verified",
+                             "verification":  "verified",
+                             "source":  "Get-NetAdapter",
+                             "collectionMethod":  "api",
+                             "value":  {
+                                           "adapterCount":  1,
+                                           "activeAdapterCount":  1,
+                                           "hasWirelessAdapter":  true,
+                                           "hasActiveWirelessConnection":  true,
+                                           "maxReceiveLinkMbps":  866.7,
+                                           "maxTransmitLinkMbps":  866.7
+                                       },
+                             "error":  null,
+                             "errorCode":  null,
+                             "redactedFields":  [
+
+                                                ]
+                         },
+                         {
+                             "id":  "wireless.active-profile",
+                             "category":  "wireless",
+                             "status":  "unknown",
+                             "confidence":  "heuristic",
+                             "verification":  "heuristic",
+                             "source":  "netsh wlan",
+                             "collectionMethod":  "heuristic",
+                             "value":  null,
+                             "error":  "Wireless profile could not be parsed from localized output.",
+                             "errorCode":  "parse.unknown",
+                             "redactedFields":  [
+                                                    "ssid",
+                                                    "bssid",
+                                                    "macAddress"
+                                                ]
+                         },
+                         {
+                             "id":  "wireless.mac-randomization",
+                             "category":  "wireless",
+                             "status":  "observed",
+                             "confidence":  "heuristic",
+                             "verification":  "heuristic",
+                             "source":  "Get-NetAdapter;Get-NetAdapterAdvancedProperty",
+                             "collectionMethod":  "heuristic",
+                             "value":  {
+                                           "adapterCount":  1,
+                                           "randomizationPropertySignalCount":  0,
+                                           "randomizationEnabledSignalCount":  0,
+                                           "randomizationDisabledSignalCount":  0,
+                                           "locallyAdministeredMacCount":  1,
+                                           "randomizationSupportUnknown":  true
+                                       },
+                             "error":  null,
+                             "errorCode":  null,
+                             "redactedFields":  [
+                                                    "macAddress"
+                                                ]
+                         }
+                     ],
+    "findings":  [
+                     {
+                         "id":  "wireless.mac-randomization-config",
+                         "category":  "wireless",
+                         "status":  "UNKNOWN",
+                         "title":  "MAC randomization configuration unavailable",
+                         "description":  "MAC randomization configuration could not be verified reliably.",
+                         "observedValue":  {
+                                               "adapterCount":  1,
+                                               "randomizationPropertySignalCount":  0
+                                           },
+                         "evidenceSource":  "Get-NetAdapter;Get-NetAdapterAdvancedProperty",
+                         "implication":  "A locally administered MAC address does not prove randomization is enabled.",
+                         "recommendation":  "Check Wi-Fi randomization settings in Windows and adapter controls.",
+                         "confidence":  "heuristic",
+                         "verification":  "heuristic",
+                         "observationStatus":  "observed",
+                         "evidence":  {
+                                          "source":  "Get-NetAdapter;Get-NetAdapterAdvancedProperty",
+                                          "method":  "heuristic",
+                                          "observationIds":  [
+                                                                 "wireless.mac-randomization"
+                                                             ],
+                                          "verification":  "heuristic"
+                                      },
+                         "recommendationDetail":  {
+                                                      "id":  "wireless.mac-randomization-config.recommendation",
+                                                      "priority":  "medium",
+                                                      "text":  "Check Wi-Fi randomization settings in Windows and adapter controls."
+                                                  },
+                         "evaluation":  {
+                                            "observed":  "Observed using wireless.mac-randomization.",
+                                            "verifiedBy":  "Verified by Get-NetAdapter;Get-NetAdapterAdvancedProperty using heuristic evidence collection.",
+                                            "whyItMatters":  "A locally administered MAC address does not prove randomization is enabled.",
+                                            "context":  "Evaluated with locally collected observations only.",
+                                            "conclusion":  "heuristic",
+                                            "userAction":  "Check Wi-Fi randomization settings in Windows and adapter controls."
+                                        }
+                     }
+                 ]
 }

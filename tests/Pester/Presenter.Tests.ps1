@@ -3,11 +3,11 @@ Import-Module (Join-Path $PSScriptRoot '..\..\src\SSIDious.psd1') -Force
 Describe 'SSIDious presenters' {
     function New-TestReport {
         [PSCustomObject]@{
-            schemaVersion = '1.1'
+            schemaVersion = '1.2'
             generatedAt = '2026-12-06T00:00:00Z'
             application = [PSCustomObject]@{ name = 'SSIDious'; version = '0.1.0' }
             platform = [PSCustomObject]@{ name = 'Windows'; family = 'windows'; version = '10'; powershell = '5.1' }
-            collector = [PSCustomObject]@{ name = 'windows-powershell-collector'; version = '1.1'; isElevated = $false }
+            collector = [PSCustomObject]@{ name = 'windows-powershell-collector'; version = '1.2'; isElevated = $false }
             collectionStatus = 'partial'
             collection = [PSCustomObject]@{
                 status = 'partial'
@@ -38,6 +38,14 @@ Describe 'SSIDious presenters' {
                     confidence = 'verified'
                     verification = 'verified'
                     observationStatus = 'unavailable'
+                    evaluation = [PSCustomObject]@{
+                        observed = 'Observed using device.firewall.'
+                        verifiedBy = 'Verified by test using api evidence collection.'
+                        whyItMatters = 'Test implication'
+                        context = 'Evaluated with locally collected observations only.'
+                        conclusion = 'definitive'
+                        userAction = 'Test <recommendation>'
+                    }
                     evidence = [PSCustomObject]@{
                         source = 'test'
                         method = 'api'
@@ -68,7 +76,7 @@ Describe 'SSIDious presenters' {
 
         Test-Path $path | Should Be $true
         $parsed = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json
-        $parsed.schemaVersion | Should Be '1.1'
+        $parsed.schemaVersion | Should Be '1.2'
         $parsed.collectionStatus | Should Be 'partial'
     }
 

@@ -1,80 +1,104 @@
 {
-  "schemaVersion": "1.1",
-  "generatedAt": "2026-12-06T06:10:00Z",
-  "application": {
-    "name": "SSIDious",
-    "version": "0.1.0"
-  },
-  "platform": {
-    "name": "Windows",
-    "family": "windows",
-    "version": "10.0.22631.4602",
-    "powershell": "5.1.22621.4249"
-  },
-  "collector": {
-    "name": "windows-powershell-collector",
-    "version": "1.1",
-    "isElevated": false
-  },
-  "collectionStatus": "complete",
-  "collection": {
-    "status": "complete",
-    "limitations": [],
-    "errors": []
-  },
-  "privacy": {
-    "profile": "default-redacted",
-    "redactedFields": ["ssid", "bssid", "macAddress", "hostname", "ipAddress"],
-    "containsSensitiveIdentifiers": false
-  },
-  "observations": [
-    {
-      "id": "wireless.active-profile",
-      "category": "wireless",
-      "status": "observed",
-      "confidence": "heuristic",
-      "verification": "heuristic",
-      "source": "netsh wlan",
-      "collectionMethod": "command",
-      "value": {
-        "state": "connected",
-        "authentication": "WPA3-Personal",
-        "cipher": "GCMP-256",
-        "radioType": "802.11ax"
-      },
-      "error": null,
-      "errorCode": null,
-      "redactedFields": ["ssid", "bssid", "macAddress"]
-    }
-  ],
-  "findings": [
-    {
-      "id": "wireless.authentication",
-      "category": "wireless",
-      "status": "PASS",
-      "title": "WPA3 wireless security is active",
-      "description": "Uses the active interface authentication and cipher values.",
-      "observedValue": {
-        "authentication": "WPA3-Personal",
-        "cipher": "GCMP-256"
-      },
-      "evidenceSource": "netsh wlan",
-      "implication": "The active wireless profile reports WPA3 authentication.",
-      "recommendation": "Prefer a WPA2 or WPA3 network and avoid sensitive traffic on open networks.",
-      "confidence": "heuristic",
-      "verification": "heuristic",
-      "observationStatus": "observed",
-      "evidence": {
-        "source": "netsh wlan",
-        "method": "command",
-        "observationIds": ["wireless.active-profile"],
-        "verification": "heuristic"
-      },
-      "recommendationDetail": {
-        "id": "wireless.authentication.recommendation",
-        "priority": "medium",
-        "text": "Prefer a WPA2 or WPA3 network and avoid sensitive traffic on open networks."
-      }
-    }
-  ]
+    "schemaVersion":  "1.2",
+    "generatedAt":  "2026-12-06T06:10:00Z",
+    "application":  {
+                        "name":  "SSIDious",
+                        "version":  "0.1.0"
+                    },
+    "platform":  {
+                     "name":  "Windows",
+                     "family":  "windows",
+                     "version":  "10.0.22631.4602",
+                     "powershell":  "5.1.22621.4249"
+                 },
+    "collector":  {
+                      "name":  "windows-powershell-collector",
+                      "version":  "1.2",
+                      "isElevated":  false
+                  },
+    "collectionStatus":  "complete",
+    "collection":  {
+                       "status":  "complete",
+                       "limitations":  [
+
+                                       ],
+                       "errors":  [
+
+                                  ]
+                   },
+    "privacy":  {
+                    "profile":  "default-redacted",
+                    "redactedFields":  [
+                                           "ssid",
+                                           "bssid",
+                                           "macAddress",
+                                           "hostname",
+                                           "ipAddress"
+                                       ],
+                    "containsSensitiveIdentifiers":  false
+                },
+    "observations":  [
+                         {
+                             "id":  "wireless.active-profile",
+                             "category":  "wireless",
+                             "status":  "observed",
+                             "confidence":  "heuristic",
+                             "verification":  "heuristic",
+                             "source":  "netsh wlan",
+                             "collectionMethod":  "command",
+                             "value":  {
+                                           "state":  "connected",
+                                           "authentication":  "WPA3-Personal",
+                                           "cipher":  "GCMP-256",
+                                           "radioType":  "802.11ax"
+                                       },
+                             "error":  null,
+                             "errorCode":  null,
+                             "redactedFields":  [
+                                                    "ssid",
+                                                    "bssid",
+                                                    "macAddress"
+                                                ]
+                         }
+                     ],
+    "findings":  [
+                     {
+                         "id":  "wireless.authentication",
+                         "category":  "wireless",
+                         "status":  "PASS",
+                         "title":  "WPA3 wireless security is active",
+                         "description":  "Uses the active interface authentication and cipher values.",
+                         "observedValue":  {
+                                               "authentication":  "WPA3-Personal",
+                                               "cipher":  "GCMP-256"
+                                           },
+                         "evidenceSource":  "netsh wlan",
+                         "implication":  "The active wireless profile reports WPA3 authentication.",
+                         "recommendation":  "Prefer a WPA2 or WPA3 network and avoid sensitive traffic on open networks.",
+                         "confidence":  "heuristic",
+                         "verification":  "heuristic",
+                         "observationStatus":  "observed",
+                         "evidence":  {
+                                          "source":  "netsh wlan",
+                                          "method":  "command",
+                                          "observationIds":  [
+                                                                 "wireless.active-profile"
+                                                             ],
+                                          "verification":  "heuristic"
+                                      },
+                         "recommendationDetail":  {
+                                                      "id":  "wireless.authentication.recommendation",
+                                                      "priority":  "medium",
+                                                      "text":  "Prefer a WPA2 or WPA3 network and avoid sensitive traffic on open networks."
+                                                  },
+                         "evaluation":  {
+                                            "observed":  "Observed using wireless.active-profile.",
+                                            "verifiedBy":  "Verified by netsh wlan using command evidence collection.",
+                                            "whyItMatters":  "The active wireless profile reports WPA3 authentication.",
+                                            "context":  "Evaluated with locally collected observations only.",
+                                            "conclusion":  "heuristic",
+                                            "userAction":  "Prefer a WPA2 or WPA3 network and avoid sensitive traffic on open networks."
+                                        }
+                     }
+                 ]
 }

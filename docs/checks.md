@@ -11,24 +11,30 @@ SSIDious uses conservative, deterministic checks for the MVP.
 ## Network profile
 
 - `PASS`: Windows reports a Public network category.
-- `WARN`: Windows reports a Private network category.
-- `INFO`: no Public or Private category is identified.
+- `WARN`: Windows reports a Private category and wireless context indicates an open network.
+- `INFO`: Windows reports a Private category without open-wireless context, or no Public/Private category is identified.
 - `UNKNOWN`: network profile collection is unavailable.
 
 The network category describes Windows configuration. It does not prove that the network is safe.
+Private profile usage is context-dependent, not automatically insecure.
 
 ## DNS
 
-- `PASS`: at least one DNS server is configured.
+- `INFO`: at least one DNS server is configured.
 - `WARN`: no DNS server is configured.
 - `UNKNOWN`: DNS server collection is unavailable.
 
+Configured DNS servers do not establish that DNS traffic is encrypted.
+
 ## Microsoft Defender
 
-- `FAIL`: real-time protection is disabled.
+- `FAIL`: Defender real-time protection is disabled and no antivirus-enabled signal is present.
+- `INFO`: Defender real-time protection is disabled and another antivirus-enabled signal is present.
 - `WARN`: Defender signatures are older than 7 days.
 - `PASS`: real-time protection is enabled and signatures are 7 days old or newer.
 - `UNKNOWN`: protection or signature age is unavailable.
+
+Defender-only telemetry does not exclude equivalent non-Defender protection.
 
 ## Wireless authentication
 
@@ -37,6 +43,8 @@ The network category describes Windows configuration. It does not prove that the
 - `UNKNOWN`: WLAN data cannot be collected or parsed.
 
 Wireless parsing is heuristic in the MVP. SSIDs, BSSIDs and MAC addresses are never included.
+WPA2/WPA3 indicate link encryption, not guaranteed hotspot authenticity.
+Open Wi-Fi does not imply HTTPS traffic is unencrypted.
 
 ## MAC randomization configuration
 
@@ -65,6 +73,7 @@ These checks are contextual. They do not prove internet reachability or security
 - `UNKNOWN`: only adapter heuristics are present, or VPN state is unavailable.
 
 Virtual or tunnel adapter presence is not treated as proof of an active VPN tunnel.
+Missing VPN evidence is not treated as an automatic critical security failure.
 
 ## Listening services
 

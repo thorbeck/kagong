@@ -23,6 +23,18 @@ function Write-SSIDiousTerminal {
 
     foreach ($finding in $Report.findings) {
         Write-Output "[$($finding.status)] $($finding.title)"
+        if ($finding.evaluation -and $finding.evaluation.verifiedBy) {
+            Write-Output "  Verified: $($finding.evaluation.verifiedBy)"
+        }
+        elseif ($finding.evidenceSource) {
+            Write-Output "  Verified: $($finding.evidenceSource)"
+        }
+        if ($finding.evaluation -and $finding.evaluation.context) {
+            Write-Output "  Context: $($finding.evaluation.context)"
+        }
+        elseif ($finding.implication) {
+            Write-Output "  Context: $($finding.implication)"
+        }
         if ($finding.recommendation) {
             Write-Output "  $($finding.recommendation)"
         }
@@ -88,6 +100,20 @@ function Write-SSIDiousHtml {
         [void]$rows.Append('<p>')
         [void]$rows.Append((ConvertTo-SSIDiousHtmlText $finding.description))
         [void]$rows.Append('</p>')
+        if ($finding.evaluation) {
+            [void]$rows.Append('<p><strong>Observed:</strong> ')
+            [void]$rows.Append((ConvertTo-SSIDiousHtmlText $finding.evaluation.observed))
+            [void]$rows.Append('</p>')
+            [void]$rows.Append('<p><strong>Verified by:</strong> ')
+            [void]$rows.Append((ConvertTo-SSIDiousHtmlText $finding.evaluation.verifiedBy))
+            [void]$rows.Append('</p>')
+            [void]$rows.Append('<p><strong>Context:</strong> ')
+            [void]$rows.Append((ConvertTo-SSIDiousHtmlText $finding.evaluation.context))
+            [void]$rows.Append('</p>')
+            [void]$rows.Append('<p><strong>Conclusion:</strong> ')
+            [void]$rows.Append((ConvertTo-SSIDiousHtmlText $finding.evaluation.conclusion))
+            [void]$rows.Append('</p>')
+        }
         if ($finding.implication) {
             [void]$rows.Append('<p><strong>Implication:</strong> ')
             [void]$rows.Append((ConvertTo-SSIDiousHtmlText $finding.implication))

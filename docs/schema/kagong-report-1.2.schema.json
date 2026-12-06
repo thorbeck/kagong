@@ -1,0 +1,259 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kagong.dev/schemas/report-1.2.schema.json",
+  "title": "kagong report contract 1.2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "generatedAt",
+    "application",
+    "platform",
+    "collector",
+    "collectionStatus",
+    "collection",
+    "privacy",
+    "observations",
+    "findings"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.2"
+    },
+    "generatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "application": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "version": { "type": "string", "minLength": 1 }
+      }
+    },
+    "platform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "family", "version", "powershell"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "family": {
+          "type": "string",
+          "description": "OS family. Example: windows, linux, macos."
+        },
+        "version": { "type": "string", "minLength": 1 },
+        "powershell": { "type": "string", "minLength": 1 }
+      }
+    },
+    "collector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "isElevated"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "version": { "type": "string", "minLength": 1 },
+        "isElevated": { "type": "boolean" }
+      }
+    },
+    "collectionStatus": {
+      "$ref": "#/$defs/collectionStatus"
+    },
+    "collection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "limitations", "errors"],
+      "properties": {
+        "status": { "$ref": "#/$defs/collectionStatus" },
+        "limitations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/collectionIssue" }
+        },
+        "errors": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/collectionIssue" }
+        }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile", "redactedFields", "containsSensitiveIdentifiers"],
+      "properties": {
+        "profile": { "type": "string", "minLength": 1 },
+        "redactedFields": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "containsSensitiveIdentifiers": { "type": "boolean" }
+      }
+    },
+    "observations": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/observation" }
+    },
+    "findings": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/finding" }
+    }
+  },
+  "$defs": {
+    "collectionStatus": {
+      "type": "string",
+      "enum": ["complete", "partial"]
+    },
+    "observationCategory": {
+      "type": "string",
+      "enum": ["network", "wireless", "device"]
+    },
+    "findingStatus": {
+      "type": "string",
+      "enum": ["PASS", "WARN", "FAIL", "INFO", "UNKNOWN"]
+    },
+    "verification": {
+      "type": "string",
+      "enum": ["verified", "heuristic"]
+    },
+    "observationStatus": {
+      "type": "string",
+      "enum": ["observed", "unknown", "unavailable", "unsupported", "permissionDenied"]
+    },
+    "collectionMethod": {
+      "type": "string",
+      "enum": ["api", "command", "heuristic", "derived"]
+    },
+    "collectionIssueKind": {
+      "type": "string",
+      "enum": ["unknown", "unavailable", "unsupported", "permissionDenied"]
+    },
+    "collectionIssue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["observationId", "kind", "message", "source"],
+      "properties": {
+        "observationId": { "type": "string", "minLength": 1 },
+        "kind": { "$ref": "#/$defs/collectionIssueKind" },
+        "message": { "type": "string", "minLength": 1 },
+        "source": { "type": "string", "minLength": 1 },
+        "code": { "type": ["string", "null"] }
+      }
+    },
+    "recommendationPriority": {
+      "type": "string",
+      "enum": ["high", "medium", "low"]
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "category",
+        "status",
+        "confidence",
+        "verification",
+        "source",
+        "collectionMethod",
+        "value",
+        "error",
+        "errorCode",
+        "redactedFields"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "category": { "$ref": "#/$defs/observationCategory" },
+        "status": { "$ref": "#/$defs/observationStatus" },
+        "confidence": { "$ref": "#/$defs/verification" },
+        "verification": { "$ref": "#/$defs/verification" },
+        "source": { "type": "string", "minLength": 1 },
+        "collectionMethod": { "$ref": "#/$defs/collectionMethod" },
+        "value": {},
+        "error": { "type": ["string", "null"] },
+        "errorCode": { "type": ["string", "null"] },
+        "redactedFields": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "method", "observationIds", "verification"],
+      "properties": {
+        "source": { "type": "string", "minLength": 1 },
+        "method": { "$ref": "#/$defs/collectionMethod" },
+        "observationIds": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "verification": { "$ref": "#/$defs/verification" }
+      }
+    },
+    "recommendationDetail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "priority", "text"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "priority": { "$ref": "#/$defs/recommendationPriority" },
+        "text": { "type": "string", "minLength": 1 }
+      }
+    },
+    "evaluationConclusion": {
+      "type": "string",
+      "enum": ["definitive", "heuristic"]
+    },
+    "evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["observed", "verifiedBy", "whyItMatters", "context", "conclusion", "userAction"],
+      "properties": {
+        "observed": { "type": "string", "minLength": 1 },
+        "verifiedBy": { "type": "string", "minLength": 1 },
+        "whyItMatters": { "type": "string", "minLength": 1 },
+        "context": { "type": "string", "minLength": 1 },
+        "conclusion": { "$ref": "#/$defs/evaluationConclusion" },
+        "userAction": { "type": "string", "minLength": 1 }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "category",
+        "status",
+        "title",
+        "description",
+        "observedValue",
+        "evidenceSource",
+        "implication",
+        "recommendation",
+        "confidence",
+        "verification",
+        "observationStatus",
+        "evaluation",
+        "evidence",
+        "recommendationDetail"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "category": { "$ref": "#/$defs/observationCategory" },
+        "status": { "$ref": "#/$defs/findingStatus" },
+        "title": { "type": "string", "minLength": 1 },
+        "description": { "type": "string", "minLength": 1 },
+        "observedValue": {},
+        "evidenceSource": { "type": "string", "minLength": 1 },
+        "implication": { "type": "string", "minLength": 1 },
+        "recommendation": { "type": "string", "minLength": 1 },
+        "confidence": { "$ref": "#/$defs/verification" },
+        "verification": { "$ref": "#/$defs/verification" },
+        "observationStatus": { "$ref": "#/$defs/observationStatus" },
+        "evaluation": { "$ref": "#/$defs/evaluation" },
+        "evidence": { "$ref": "#/$defs/evidence" },
+        "recommendationDetail": { "$ref": "#/$defs/recommendationDetail" }
+      }
+    }
+  }
+}

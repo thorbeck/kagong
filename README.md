@@ -157,9 +157,16 @@ Each finding should include:
 - Explanation of security implications
 - Actionable recommendation, where applicable
 - Verification method or confidence classification
+- Explicit evaluation explanation fields:
+  - what was observed
+  - how it was verified
+  - why it matters
+  - contextual interpretation boundaries
+  - whether the conclusion is definitive or heuristic
+  - what the user can reasonably do next
 
 Reports must include a schema version and collection timestamp.
-The current report contract version is `1.1`.
+The current report contract version is `1.2`.
 
 Collection observations must explicitly distinguish:
 

@@ -1,9 +1,9 @@
 # JSON report contract
 
-The current schema is `1.1`.
+The current schema is `1.2`.
 
 Canonical schema file:
-- [`kagong-report-1.1.schema.json`](./schema/kagong-report-1.1.schema.json)
+- [`kagong-report-1.2.schema.json`](./schema/kagong-report-1.2.schema.json)
 
 ## Design goals
 
@@ -17,7 +17,7 @@ Canonical schema file:
 
 | Field | Type | Meaning |
 |---|---|---|
-| `schemaVersion` | `1.1` | Contract version |
+| `schemaVersion` | `1.2` | Contract version |
 | `generatedAt` | ISO 8601 string | UTC collection time |
 | `application` | object | Name and application version |
 | `platform` | object | Platform metadata (`name`, `family`, `version`, `powershell`) |
@@ -36,6 +36,7 @@ Canonical schema file:
 | `category` | `network`, `wireless`, `device` | Domain category |
 | `status` | `observed`, `unknown`, `unavailable`, `unsupported`, `permissionDenied` | Collection availability state |
 | `confidence` / `verification` | `verified` or `heuristic` | Reliability classification |
+| `evaluation` | object | Explicit reasoning record: observed evidence, verification method, impact, context, conclusion type, and user action |
 | `source` | string | API/cmdlet/command identifier |
 | `collectionMethod` | `api`, `command`, `heuristic`, `derived` | Evidence collection method |
 | `value` | object/scalar/array/null | Redacted normalized value |
@@ -67,6 +68,17 @@ Canonical schema file:
 | `confidence` / `verification` | `verified` or `heuristic` | Reliability classification |
 
 Missing observations must produce `UNKNOWN` or `INFO`. They must not produce `FAIL`.
+
+### Evaluation explanation fields
+
+Each finding now includes an `evaluation` object:
+
+- `observed`: what was observed
+- `verifiedBy`: how the observation was verified
+- `whyItMatters`: why it matters
+- `context`: contextual interpretation boundaries
+- `conclusion`: `definitive` or `heuristic`
+- `userAction`: what the user can reasonably do next
 
 ## Collection limitations and errors
 

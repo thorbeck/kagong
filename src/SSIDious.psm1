@@ -32,7 +32,7 @@ function Invoke-SSIDiousAudit {
     }
 
     [PSCustomObject]@{
-        schemaVersion = '1.1'
+        schemaVersion = '1.2'
         generatedAt = [DateTime]::UtcNow.ToString('o')
         application = [PSCustomObject]@{
             name = 'SSIDious'
@@ -46,7 +46,7 @@ function Invoke-SSIDiousAudit {
         }
         collector = [PSCustomObject]@{
             name = 'windows-powershell-collector'
-            version = '1.1'
+            version = '1.2'
             isElevated = ([bool](([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole] 'Administrator')))
         }
         collectionStatus = $collectionStatus

@@ -1,6 +1,6 @@
 Import-Module (Join-Path $PSScriptRoot '..\..\src\SSIDious.psd1') -Force
 
-Describe 'SSIDious contract 1.1' {
+Describe 'SSIDious contract 1.2' {
     It 'distinguishes false from unavailable-like states in observations' {
         $observation = New-SSIDiousObservation -Id 'device.firewall' -Category device `
             -Status observed -Confidence verified -Source 'test' -CollectionMethod api `
@@ -46,7 +46,7 @@ Describe 'SSIDious contract 1.1' {
 
         foreach ($fixturePath in $fixturePaths) {
             $report = Get-Content -LiteralPath $fixturePath.FullName -Raw | ConvertFrom-Json
-            $report.schemaVersion | Should Be '1.1'
+            $report.schemaVersion | Should Be '1.2'
             $report.collection.status | Should Be $report.collectionStatus
 
             foreach ($observation in @($report.observations)) {
@@ -80,6 +80,24 @@ Describe 'SSIDious contract 1.1' {
 
         foreach ($requiredId in $requiredObservationIds) {
             ($allIds -contains $requiredId) | Should Be $true
+        }
+    }
+
+    It 'requires explicit evaluation explanations for fixture findings' {
+        $fixtureDirectory = Join-Path $PSScriptRoot '..\fixtures\report-contract'
+        $fixturePaths = @(Get-ChildItem -LiteralPath $fixtureDirectory -Filter '*.json' -File)
+
+        foreach ($fixturePath in $fixturePaths) {
+            $report = Get-Content -LiteralPath $fixturePath.FullName -Raw | ConvertFrom-Json
+            foreach ($finding in @($report.findings)) {
+                $finding.evaluation | Should Not BeNullOrEmpty
+                [string]$finding.evaluation.observed | Should Not BeNullOrEmpty
+                [string]$finding.evaluation.verifiedBy | Should Not BeNullOrEmpty
+                [string]$finding.evaluation.whyItMatters | Should Not BeNullOrEmpty
+                [string]$finding.evaluation.context | Should Not BeNullOrEmpty
+                [string]$finding.evaluation.userAction | Should Not BeNullOrEmpty
+                @('definitive', 'heuristic') -contains [string]$finding.evaluation.conclusion | Should Be $true
+            }
         }
     }
 }
