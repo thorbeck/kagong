@@ -1,6 +1,17 @@
 {
+  "scripts": {
+    "build:report": "vite build --config src/presentation/report/vite.config.ts",
+    "dev:report": "vite --config src/presentation/report/vite.config.ts",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
   "devDependencies": {
-    "@thorbeck/ai-core": "^1.0.2"
+    "@playwright/test": "^1.65.2",
+    "@thorbeck/ai-core": "^1.0.2",
+    "@types/node": "^25.9.12",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8",
+    "vitest": "^3.2.7"
   },
   "dependencies": {
     "@thorbeck/embla": "^2.0.1"

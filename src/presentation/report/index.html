@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kagong report development</title>
+</head>
+<body>
+  <script id="kagong-report-data" type="application/json">
+  {
+    "schemaVersion":"1.2",
+    "generatedAt":"2026-12-06T06:00:00Z",
+    "application":{"name":"Kagong","version":"0.1.0"},
+    "platform":{"name":"Windows","family":"windows","version":"10","powershell":"5.1"},
+    "collector":{"name":"development-report","version":"1.2","isElevated":false},
+    "collectionStatus":"partial",
+    "collection":{"status":"partial","limitations":[],"errors":[]},
+    "privacy":{"profile":"default-redacted","redactedFields":["ssid","bssid"],"containsSensitiveIdentifiers":false},
+    "observations":[
+      {"id":"network.test","category":"network","status":"observed","confidence":"verified","verification":"verified","source":"TestSource","collectionMethod":"api","value":{"connected":true},"error":null,"errorCode":null,"redactedFields":[]}
+    ],
+    "findings":[
+      {
+        "id":"wireless.test","category":"wireless","status":"WARN","title":"<img src=x onerror=alert(1)>",
+        "description":"Test finding","observedValue":{"open":true},"evidenceSource":"TestSource",
+        "implication":"Test implication","recommendation":"Review the setting","confidence":"heuristic","verification":"heuristic",
+        "observationStatus":"observed",
+        "evaluation":{"observed":"Test observed","verifiedBy":"Test source","whyItMatters":"Test implication","context":"Test context","conclusion":"heuristic","userAction":"Review the setting"},
+        "evidence":{"source":"TestSource","method":"heuristic","observationIds":["network.test"],"verification":"heuristic"},
+        "recommendationDetail":{"id":"wireless.test.recommendation","priority":"high","text":"Review the setting"}
+      }
+    ]
+  }
+  </script>
+  <kagong-report></kagong-report>
+  <script type="module" src="/report.ts"></script>
+</body>
+</html>

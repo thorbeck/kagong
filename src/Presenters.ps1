@@ -89,63 +89,17 @@ function Write-KagongHtml {
         New-Item -ItemType Directory -Path $directory -Force | Out-Null
     }
 
-    $rows = New-Object System.Text.StringBuilder
-    foreach ($finding in $Report.findings) {
-        [void]$rows.Append('<article class="finding">')
-        [void]$rows.Append('<h3>')
-        [void]$rows.Append((ConvertTo-KagongHtmlText $finding.status))
-        [void]$rows.Append(' - ')
-        [void]$rows.Append((ConvertTo-KagongHtmlText $finding.title))
-        [void]$rows.Append('</h3>')
-        [void]$rows.Append('<p>')
-        [void]$rows.Append((ConvertTo-KagongHtmlText $finding.description))
-        [void]$rows.Append('</p>')
-        if ($finding.evaluation) {
-            [void]$rows.Append('<p><strong>Observed:</strong> ')
-            [void]$rows.Append((ConvertTo-KagongHtmlText $finding.evaluation.observed))
-            [void]$rows.Append('</p>')
-            [void]$rows.Append('<p><strong>Verified by:</strong> ')
-            [void]$rows.Append((ConvertTo-KagongHtmlText $finding.evaluation.verifiedBy))
-            [void]$rows.Append('</p>')
-            [void]$rows.Append('<p><strong>Context:</strong> ')
-            [void]$rows.Append((ConvertTo-KagongHtmlText $finding.evaluation.context))
-            [void]$rows.Append('</p>')
-            [void]$rows.Append('<p><strong>Conclusion:</strong> ')
-            [void]$rows.Append((ConvertTo-KagongHtmlText $finding.evaluation.conclusion))
-            [void]$rows.Append('</p>')
-        }
-        if ($finding.implication) {
-            [void]$rows.Append('<p><strong>Implication:</strong> ')
-            [void]$rows.Append((ConvertTo-KagongHtmlText $finding.implication))
-            [void]$rows.Append('</p>')
-        }
-        if ($finding.recommendation) {
-            [void]$rows.Append('<p><strong>Recommendation:</strong> ')
-            [void]$rows.Append((ConvertTo-KagongHtmlText $finding.recommendation))
-            [void]$rows.Append('</p>')
-        }
-        [void]$rows.Append('<details><summary>Evidence</summary><dl>')
-        [void]$rows.Append('<dt>Source</dt><dd>')
-        [void]$rows.Append((ConvertTo-KagongHtmlText $finding.evidenceSource))
-        [void]$rows.Append('</dd><dt>Confidence</dt><dd>')
-        [void]$rows.Append((ConvertTo-KagongHtmlText $finding.confidence))
-        [void]$rows.Append('</dd><dt>Observed value</dt><dd><code>')
-        [void]$rows.Append((ConvertTo-KagongHtmlText $finding.observedValue))
-        [void]$rows.Append('</code></dd></dl></details></article>')
+    $bundlePath = Join-Path $script:ModuleRoot 'presentation\report\dist\kagong-report.iife.js'
+    if (-not (Test-Path -LiteralPath $bundlePath)) {
+        throw "The portable Kagong report bundle is missing: $bundlePath"
     }
 
-    $limitations = New-Object System.Text.StringBuilder
-    foreach ($observation in @($Report.observations | Where-Object { $_.status -ne 'observed' })) {
-        [void]$limitations.Append('<li>')
-        [void]$limitations.Append((ConvertTo-KagongHtmlText $observation.id))
-        [void]$limitations.Append(' - ')
-        [void]$limitations.Append((ConvertTo-KagongHtmlText $observation.status))
-        if ($observation.error) {
-            [void]$limitations.Append(': ')
-            [void]$limitations.Append((ConvertTo-KagongHtmlText $observation.error))
-        }
-        [void]$limitations.Append('</li>')
-    }
+    $bundle = [System.IO.File]::ReadAllText($bundlePath, [System.Text.UTF8Encoding]::new($false))
+    $bundle = [regex]::Replace($bundle, '(?i)</script', '<\/script')
+
+    $json = $Report | ConvertTo-Json -Depth 8 -Compress
+    $json = $json.Replace('<', '\u003c').Replace('>', '\u003e').Replace('&', '\u0026')
+    $json = $json.Replace([string][char]0x2028, '\u2028').Replace([string][char]0x2029, '\u2029')
 
     $html = @"
 <!doctype html>
@@ -153,32 +107,18 @@ function Write-KagongHtml {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'none'; font-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'none'; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="color-scheme" content="light dark">
   <title>Kagong security report</title>
   <style>
-    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
-    body { max-width: 52rem; margin: 0 auto; padding: 2rem 1rem; line-height: 1.5; }
-    header, .finding { border-block-end: 1px solid #7776; }
-    .finding { padding-block: 1rem; }
-    dl { display: grid; grid-template-columns: minmax(8rem, 12rem) 1fr; gap: .25rem 1rem; }
-    dt { font-weight: 700; }
-    dd { margin: 0; overflow-wrap: anywhere; }
-    code { white-space: pre-wrap; }
-    @media (prefers-reduced-motion: no-preference) { details { scroll-behavior: smooth; } }
+    :root { color-scheme: light dark; }
+    html, body { min-height: 100%; margin: 0; }
   </style>
 </head>
 <body>
-  <header>
-    <h1>Kagong security report</h1>
-    <p>Generated: $(ConvertTo-KagongHtmlText $Report.generatedAt)</p>
-    <p>Collection status: $(ConvertTo-KagongHtmlText $Report.collectionStatus)</p>
-  </header>
-  <main>
-    <h2>Findings</h2>
-    $($rows.ToString())
-    <h2>Collection limitations</h2>
-    <ul>$($limitations.ToString())</ul>
-  </main>
+  <script id="kagong-report-data" type="application/json">$json</script>
+  <kagong-report></kagong-report>
+  <script>$bundle</script>
 </body>
 </html>
 "@

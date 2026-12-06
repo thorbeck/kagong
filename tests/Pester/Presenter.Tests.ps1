@@ -80,16 +80,18 @@ Describe 'Kagong presenters' {
         $parsed.collectionStatus | Should Be 'partial'
     }
 
-    It 'writes escaped HTML without remote resources or script elements' {
+    It 'writes a portable HTML report with an inline bundle and safe report data' {
         $testDirectory = New-TestDirectory
         $report = New-TestReport
         $path = Join-Path $testDirectory 'report.html'
         Write-KagongHtml -Report $report -Path $path
 
         $html = Get-Content -LiteralPath $path -Raw
-        $html | Should Match 'Test &lt;title&gt;'
-        $html | Should Match 'Test &lt;recommendation&gt;'
-        $html | Should Not Match '<script'
-        $html | Should Not Match 'https?://'
+        $html | Should Match 'kagong-report-data'
+        $html | Should Match 'default-src'
+        $html | Should Match '\\u003ctitle\\u003e'
+        $html | Should Match '\\u003crecommendation\\u003e'
+        $html | Should Not Match '<script[^>]+src\s*='
+        $html | Should Not Match '(?:src|href)\s*=\s*[""]https?://'
     }
 }
