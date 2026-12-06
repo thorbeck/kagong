@@ -232,7 +232,15 @@ powershell.exe -NoProfile -File .\scripts\Invoke-Kagong.ps1 `
   -HtmlPath .\report.html
 ```
 
-The HTML report is self-contained. It contains inline CSS and JavaScript and makes no external request. Open it directly from the filesystem.
+Create and open the HTML report in one command:
+
+```powershell
+powershell.exe -NoProfile -File .\scripts\Invoke-Kagong.ps1 `
+  -HtmlPath .\report.html `
+  -OpenHtml
+```
+
+The HTML report is self-contained. It contains inline CSS and JavaScript and makes no external request.
 The report interface source is in `src/presentation/report/`. Build the portable bundle with `npm run build:report`.
 
 The collector currently checks:

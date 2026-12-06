@@ -8,6 +8,7 @@ export default defineConfig({
   root: projectDirectory,
   publicDir: false,
   build: {
+    minify: false,
     outDir: resolve(projectDirectory, 'dist'),
     emptyOutDir: true,
     lib: {

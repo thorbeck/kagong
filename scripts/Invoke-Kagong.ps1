@@ -1,7 +1,8 @@
 [CmdletBinding()]
 param(
     [string]$JsonPath,
-    [string]$HtmlPath
+    [string]$HtmlPath,
+    [switch]$OpenHtml
 )
 
 Set-StrictMode -Version 2.0
@@ -21,7 +22,13 @@ try {
 
     if ($HtmlPath) {
         Write-KagongHtml -Report $report -Path $HtmlPath
-        Write-Output "HTML report: $([System.IO.Path]::GetFullPath($HtmlPath))"
+        $resolvedHtmlPath = [System.IO.Path]::GetFullPath($HtmlPath)
+        Write-Output "HTML report: $resolvedHtmlPath"
+
+        if ($OpenHtml.IsPresent) {
+            Start-Process -FilePath $resolvedHtmlPath
+            Write-Output "Opened in default browser."
+        }
     }
 }
 finally {

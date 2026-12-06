@@ -1,1 +1,481 @@
-(function(){"use strict";var F=Object.defineProperty,x=t=>{throw TypeError(t)},c=(t,r)=>F(t,"name",{value:r,configurable:!0}),_=(t,r,n)=>r.has(t)||x("Cannot "+n),L=(t,r,n)=>(_(t,r,"read from private field"),n?n.call(t):r.get(t)),z=(t,r,n)=>r.has(t)?x("Cannot add the same private member more than once"):r instanceof WeakSet?r.add(t):r.set(t,n),P=(t,r,n,o)=>(_(t,r,"write to private field"),r.set(t,n),n);function e(t,r,...n){if(typeof t=="function")return t(r,...n);const o=document.createElement(t);return r&&Object.entries(r).forEach(([l,s])=>{if(l==="className")o.className=String(s);else if(l==="style"&&typeof s=="object")Object.assign(o.style,s);else if(l.startsWith("on")&&typeof s=="function"){const i=l.substring(2).toLowerCase();o.addEventListener(i,s)}else l.startsWith("aria-")&&typeof s=="boolean"?o.setAttribute(l,String(s)):typeof s=="boolean"?s&&o.setAttribute(l,""):s!=null&&o.setAttribute(l,String(s))}),b(o,n),o}c(e,"h");function $(t,...r){const n=document.createDocumentFragment();return b(n,r),n}c($,"Fragment");function b(t,r){r.forEach(n=>{if(Array.isArray(n)){b(t,n);return}n==null||n===!1||n===!0||(typeof n=="string"||typeof n=="number"?t.appendChild(document.createTextNode(String(n))):n instanceof Node&&t.appendChild(n))})}c(b,"appendChildren");var g;const N=class extends HTMLElement{constructor(r=[]){super(),z(this,g),P(this,g,r),this.attachShadow({mode:"open"})}connectedCallback(){this.shadowRoot&&(this.shadowRoot.adoptedStyleSheets=[...L(this,g)]),this.render()}attributeChangedCallback(r,n,o){n!==o&&this.isConnected&&this.render()}};g=new WeakMap,c(N,"EmblaComponent");let f=N;c(class extends HTMLElement{routes=[];notFoundRoute=null;baseRoute=null;constructor(){super(),this.attachShadow({mode:"open"})}connectedCallback(){this.collectRoutes(),this.setupNavigationListeners(),this.navigate(window.location.pathname)}disconnectedCallback(){window.removeEventListener("popstate",this.handlePopState),window.removeEventListener("embla:navigate",this.handleNavigationEvent)}collectRoutes(){this.routes=[],this.notFoundRoute=null,this.baseRoute=null;const r=Array.from(this.querySelectorAll("embla-route"));for(const n of r){const o=n.getAttribute("path"),l=n.getAttribute("component"),s=n.getAttribute("title"),i=n.hasAttribute("base"),d=n.hasAttribute("notfound"),u={path:o||"/",component:l||void 0,title:s||void 0,element:n};i?this.baseRoute=u:d?this.notFoundRoute=u:this.routes.push(u)}}setupNavigationListeners(){window.addEventListener("popstate",this.handlePopState),window.addEventListener("embla:navigate",this.handleNavigationEvent)}handlePopState=c(()=>{this.navigate(window.location.pathname)},"handlePopState");handleNavigationEvent=c(r=>{const{path:n,replace:o}=r.detail;this.navigate(n,o)},"handleNavigationEvent");navigate(r,n=!1){const o=new URL(r,window.location.href),l=o.pathname;if((l==="/"||l==="")&&this.baseRoute){this.renderRoute(this.baseRoute,{},l,o.searchParams),this.updateHistory(r,n);return}const s=this.matchRoute(l);s?(this.renderRoute(s.route,s.params,l,o.searchParams),this.updateHistory(r,n)):this.notFoundRoute&&(this.renderRoute(this.notFoundRoute,{},l,o.searchParams),this.updateHistory(r,n))}matchRoute(r){for(const n of this.routes){const o=this.matchPattern(n.path,r);if(o!==null)return{route:n,params:o}}return null}matchPattern(r,n){const o=[],l=r.replace(/:[^/]+/g,u=>(o.push(u.substring(1)),"([^/]+)")),s=new RegExp(`^${l}$`),i=n.match(s);if(!i)return null;const d={};return o.forEach((u,p)=>{d[u]=i[p+1]||""}),d}updateHistory(r,n){n?window.history.replaceState({},"",r):`${window.location.pathname}${window.location.search}${window.location.hash}`!==r&&window.history.pushState({},"",r)}renderRoute(r,n,o,l){if(r.title&&(document.title=r.title),r.component){const s=document.createElement(r.component),i=s;i.params=n,i.query=l,i.path=o,Object.entries(n).forEach(([d,u])=>{s.setAttribute(d,u)}),this.shadowRoot?.replaceChildren(s)}else if(r.element){const s=Array.from(r.element.childNodes,i=>i.cloneNode(!0));this.shadowRoot?.replaceChildren(...s)}this.dispatchEvent(new CustomEvent("route-change",{detail:{path:o,params:n,route:r},bubbles:!0,composed:!0}))}},"EmblaRouter"),c(class extends HTMLElement{connectedCallback(){this.style.display="none"}},"EmblaRoute"),c(class extends f{static get observedAttributes(){return["href","replace"]}render(){const r=this.getAttribute("href")||"/";if(this.shadowRoot){const n=e("a",{href:r,onClick:this.handleClick},e("slot",null));this.shadowRoot.replaceChildren(n)}}handleClick=c(r=>{if(r.ctrlKey||r.metaKey||r.shiftKey||r.button!==0||new URL(this.getAttribute("href")||"/",window.location.href).origin!==window.location.origin)return;r.preventDefault();const n=this.getAttribute("href")||"/",o=this.hasAttribute("replace");window.dispatchEvent(new CustomEvent("embla:navigate",{detail:{path:n,replace:o},bubbles:!0,composed:!0}))},"handleClick")},"EmblaLink");const j="*,*:before,*:after{box-sizing:border-box}button,input,select,textarea{font:inherit}img,picture,video,canvas,svg{display:block;max-inline-size:100%}",v=new CSSStyleSheet;v.replaceSync(j);const D=':host{display:inline-block;--embla-button-background: #667eea;--embla-button-background-hover: #5a67d8;--embla-button-border-color: #667eea;--embla-button-color: #fff}:host([disabled]){pointer-events:none}button{display:inline-flex;align-items:center;justify-content:center;gap:var(--embla-button-gap, .5rem);padding:var(--embla-button-padding, .5rem 1.25rem);border-radius:var(--embla-button-border-radius, 6px);border:var(--embla-button-border-width, 1px) solid var(--embla-button-border-color);font-size:var(--embla-button-font-size, .875rem);font-weight:var(--embla-button-font-weight, 500);font-family:inherit;line-height:var(--embla-button-line-height, 1.5);cursor:pointer;transition:var( --embla-button-transition, background-color .15s, border-color .15s, opacity .15s );white-space:nowrap}button:disabled{opacity:var(--embla-button-disabled-opacity, .5);cursor:not-allowed}:host([variant="secondary"]){--embla-button-background: transparent;--embla-button-background-hover: #eef2ff;--embla-button-border-color: #667eea;--embla-button-color: #667eea}:host([variant="danger"]){--embla-button-background: #e53e3e;--embla-button-background-hover: #c53030;--embla-button-border-color: #e53e3e;--embla-button-color: #fff}button{background-color:var(--embla-button-background);color:var(--embla-button-color)}button:hover:not(:disabled){background-color:var(--embla-button-background-hover);border-color:var( --embla-button-border-color-hover, var(--embla-button-border-color) )}',S=new CSSStyleSheet;S.replaceSync(D),c(class extends f{constructor(){super([v,S])}static get observedAttributes(){return["variant","disabled","type"]}render(){if(!this.shadowRoot)return;const r=this.hasAttribute("disabled"),n=this.getAttribute("type")??"button";this.shadowRoot.replaceChildren(e("button",{part:"button",type:n,disabled:r},e("slot",null)))}},"EmblaButton");let h={};function W(t){h={...t}}c(W,"setIconRegistry");function T(){h={}}c(T,"clearIconRegistry");function k(t){return h[t]}c(k,"getIcon");function C(t){return Object.prototype.hasOwnProperty.call(h,t)}c(C,"hasIcon");function K(){return{...h}}c(K,"getIconRegistry");const M="._icon_zgdeq_1{display:inline-block;flex-shrink:0;vertical-align:middle;color:var(--embla-icon-color, currentColor)}._icon-missing_zgdeq_8{opacity:.5;border:1px dashed currentColor}",A=new CSSStyleSheet;A.replaceSync(M),c(class extends f{constructor(){super([v,A])}static get observedAttributes(){return["name","size","stroke-width","color"]}render(){if(!this.shadowRoot)return;const r=this.getAttribute("name"),n=this.getAttribute("size")??"24",o=this.getAttribute("stroke-width")??"1.5",l=this.getAttribute("color");if(!r||!C(r)){this.shadowRoot.replaceChildren(e("svg",{className:"icon icon-missing",viewBox:"0 0 24 24",width:n,height:n,"aria-label":`Icon not found: ${r||"unknown"}`,role:"img"}));return}const s=k(r);if(!s){this.shadowRoot.replaceChildren(e("svg",{className:"icon icon-missing",viewBox:"0 0 24 24",width:n,height:n,"aria-label":`Icon not found: ${r}`,role:"img"}));return}const i=document.createElementNS("http://www.w3.org/2000/svg","svg");i.setAttribute("class","icon"),i.setAttribute("viewBox",s.viewBox),i.setAttribute("width",n),i.setAttribute("height",n),i.setAttribute("aria-label",r),i.setAttribute("role","img"),i.setAttribute("part","svg"),l&&(i.style.color=l);const d=s.nodes??(s.paths??[]).map(u=>({tag:"path",attributes:{d:u}}));for(const u of d){const p=document.createElementNS("http://www.w3.org/2000/svg",u.tag);for(const[ee,te]of Object.entries(u.attributes))p.setAttribute(ee,te);p.setAttribute("fill","none"),p.setAttribute("stroke","currentColor"),p.setAttribute("stroke-width",o),p.setAttribute("stroke-linecap","round"),p.setAttribute("stroke-linejoin","round"),p.setAttribute("part","path"),i.appendChild(p)}this.shadowRoot.replaceChildren(i)}},"EmblaIcon");function R(t){const r=t.replace(/([a-z0-9])([A-Z])/g,"$1-$2").toLowerCase();if(!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)+$/.test(r))throw new TypeError(`Cannot derive a valid custom-element name from "${t}". Component class names must contain at least two words, for example "ProfileCard".`);return r}c(R,"toKebabCase");const U={register(t){const r=R(t.name),n=customElements.get(r);if(n&&n!==t)throw new Error(`Cannot register "${t.name}" as <${r}> because that tag name belongs to another custom-element constructor.`);return n||customElements.define(r,t),r}},H=":host{--report-bg: #f4f6f8;--report-surface: #ffffff;--report-text: #18212b;--report-muted: #5d6976;--report-line: #dbe1e7;--report-accent: #315f8a;--report-action: #a33a38;--report-review: #8a6718;--report-unknown: #606d79;--report-pass: #28705a;display:block;min-height:100vh;color:var(--report-text);background:var(--report-bg);font-family:system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.5}*{box-sizing:border-box}.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.report{width:min(1120px,calc(100% - 32px));margin-inline:auto;padding-block:32px 64px}.report__header,.section__heading,.finding__header,.observation__heading{display:flex;align-items:center;justify-content:space-between;gap:16px}.report__header h1,.section h2,.category h2,.finding__title,.observation h3{margin:0}.report__header h1{font-size:clamp(1.65rem,3vw,2.35rem)}.eyebrow{margin:0 0 4px;color:var(--report-accent);font-weight:700;text-transform:uppercase;letter-spacing:.08em}.collection-status,.status,.priority{display:inline-flex;align-items:center;gap:8px;width:fit-content;border-radius:999px;padding:5px 10px;font-size:.82rem;font-weight:700;white-space:nowrap}.status__marker{width:8px;height:8px;border-radius:50%;background:currentColor}.collection-status{color:var(--report-accent);background:color-mix(in srgb,var(--report-accent) 10%,var(--report-surface))}.collection-status--partial{color:var(--report-review)}.overview,.section,.finding,.observation,.issue-list li{background:var(--report-surface);border:1px solid var(--report-line);border-radius:12px}.overview{margin-top:24px;padding:20px}.overview__grid,.metadata{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:0}.overview__grid div,.metadata div{min-width:0}dt{color:var(--report-muted);font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}dd{margin:4px 0 0;overflow-wrap:anywhere}.overview__counts{display:grid;grid-template-columns:repeat(3,1fr);margin-top:20px;border-top:1px solid var(--report-line);padding-top:16px}.overview__counts div{display:flex;align-items:baseline;gap:8px}.overview__counts strong{font-size:1.4rem}.overview__counts span{color:var(--report-muted)}.section{margin-top:24px;padding:20px}.section__heading{align-items:end;margin-bottom:16px}.section__heading p{margin:0;color:var(--report-muted);text-align:right}.findings,.category__grid{display:grid;gap:12px}.finding{padding:16px;border-inline-start:4px solid var(--report-unknown)}.finding__header{justify-content:flex-start}.finding__title{margin-top:10px;font-size:1.08rem}.finding__description,.finding__context{margin:8px 0 0}.finding__context{color:var(--report-muted)}.status--fail{color:var(--report-action);background:color-mix(in srgb,var(--report-action) 10%,var(--report-surface))}.status--warn{color:var(--report-review);background:color-mix(in srgb,var(--report-review) 10%,var(--report-surface))}.status--unknown,.status--info{color:var(--report-unknown);background:color-mix(in srgb,var(--report-unknown) 10%,var(--report-surface))}.status--pass{color:var(--report-pass);background:color-mix(in srgb,var(--report-pass) 10%,var(--report-surface))}.finding:has(.status--fail){border-inline-start-color:var(--report-action)}.finding:has(.status--warn){border-inline-start-color:var(--report-review)}.finding:has(.status--pass){border-inline-start-color:var(--report-pass)}.priority{color:var(--report-muted);border:1px solid var(--report-line)}.recommendation{margin-top:12px;padding:12px;border-left:3px solid var(--report-accent);background:color-mix(in srgb,var(--report-accent) 6%,var(--report-surface))}.recommendation h4{margin:0 0 4px}.recommendation p{margin:0}details{margin-top:12px}summary{width:fit-content;cursor:pointer;font-weight:700}summary:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--report-accent);outline-offset:3px}details dl,.metadata{margin-top:12px}details dl{display:grid;grid-template-columns:minmax(120px,180px) minmax(0,1fr);gap:8px 16px;padding:12px;border-radius:8px;background:color-mix(in srgb,var(--report-muted) 5%,var(--report-surface))}details dd{margin:0}pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:.82rem/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}.category{margin-top:16px}.category h2{font-size:1rem}.category__grid{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px}.observation{padding:12px}.observation--limited{border-style:dashed}.observation__heading h3{font-size:.92rem;overflow-wrap:anywhere}.observation__status{color:var(--report-muted);font-size:.8rem}.observation__value{margin:10px 0 0}.empty-state{color:var(--report-muted)}.issue-list{display:grid;gap:10px;margin:0;padding:0;list-style:none}.issue-list li{display:grid;grid-template-columns:minmax(160px,1fr) auto;gap:4px 16px;padding:12px}.issue-list li span{color:var(--report-review);font-weight:700}.issue-list li p{grid-column:1 / -1;margin:4px 0 0}.issue-list li small{grid-column:1 / -1;color:var(--report-muted)}.metadata{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:760px){.report{width:min(100% - 20px,1120px);padding-block:20px 40px}.report__header,.section__heading{align-items:flex-start}.report__header{flex-direction:column}.section__heading{display:block}.section__heading p{text-align:left;margin-top:4px}.overview__grid{grid-template-columns:repeat(2,minmax(0,1fr))}.category__grid,.metadata{grid-template-columns:1fr}}@media(max-width:480px){.overview__grid,.overview__counts{grid-template-columns:1fr}.overview__counts{gap:8px}.finding__header{flex-wrap:wrap}details dl{grid-template-columns:1fr}.issue-list li{grid-template-columns:1fr}}@media(prefers-color-scheme:dark){:host{--report-bg: #11171d;--report-surface: #192129;--report-text: #edf2f5;--report-muted: #abb6c0;--report-line: #33404b;--report-accent: #82add1;--report-action: #d58a87;--report-review: #d1b46c;--report-unknown: #bac4cc;--report-pass: #79baa3}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}";function m(t){return typeof t=="object"&&t!==null&&!Array.isArray(t)}function V(t){let r;try{r=JSON.parse(t)}catch{return null}if(!m(r)||typeof r.schemaVersion!="string"||typeof r.generatedAt!="string"||!m(r.application)||!m(r.platform)||!m(r.collector)||!Array.isArray(r.observations)||!Array.isArray(r.findings)||!m(r.collection)||!m(r.privacy)||r.schemaVersion!=="1.2"||r.collectionStatus!=="complete"&&r.collectionStatus!=="partial")return null;const n=new Set(["observed","unknown","unavailable","unsupported","permissionDenied"]),o=new Set(["PASS","WARN","FAIL","INFO","UNKNOWN"]),l=new Set(["network","wireless","device"]),s=new Set(["api","command","heuristic","derived"]);for(const i of r.observations)if(!m(i)||!l.has(String(i.category))||!n.has(String(i.status))||!s.has(String(i.collectionMethod)))return null;for(const i of r.findings)if(!m(i)||!l.has(String(i.category))||!o.has(String(i.status)))return null;return r}function a(t,r="Not available"){if(typeof t=="string")return t.length>0?t:r;if(typeof t=="number"||typeof t=="boolean")return String(t);if(t==null)return r;try{return JSON.stringify(t,null,2)??r}catch{return r}}function w(t){if(t===null)return"null";if(typeof t=="string")return t;if(typeof t=="number"||typeof t=="boolean")return String(t);try{return JSON.stringify(t,null,2)??"Not available"}catch{return"Not available"}}function B(t){const r=new Date(t);return Number.isNaN(r.getTime())?t:new Intl.DateTimeFormat(void 0,{dateStyle:"medium",timeStyle:"long"}).format(r)}const E={FAIL:0,WARN:1,UNKNOWN:2,INFO:3,PASS:4},I={high:0,medium:1,low:2};function q(t){return[...t].sort((r,n)=>{const o=(E[r.status]??99)-(E[n.status]??99);if(o!==0)return o;const l=(I[r.recommendationDetail?.priority]??99)-(I[n.recommendationDetail?.priority]??99);return l!==0?l:r.title.localeCompare(n.title)})}function J(t){const r={network:[],wireless:[],device:[]};for(const n of t)n.category in r&&r[n.category].push(n);return r}const O=new CSSStyleSheet;O.replaceSync(H);function Z(t){return{FAIL:"Action needed",WARN:"Review",UNKNOWN:"Unknown",INFO:"Information",PASS:"Satisfied"}[t]??"Unknown"}function G(t){const r=Z(t.status),n=t.recommendationDetail?.priority,o=t.recommendationDetail?.text||t.recommendation||t.evaluation?.userAction;return e("article",{className:"finding finding--","aria-labelledby":`finding-${t.id}`},e("div",{className:"finding__header"},e("span",{className:`status status--${t.status.toLowerCase()}`},e("span",{className:"status__marker","aria-hidden":"true"}),r),n?e("span",{className:`priority priority--${n}`},n," priority"):null),e("h3",{id:`finding-${t.id}`,className:"finding__title"},a(t.title)),e("p",{className:"finding__description"},a(t.description)),t.evaluation?.whyItMatters?e("p",{className:"finding__context"},a(t.evaluation.whyItMatters)):null,o?e("div",{className:"recommendation"},e("h4",null,"Recommended action"),e("p",null,a(o))):null,e("details",{className:"evidence"},e("summary",null,"Technical evidence"),e("dl",null,e("dt",null,"Finding"),e("dd",null,a(t.id)),e("dt",null,"Observed"),e("dd",null,a(t.evaluation?.observed??w(t.observedValue))),e("dt",null,"Verified by"),e("dd",null,a(t.evaluation?.verifiedBy??t.evidenceSource)),e("dt",null,"Conclusion"),e("dd",null,a(t.evaluation?.conclusion??t.verification)),e("dt",null,"Context"),e("dd",null,a(t.evaluation?.context??t.implication)),e("dt",null,"Observed value"),e("dd",null,e("pre",null,w(t.observedValue))),e("dt",null,"Evidence source"),e("dd",null,a(t.evidence?.source??t.evidenceSource)),e("dt",null,"Collection method"),e("dd",null,a(t.evidence?.method)),e("dt",null,"Observation IDs"),e("dd",null,a(t.evidence?.observationIds?.join(", "))))))}function Q(t){const r=t.status!=="observed";return e("article",{className:`observation${r?" observation--limited":""}`},e("div",{className:"observation__heading"},e("h3",null,a(t.id)),e("span",{className:"observation__status"},a(t.status))),t.status==="observed"?e("pre",{className:"observation__value"},w(t.value)):e("p",null,a(t.error,"Collection result is limited.")),e("details",null,e("summary",null,"Collection details"),e("dl",null,e("dt",null,"Source"),e("dd",null,a(t.source)),e("dt",null,"Method"),e("dd",null,a(t.collectionMethod)),e("dt",null,"Confidence"),e("dd",null,a(t.confidence)),e("dt",null,"Verification"),e("dd",null,a(t.verification)),e("dt",null,"Error code"),e("dd",null,a(t.errorCode,"None")),e("dt",null,"Redacted fields"),e("dd",null,a(t.redactedFields?.join(", "),"None")))))}function y(t,r){return e("section",{className:"category","aria-labelledby":`category-${t.toLowerCase()}`},e("h2",{id:`category-${t.toLowerCase()}`},t),r.length?e("div",{className:"category__grid"},r.map(Q)):e("p",{className:"empty-state"},"No observations were collected for this category."))}function X(){return e("main",{className:"report report--invalid",role:"main"},e("h1",null,"Report unavailable"),e("p",null,"The embedded report data does not match a readable Kagong report contract."))}class Y extends f{constructor(){super([O])}render(){if(!this.shadowRoot)return;const r=document.getElementById("kagong-report-data"),n=V(r?.textContent??"");if(!n){this.shadowRoot.replaceChildren(X());return}const o=q(n.findings),l=J(n.observations),s=[...n.collection?.limitations??[],...n.collection?.errors??[]],i={action:o.filter(d=>d.status==="FAIL"||d.status==="WARN").length,unknown:o.filter(d=>d.status==="UNKNOWN"||d.status==="INFO").length,satisfied:o.filter(d=>d.status==="PASS").length};this.shadowRoot.replaceChildren(e("main",{className:"report",role:"main"},e("header",{className:"report__header"},e("div",null,e("p",{className:"eyebrow"},"Kagong report"),e("h1",null,"Connection overview")),e("span",{className:`collection-status collection-status--${n.collectionStatus}`},e("span",{className:"status__marker","aria-hidden":"true"}),"Collection ",a(n.collectionStatus))),e("section",{className:"overview","aria-labelledby":"overview-title"},e("h2",{id:"overview-title",className:"visually-hidden"},"Overview summary"),e("dl",{className:"overview__grid"},e("div",null,e("dt",null,"Application"),e("dd",null,a(n.application?.name)," ",a(n.application?.version))),e("div",null,e("dt",null,"Platform"),e("dd",null,a(n.platform?.name)," ",a(n.platform?.version))),e("div",null,e("dt",null,"Collected"),e("dd",null,B(n.generatedAt))),e("div",null,e("dt",null,"Privilege"),e("dd",null,n.collector?.isElevated?"Elevated":"Standard user"))),e("div",{className:"overview__counts","aria-label":"Finding summary"},e("div",null,e("strong",null,i.action),e("span",null,"action items")),e("div",null,e("strong",null,i.unknown),e("span",null,"need verification")),e("div",null,e("strong",null,i.satisfied),e("span",null,"satisfied checks")))),e("section",{className:"section","aria-labelledby":"findings-title"},e("div",{className:"section__heading"},e("h2",{id:"findings-title"},"Security findings"),e("p",null,"Ordered by significance. No overall security score is assigned.")),o.length?e("div",{className:"findings"},o.map(G)):e("p",{className:"empty-state"},"No findings were included in this report.")),e("section",{className:"section","aria-labelledby":"observations-title"},e("div",{className:"section__heading"},e("h2",{id:"observations-title"},"Observations"),e("p",null,"Categorized collection results and their technical context.")),y("Network",l.network),y("Wireless",l.wireless),y("Device",l.device)),e("section",{className:"section","aria-labelledby":"limitations-title"},e("div",{className:"section__heading"},e("h2",{id:"limitations-title"},"Collection limitations"),e("p",null,"These boundaries explain which conclusions could not be verified.")),s.length?e("ul",{className:"issue-list"},s.map(d=>e("li",null,e("strong",null,a(d.observationId)),e("span",null,a(d.kind)),e("p",null,a(d.message)),e("small",null,a(d.source),d.code?` · ${a(d.code)}`:"")))):e("p",{className:"empty-state"},"No collection limitations or errors were reported.")),e("section",{className:"section","aria-labelledby":"metadata-title"},e("h2",{id:"metadata-title"},"Report metadata"),e("dl",{className:"metadata"},e("div",null,e("dt",null,"Schema"),e("dd",null,a(n.schemaVersion))),e("div",null,e("dt",null,"Collector"),e("dd",null,a(n.collector?.name)," ",a(n.collector?.version))),e("div",null,e("dt",null,"Collection status"),e("dd",null,a(n.collectionStatus))),e("div",null,e("dt",null,"Platform family"),e("dd",null,a(n.platform?.family))),e("div",null,e("dt",null,"PowerShell"),e("dd",null,a(n.platform?.powershell))),e("div",null,e("dt",null,"Privacy profile"),e("dd",null,a(n.privacy?.profile))),e("div",null,e("dt",null,"Sensitive identifiers"),e("dd",null,n.privacy?.containsSensitiveIdentifiers?"Present":"Not reported")),e("div",null,e("dt",null,"Redacted fields"),e("dd",null,a(n.privacy?.redactedFields?.join(", "),"None")))))))}}U.register(Y)})();
+(function() {
+  "use strict";
+  var I = Object.defineProperty;
+  var R = (o) => {
+    throw TypeError(o);
+  };
+  var a = (o, t) => I(o, "name", { value: t, configurable: true });
+  var S = (o, t, e) => t.has(o) || R("Cannot " + e);
+  var x = (o, t, e) => (S(o, t, "read from private field"), e ? e.call(o) : t.get(o)), k = (o, t, e) => t.has(o) ? R("Cannot add the same private member more than once") : t instanceof WeakSet ? t.add(o) : t.set(o, e), N = (o, t, e, n) => (S(o, t, "write to private field"), t.set(o, e), e);
+  function d(o, t, ...e) {
+    if (typeof o == "function")
+      return o(t, ...e);
+    const n = document.createElement(o);
+    return t && Object.entries(t).forEach(([s, r]) => {
+      if (s === "className")
+        n.className = String(r);
+      else if (s === "style" && typeof r == "object")
+        Object.assign(n.style, r);
+      else if (s.startsWith("on") && typeof r == "function") {
+        const i = s.substring(2).toLowerCase();
+        n.addEventListener(i, r);
+      } else s.startsWith("aria-") && typeof r == "boolean" ? n.setAttribute(s, String(r)) : typeof r == "boolean" ? r && n.setAttribute(s, "") : r != null && n.setAttribute(s, String(r));
+    }), f(n, e), n;
+  }
+  a(d, "h");
+  function U(o, ...t) {
+    const e = document.createDocumentFragment();
+    return f(e, t), e;
+  }
+  a(U, "Fragment");
+  function f(o, t) {
+    t.forEach((e) => {
+      if (Array.isArray(e)) {
+        f(o, e);
+        return;
+      }
+      e == null || e === false || e === true || (typeof e == "string" || typeof e == "number" ? o.appendChild(document.createTextNode(String(e))) : e instanceof Node && o.appendChild(e));
+    });
+  }
+  a(f, "appendChildren");
+  var b;
+  const g = class g extends HTMLElement {
+    constructor(e = []) {
+      super();
+      k(this, b);
+      N(this, b, e), this.attachShadow({ mode: "open" });
+    }
+    connectedCallback() {
+      this.shadowRoot && (this.shadowRoot.adoptedStyleSheets = [...x(this, b)]), this.render();
+    }
+    attributeChangedCallback(e, n, s) {
+      n !== s && this.isConnected && this.render();
+    }
+  };
+  b = /* @__PURE__ */ new WeakMap(), a(g, "EmblaComponent");
+  let h = g;
+  const w = class w extends HTMLElement {
+    routes = [];
+    notFoundRoute = null;
+    baseRoute = null;
+    constructor() {
+      super(), this.attachShadow({ mode: "open" });
+    }
+    connectedCallback() {
+      this.collectRoutes(), this.setupNavigationListeners(), this.navigate(window.location.pathname);
+    }
+    disconnectedCallback() {
+      window.removeEventListener("popstate", this.handlePopState), window.removeEventListener(
+        "embla:navigate",
+        this.handleNavigationEvent
+      );
+    }
+    collectRoutes() {
+      this.routes = [], this.notFoundRoute = null, this.baseRoute = null;
+      const t = Array.from(this.querySelectorAll("embla-route"));
+      for (const e of t) {
+        const n = e.getAttribute("path"), s = e.getAttribute("component"), r = e.getAttribute("title"), i = e.hasAttribute("base"), u = e.hasAttribute("notfound"), c = {
+          path: n || "/",
+          component: s || void 0,
+          title: r || void 0,
+          element: e
+        };
+        i ? this.baseRoute = c : u ? this.notFoundRoute = c : this.routes.push(c);
+      }
+    }
+    setupNavigationListeners() {
+      window.addEventListener("popstate", this.handlePopState), window.addEventListener("embla:navigate", this.handleNavigationEvent);
+    }
+    handlePopState = /* @__PURE__ */ a(() => {
+      this.navigate(window.location.pathname);
+    }, "handlePopState");
+    handleNavigationEvent = /* @__PURE__ */ a((t) => {
+      const { path: e, replace: n } = t.detail;
+      this.navigate(e, n);
+    }, "handleNavigationEvent");
+    navigate(t, e = false) {
+      const n = new URL(t, window.location.href), s = n.pathname;
+      if ((s === "/" || s === "") && this.baseRoute) {
+        this.renderRoute(this.baseRoute, {}, s, n.searchParams), this.updateHistory(t, e);
+        return;
+      }
+      const r = this.matchRoute(s);
+      r ? (this.renderRoute(
+        r.route,
+        r.params,
+        s,
+        n.searchParams
+      ), this.updateHistory(t, e)) : this.notFoundRoute && (this.renderRoute(
+        this.notFoundRoute,
+        {},
+        s,
+        n.searchParams
+      ), this.updateHistory(t, e));
+    }
+    matchRoute(t) {
+      for (const e of this.routes) {
+        const n = this.matchPattern(e.path, t);
+        if (n !== null)
+          return { route: e, params: n };
+      }
+      return null;
+    }
+    matchPattern(t, e) {
+      const n = [], s = t.replace(/:[^/]+/g, (c) => (n.push(c.substring(1)), "([^/]+)")), r = new RegExp(`^${s}$`), i = e.match(r);
+      if (!i)
+        return null;
+      const u = {};
+      return n.forEach((c, l) => {
+        u[c] = i[l + 1] || "";
+      }), u;
+    }
+    updateHistory(t, e) {
+      e ? window.history.replaceState({}, "", t) : `${window.location.pathname}${window.location.search}${window.location.hash}` !== t && window.history.pushState({}, "", t);
+    }
+    renderRoute(t, e, n, s) {
+      if (t.title && (document.title = t.title), t.component) {
+        const r = document.createElement(t.component), i = r;
+        i.params = e, i.query = s, i.path = n, Object.entries(e).forEach(([u, c]) => {
+          r.setAttribute(u, c);
+        }), this.shadowRoot?.replaceChildren(r);
+      } else if (t.element) {
+        const r = Array.from(
+          t.element.childNodes,
+          (i) => i.cloneNode(true)
+        );
+        this.shadowRoot?.replaceChildren(...r);
+      }
+      this.dispatchEvent(new CustomEvent("route-change", {
+        detail: {
+          path: n,
+          params: e,
+          route: t
+        },
+        bubbles: true,
+        composed: true
+      }));
+    }
+  };
+  a(w, "EmblaRouter");
+  const v = class v extends HTMLElement {
+    // This component is purely declarative - it doesn't render anything
+    // The embla-router reads its attributes to build the route table
+    connectedCallback() {
+      this.style.display = "none";
+    }
+  };
+  a(v, "EmblaRoute");
+  const y = class y extends h {
+    static get observedAttributes() {
+      return ["href", "replace"];
+    }
+    render() {
+      const t = this.getAttribute("href") || "/";
+      if (this.shadowRoot) {
+        const e = /* @__PURE__ */ d("a", { href: t, onClick: this.handleClick }, /* @__PURE__ */ d("slot", null));
+        this.shadowRoot.replaceChildren(e);
+      }
+    }
+    handleClick = /* @__PURE__ */ a((t) => {
+      if (t.ctrlKey || t.metaKey || t.shiftKey || t.button !== 0 || new URL(this.getAttribute("href") || "/", window.location.href).origin !== window.location.origin)
+        return;
+      t.preventDefault();
+      const e = this.getAttribute("href") || "/", n = this.hasAttribute("replace");
+      window.dispatchEvent(
+        new CustomEvent("embla:navigate", {
+          detail: { path: e, replace: n },
+          bubbles: true,
+          composed: true
+        })
+      );
+    }, "handleClick");
+  };
+  a(y, "EmblaLink");
+  const T = "*,*:before,*:after{box-sizing:border-box}button,input,select,textarea{font:inherit}img,picture,video,canvas,svg{display:block;max-inline-size:100%}", p = new CSSStyleSheet();
+  p.replaceSync(T);
+  const q = ':host{display:inline-block;--embla-button-background: #667eea;--embla-button-background-hover: #5a67d8;--embla-button-border-color: #667eea;--embla-button-color: #fff}:host([disabled]){pointer-events:none}button{display:inline-flex;align-items:center;justify-content:center;gap:var(--embla-button-gap, .5rem);padding:var(--embla-button-padding, .5rem 1.25rem);border-radius:var(--embla-button-border-radius, 6px);border:var(--embla-button-border-width, 1px) solid var(--embla-button-border-color);font-size:var(--embla-button-font-size, .875rem);font-weight:var(--embla-button-font-weight, 500);font-family:inherit;line-height:var(--embla-button-line-height, 1.5);cursor:pointer;transition:var( --embla-button-transition, background-color .15s, border-color .15s, opacity .15s );white-space:nowrap}button:disabled{opacity:var(--embla-button-disabled-opacity, .5);cursor:not-allowed}:host([variant="secondary"]){--embla-button-background: transparent;--embla-button-background-hover: #eef2ff;--embla-button-border-color: #667eea;--embla-button-color: #667eea}:host([variant="danger"]){--embla-button-background: #e53e3e;--embla-button-background-hover: #c53030;--embla-button-border-color: #e53e3e;--embla-button-color: #fff}button{background-color:var(--embla-button-background);color:var(--embla-button-color)}button:hover:not(:disabled){background-color:var(--embla-button-background-hover);border-color:var( --embla-button-border-color-hover, var(--embla-button-border-color) )}', j = new CSSStyleSheet();
+  j.replaceSync(q);
+  const A = class A extends h {
+    constructor() {
+      super([p, j]);
+    }
+    static get observedAttributes() {
+      return ["variant", "disabled", "type"];
+    }
+    render() {
+      if (!this.shadowRoot) return;
+      const t = this.hasAttribute("disabled"), e = this.getAttribute("type") ?? "button";
+      this.shadowRoot.replaceChildren(
+        /* @__PURE__ */ d("button", { part: "button", type: e, disabled: t }, /* @__PURE__ */ d("slot", null))
+      );
+    }
+  };
+  a(A, "EmblaButton");
+  let m = {};
+  function _(o) {
+    m = { ...o };
+  }
+  a(_, "setIconRegistry");
+  function Z() {
+    m = {};
+  }
+  a(Z, "clearIconRegistry");
+  function K(o) {
+    return m[o];
+  }
+  a(K, "getIcon");
+  function D(o) {
+    return Object.prototype.hasOwnProperty.call(m, o);
+  }
+  a(D, "hasIcon");
+  function G() {
+    return { ...m };
+  }
+  a(G, "getIconRegistry");
+  const M = "._icon_zgdeq_1{display:inline-block;flex-shrink:0;vertical-align:middle;color:var(--embla-icon-color, currentColor)}._icon-missing_zgdeq_8{opacity:.5;border:1px dashed currentColor}", F = new CSSStyleSheet();
+  F.replaceSync(M);
+  const C = class C extends h {
+    constructor() {
+      super([p, F]);
+    }
+    static get observedAttributes() {
+      return ["name", "size", "stroke-width", "color"];
+    }
+    render() {
+      if (!this.shadowRoot) return;
+      const t = this.getAttribute("name"), e = this.getAttribute("size") ?? "24", n = this.getAttribute("stroke-width") ?? "1.5", s = this.getAttribute("color");
+      if (!t || !D(t)) {
+        this.shadowRoot.replaceChildren(
+          /* @__PURE__ */ d(
+            "svg",
+            {
+              className: "icon icon-missing",
+              viewBox: "0 0 24 24",
+              width: e,
+              height: e,
+              "aria-label": `Icon not found: ${t || "unknown"}`,
+              role: "img"
+            }
+          )
+        );
+        return;
+      }
+      const r = K(t);
+      if (!r) {
+        this.shadowRoot.replaceChildren(
+          /* @__PURE__ */ d(
+            "svg",
+            {
+              className: "icon icon-missing",
+              viewBox: "0 0 24 24",
+              width: e,
+              height: e,
+              "aria-label": `Icon not found: ${t}`,
+              role: "img"
+            }
+          )
+        );
+        return;
+      }
+      const i = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      i.setAttribute("class", "icon"), i.setAttribute("viewBox", r.viewBox), i.setAttribute("width", e), i.setAttribute("height", e), i.setAttribute("aria-label", t), i.setAttribute("role", "img"), i.setAttribute("part", "svg"), s && (i.style.color = s);
+      const u = r.nodes ?? (r.paths ?? []).map((c) => ({
+        tag: "path",
+        attributes: { d: c }
+      }));
+      for (const c of u) {
+        const l = document.createElementNS(
+          "http://www.w3.org/2000/svg",
+          c.tag
+        );
+        for (const [H, O] of Object.entries(c.attributes))
+          l.setAttribute(H, O);
+        l.setAttribute("fill", "none"), l.setAttribute("stroke", "currentColor"), l.setAttribute("stroke-width", n), l.setAttribute("stroke-linecap", "round"), l.setAttribute("stroke-linejoin", "round"), l.setAttribute("part", "path"), i.appendChild(l);
+      }
+      this.shadowRoot.replaceChildren(i);
+    }
+  };
+  a(C, "EmblaIcon");
+  function W(o) {
+    const t = o.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+    if (!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)+$/.test(t))
+      throw new TypeError(
+        `Cannot derive a valid custom-element name from "${o}". Component class names must contain at least two words, for example "ProfileCard".`
+      );
+    return t;
+  }
+  a(W, "toKebabCase");
+  const J = {
+    /**
+     * Registers a custom element, deriving the tag name from the class name.
+     * `DemoBasic` → `demo-basic`, `EmblaRouter` → `embla-router`, etc.
+     *
+     * Registration is explicit so importing a component module has no side
+     * effects. Re-registering the same constructor is safe; a tag-name collision
+     * throws instead of leaving the application with a different component.
+     */
+    register(o) {
+      const t = W(o.name), e = customElements.get(t);
+      if (e && e !== o)
+        throw new Error(
+          `Cannot register "${o.name}" as <${t}> because that tag name belongs to another custom-element constructor.`
+        );
+      return e || customElements.define(t, o), t;
+    }
+  };
+  const styles = ':host {\r\n  --report-bg: #f4f6f8;\r\n  --report-surface: #ffffff;\r\n  --report-text: #18212b;\r\n  --report-muted: #5d6976;\r\n  --report-line: #dbe1e7;\r\n  --report-accent: #315f8a;\r\n  --report-action: #a33a38;\r\n  --report-review: #8a6718;\r\n  --report-unknown: #606d79;\r\n  --report-pass: #28705a;\r\n  display: block;\r\n  min-height: 100vh;\r\n  color: var(--report-text);\r\n  background: var(--report-bg);\r\n  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;\r\n  line-height: 1.5;\r\n}\r\n\r\n* { box-sizing: border-box; }\r\n\r\n.visually-hidden {\r\n  position: absolute;\r\n  width: 1px;\r\n  height: 1px;\r\n  padding: 0;\r\n  margin: -1px;\r\n  overflow: hidden;\r\n  clip: rect(0, 0, 0, 0);\r\n  white-space: nowrap;\r\n  border: 0;\r\n}\r\n\r\n.report {\r\n  width: min(1120px, calc(100% - 32px));\r\n  margin-inline: auto;\r\n  padding-block: 32px 64px;\r\n}\r\n\r\n.report__header,\r\n.section__heading,\r\n.finding__header,\r\n.observation__heading {\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: space-between;\r\n  gap: 16px;\r\n}\r\n\r\n.report__header h1,\r\n.section h2,\r\n.category h2,\r\n.finding__title,\r\n.observation h3 {\r\n  margin: 0;\r\n}\r\n\r\n.report__header h1 { font-size: clamp(1.65rem, 3vw, 2.35rem); }\r\n.eyebrow { margin: 0 0 4px; color: var(--report-accent); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }\r\n\r\n.collection-status,\r\n.status,\r\n.priority {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 8px;\r\n  width: fit-content;\r\n  border-radius: 999px;\r\n  padding: 5px 10px;\r\n  font-size: .82rem;\r\n  font-weight: 700;\r\n  white-space: nowrap;\r\n}\r\n\r\n.status__marker { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }\r\n.collection-status { color: var(--report-accent); background: color-mix(in srgb, var(--report-accent) 10%, var(--report-surface)); }\r\n.collection-status--partial { color: var(--report-review); }\r\n\r\n.overview,\r\n.section,\r\n.finding,\r\n.observation,\r\n.issue-list li {\r\n  background: var(--report-surface);\r\n  border: 1px solid var(--report-line);\r\n  border-radius: 12px;\r\n}\r\n\r\n.overview { margin-top: 24px; padding: 20px; }\r\n.overview__grid,\r\n.metadata {\r\n  display: grid;\r\n  grid-template-columns: repeat(4, minmax(0, 1fr));\r\n  gap: 16px;\r\n  margin: 0;\r\n}\r\n\r\n.overview__grid div,\r\n.metadata div { min-width: 0; }\r\ndt { color: var(--report-muted); font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }\r\ndd { margin: 4px 0 0; overflow-wrap: anywhere; }\r\n\r\n.overview__counts {\r\n  display: grid;\r\n  grid-template-columns: repeat(3, 1fr);\r\n  margin-top: 20px;\r\n  border-top: 1px solid var(--report-line);\r\n  padding-top: 16px;\r\n}\r\n\r\n.overview__counts div { display: flex; align-items: baseline; gap: 8px; }\r\n.overview__counts strong { font-size: 1.4rem; }\r\n.overview__counts span { color: var(--report-muted); }\r\n\r\n.section { margin-top: 24px; padding: 20px; }\r\n.section__heading { align-items: end; margin-bottom: 16px; }\r\n.section__heading p { margin: 0; color: var(--report-muted); text-align: right; }\r\n.findings,\r\n.category__grid { display: grid; gap: 12px; }\r\n.finding { padding: 16px; border-inline-start: 4px solid var(--report-unknown); }\r\n.finding__header { justify-content: flex-start; }\r\n.finding__title { margin-top: 10px; font-size: 1.08rem; }\r\n.finding__description,\r\n.finding__context { margin: 8px 0 0; }\r\n.finding__context { color: var(--report-muted); }\r\n\r\n.status--fail { color: var(--report-action); background: color-mix(in srgb, var(--report-action) 10%, var(--report-surface)); }\r\n.status--warn { color: var(--report-review); background: color-mix(in srgb, var(--report-review) 10%, var(--report-surface)); }\r\n.status--unknown,\r\n.status--info { color: var(--report-unknown); background: color-mix(in srgb, var(--report-unknown) 10%, var(--report-surface)); }\r\n.status--pass { color: var(--report-pass); background: color-mix(in srgb, var(--report-pass) 10%, var(--report-surface)); }\r\n.finding:has(.status--fail) { border-inline-start-color: var(--report-action); }\r\n.finding:has(.status--warn) { border-inline-start-color: var(--report-review); }\r\n.finding:has(.status--pass) { border-inline-start-color: var(--report-pass); }\r\n.priority { color: var(--report-muted); border: 1px solid var(--report-line); }\r\n\r\n.recommendation {\r\n  margin-top: 12px;\r\n  padding: 12px;\r\n  border-left: 3px solid var(--report-accent);\r\n  background: color-mix(in srgb, var(--report-accent) 6%, var(--report-surface));\r\n}\r\n.recommendation h4 { margin: 0 0 4px; }\r\n.recommendation p { margin: 0; }\r\n\r\ndetails { margin-top: 12px; }\r\nsummary { width: fit-content; cursor: pointer; font-weight: 700; }\r\nsummary:focus-visible,\r\na:focus-visible,\r\nbutton:focus-visible {\r\n  outline: 3px solid var(--report-accent);\r\n  outline-offset: 3px;\r\n}\r\ndetails dl,\r\n.metadata {\r\n  margin-top: 12px;\r\n}\r\ndetails dl {\r\n  display: grid;\r\n  grid-template-columns: minmax(120px, 180px) minmax(0, 1fr);\r\n  gap: 8px 16px;\r\n  padding: 12px;\r\n  border-radius: 8px;\r\n  background: color-mix(in srgb, var(--report-muted) 5%, var(--report-surface));\r\n}\r\ndetails dd { margin: 0; }\r\npre {\r\n  margin: 0;\r\n  white-space: pre-wrap;\r\n  overflow-wrap: anywhere;\r\n  font: 0.82rem/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;\r\n}\r\n\r\n.category { margin-top: 16px; }\r\n.category h2 { font-size: 1rem; }\r\n.category__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 8px; }\r\n.observation { padding: 12px; }\r\n.observation--limited { border-style: dashed; }\r\n.observation__heading h3 { font-size: .92rem; overflow-wrap: anywhere; }\r\n.observation__status { color: var(--report-muted); font-size: .8rem; }\r\n.observation__value { margin: 10px 0 0; }\r\n.empty-state { color: var(--report-muted); }\r\n\r\n.issue-list {\r\n  display: grid;\r\n  gap: 10px;\r\n  margin: 0;\r\n  padding: 0;\r\n  list-style: none;\r\n}\r\n.issue-list li { display: grid; grid-template-columns: minmax(160px, 1fr) auto; gap: 4px 16px; padding: 12px; }\r\n.issue-list li span { color: var(--report-review); font-weight: 700; }\r\n.issue-list li p { grid-column: 1 / -1; margin: 4px 0 0; }\r\n.issue-list li small { grid-column: 1 / -1; color: var(--report-muted); }\r\n.metadata { grid-template-columns: repeat(2, minmax(0, 1fr)); }\r\n\r\n@media (max-width: 760px) {\r\n  .report { width: min(100% - 20px, 1120px); padding-block: 20px 40px; }\r\n  .report__header,\r\n  .section__heading { align-items: flex-start; }\r\n  .report__header { flex-direction: column; }\r\n  .section__heading { display: block; }\r\n  .section__heading p { text-align: left; margin-top: 4px; }\r\n  .overview__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }\r\n  .category__grid { grid-template-columns: 1fr; }\r\n  .metadata { grid-template-columns: 1fr; }\r\n}\r\n\r\n@media (max-width: 480px) {\r\n  .overview__grid,\r\n  .overview__counts { grid-template-columns: 1fr; }\r\n  .overview__counts { gap: 8px; }\r\n  .finding__header { flex-wrap: wrap; }\r\n  details dl { grid-template-columns: 1fr; }\r\n  .issue-list li { grid-template-columns: 1fr; }\r\n}\r\n\r\n@media (prefers-color-scheme: dark) {\r\n  :host {\r\n    --report-bg: #11171d;\r\n    --report-surface: #192129;\r\n    --report-text: #edf2f5;\r\n    --report-muted: #abb6c0;\r\n    --report-line: #33404b;\r\n    --report-accent: #82add1;\r\n    --report-action: #d58a87;\r\n    --report-review: #d1b46c;\r\n    --report-unknown: #bac4cc;\r\n    --report-pass: #79baa3;\r\n  }\r\n}\r\n\r\n@media (prefers-reduced-motion: reduce) {\r\n  * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }\r\n}\r\n';
+  function isRecord(value) {
+    return typeof value === "object" && value !== null && !Array.isArray(value);
+  }
+  function parseReportJson(text) {
+    let value;
+    try {
+      value = JSON.parse(text);
+    } catch {
+      return null;
+    }
+    if (!isRecord(value)) return null;
+    if (typeof value.schemaVersion !== "string") return null;
+    if (typeof value.generatedAt !== "string") return null;
+    if (!isRecord(value.application) || !isRecord(value.platform) || !isRecord(value.collector)) return null;
+    if (!Array.isArray(value.observations) || !Array.isArray(value.findings)) return null;
+    if (!isRecord(value.collection) || !isRecord(value.privacy)) return null;
+    if (value.schemaVersion !== "1.2") return null;
+    if (value.collectionStatus !== "complete" && value.collectionStatus !== "partial") return null;
+    const observationStatuses = /* @__PURE__ */ new Set(["observed", "unknown", "unavailable", "unsupported", "permissionDenied"]);
+    const findingStatuses = /* @__PURE__ */ new Set(["PASS", "WARN", "FAIL", "INFO", "UNKNOWN"]);
+    const categories = /* @__PURE__ */ new Set(["network", "wireless", "device"]);
+    const methods = /* @__PURE__ */ new Set(["api", "command", "heuristic", "derived"]);
+    for (const observation of value.observations) {
+      if (!isRecord(observation)) return null;
+      if (!categories.has(String(observation.category))) return null;
+      if (!observationStatuses.has(String(observation.status))) return null;
+      if (!methods.has(String(observation.collectionMethod))) return null;
+    }
+    for (const finding of value.findings) {
+      if (!isRecord(finding)) return null;
+      if (!categories.has(String(finding.category))) return null;
+      if (!findingStatuses.has(String(finding.status))) return null;
+    }
+    return value;
+  }
+  function safeText(value, fallback = "Not available") {
+    if (typeof value === "string") return value.length > 0 ? value : fallback;
+    if (typeof value === "number" || typeof value === "boolean") return String(value);
+    if (value === null || value === void 0) return fallback;
+    try {
+      return JSON.stringify(value, null, 2) ?? fallback;
+    } catch {
+      return fallback;
+    }
+  }
+  function formatValue(value) {
+    if (value === null) return "null";
+    if (typeof value === "string") return value;
+    if (typeof value === "number" || typeof value === "boolean") return String(value);
+    try {
+      return JSON.stringify(value, null, 2) ?? "Not available";
+    } catch {
+      return "Not available";
+    }
+  }
+  function formatDate(value) {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return value;
+    return new Intl.DateTimeFormat(void 0, {
+      dateStyle: "medium",
+      timeStyle: "long"
+    }).format(date);
+  }
+  const findingStatusRank = {
+    FAIL: 0,
+    WARN: 1,
+    UNKNOWN: 2,
+    INFO: 3,
+    PASS: 4
+  };
+  const recommendationRank = {
+    high: 0,
+    medium: 1,
+    low: 2
+  };
+  function sortFindings(findings) {
+    return [...findings].sort((left, right) => {
+      const statusDifference = (findingStatusRank[left.status] ?? 99) - (findingStatusRank[right.status] ?? 99);
+      if (statusDifference !== 0) return statusDifference;
+      const priorityDifference = (recommendationRank[left.recommendationDetail?.priority] ?? 99) - (recommendationRank[right.recommendationDetail?.priority] ?? 99);
+      if (priorityDifference !== 0) return priorityDifference;
+      return left.title.localeCompare(right.title);
+    });
+  }
+  function groupObservations(observations) {
+    const groups = {
+      network: [],
+      wireless: [],
+      device: []
+    };
+    for (const observation of observations) {
+      if (observation.category in groups) {
+        groups[observation.category].push(observation);
+      }
+    }
+    return groups;
+  }
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(styles);
+  function findingStatusLabel(status) {
+    const labels = {
+      FAIL: "Action needed",
+      WARN: "Review",
+      UNKNOWN: "Unknown",
+      INFO: "Information",
+      PASS: "Satisfied"
+    };
+    return labels[status] ?? "Unknown";
+  }
+  function findingCard(finding) {
+    const status = findingStatusLabel(finding.status);
+    const priority = finding.recommendationDetail?.priority;
+    const recommendation = finding.recommendationDetail?.text || finding.recommendation || finding.evaluation?.userAction;
+    return /* @__PURE__ */ d("article", { className: "finding finding--", "aria-labelledby": `finding-${finding.id}` }, /* @__PURE__ */ d("div", { className: "finding__header" }, /* @__PURE__ */ d("span", { className: `status status--${finding.status.toLowerCase()}` }, /* @__PURE__ */ d("span", { className: "status__marker", "aria-hidden": "true" }), status), priority ? /* @__PURE__ */ d("span", { className: `priority priority--${priority}` }, priority, " priority") : null), /* @__PURE__ */ d("h3", { id: `finding-${finding.id}`, className: "finding__title" }, safeText(finding.title)), /* @__PURE__ */ d("p", { className: "finding__description" }, safeText(finding.description)), finding.evaluation?.whyItMatters ? /* @__PURE__ */ d("p", { className: "finding__context" }, safeText(finding.evaluation.whyItMatters)) : null, recommendation ? /* @__PURE__ */ d("div", { className: "recommendation" }, /* @__PURE__ */ d("h4", null, "Recommended action"), /* @__PURE__ */ d("p", null, safeText(recommendation))) : null, /* @__PURE__ */ d("details", { className: "evidence" }, /* @__PURE__ */ d("summary", null, "Technical evidence"), /* @__PURE__ */ d("dl", null, /* @__PURE__ */ d("dt", null, "Finding"), /* @__PURE__ */ d("dd", null, safeText(finding.id)), /* @__PURE__ */ d("dt", null, "Observed"), /* @__PURE__ */ d("dd", null, safeText(finding.evaluation?.observed ?? formatValue(finding.observedValue))), /* @__PURE__ */ d("dt", null, "Verified by"), /* @__PURE__ */ d("dd", null, safeText(finding.evaluation?.verifiedBy ?? finding.evidenceSource)), /* @__PURE__ */ d("dt", null, "Conclusion"), /* @__PURE__ */ d("dd", null, safeText(finding.evaluation?.conclusion ?? finding.verification)), /* @__PURE__ */ d("dt", null, "Context"), /* @__PURE__ */ d("dd", null, safeText(finding.evaluation?.context ?? finding.implication)), /* @__PURE__ */ d("dt", null, "Observed value"), /* @__PURE__ */ d("dd", null, /* @__PURE__ */ d("pre", null, formatValue(finding.observedValue))), /* @__PURE__ */ d("dt", null, "Evidence source"), /* @__PURE__ */ d("dd", null, safeText(finding.evidence?.source ?? finding.evidenceSource)), /* @__PURE__ */ d("dt", null, "Collection method"), /* @__PURE__ */ d("dd", null, safeText(finding.evidence?.method)), /* @__PURE__ */ d("dt", null, "Observation IDs"), /* @__PURE__ */ d("dd", null, safeText(finding.evidence?.observationIds?.join(", "))))));
+  }
+  function observationRow(observation) {
+    const unavailable = observation.status !== "observed";
+    return /* @__PURE__ */ d("article", { className: `observation${unavailable ? " observation--limited" : ""}` }, /* @__PURE__ */ d("div", { className: "observation__heading" }, /* @__PURE__ */ d("h3", null, safeText(observation.id)), /* @__PURE__ */ d("span", { className: "observation__status" }, safeText(observation.status))), observation.status === "observed" ? /* @__PURE__ */ d("pre", { className: "observation__value" }, formatValue(observation.value)) : /* @__PURE__ */ d("p", null, safeText(observation.error, "Collection result is limited.")), /* @__PURE__ */ d("details", null, /* @__PURE__ */ d("summary", null, "Collection details"), /* @__PURE__ */ d("dl", null, /* @__PURE__ */ d("dt", null, "Source"), /* @__PURE__ */ d("dd", null, safeText(observation.source)), /* @__PURE__ */ d("dt", null, "Method"), /* @__PURE__ */ d("dd", null, safeText(observation.collectionMethod)), /* @__PURE__ */ d("dt", null, "Confidence"), /* @__PURE__ */ d("dd", null, safeText(observation.confidence)), /* @__PURE__ */ d("dt", null, "Verification"), /* @__PURE__ */ d("dd", null, safeText(observation.verification)), /* @__PURE__ */ d("dt", null, "Error code"), /* @__PURE__ */ d("dd", null, safeText(observation.errorCode, "None")), /* @__PURE__ */ d("dt", null, "Redacted fields"), /* @__PURE__ */ d("dd", null, safeText(observation.redactedFields?.join(", "), "None")))));
+  }
+  function categorySection(title, observations) {
+    return /* @__PURE__ */ d("section", { className: "category", "aria-labelledby": `category-${title.toLowerCase()}` }, /* @__PURE__ */ d("h2", { id: `category-${title.toLowerCase()}` }, title), observations.length ? /* @__PURE__ */ d("div", { className: "category__grid" }, observations.map(observationRow)) : /* @__PURE__ */ d("p", { className: "empty-state" }, "No observations were collected for this category."));
+  }
+  function invalidReport() {
+    return /* @__PURE__ */ d("main", { className: "report report--invalid", role: "main" }, /* @__PURE__ */ d("h1", null, "Report unavailable"), /* @__PURE__ */ d("p", null, "The embedded report data does not match a readable Kagong report contract."));
+  }
+  class KagongReport extends h {
+    constructor() {
+      super([sheet]);
+    }
+    render() {
+      if (!this.shadowRoot) return;
+      const dataElement = document.getElementById("kagong-report-data");
+      const report = parseReportJson(dataElement?.textContent ?? "");
+      if (!report) {
+        this.shadowRoot.replaceChildren(invalidReport());
+        return;
+      }
+      const findings = sortFindings(report.findings);
+      const groups = groupObservations(report.observations);
+      const issues = [
+        ...report.collection?.limitations ?? [],
+        ...report.collection?.errors ?? []
+      ];
+      const findingCounts = {
+        action: findings.filter((finding) => finding.status === "FAIL" || finding.status === "WARN").length,
+        unknown: findings.filter((finding) => finding.status === "UNKNOWN" || finding.status === "INFO").length,
+        satisfied: findings.filter((finding) => finding.status === "PASS").length
+      };
+      this.shadowRoot.replaceChildren(
+        /* @__PURE__ */ d("main", { className: "report", role: "main" }, /* @__PURE__ */ d("header", { className: "report__header" }, /* @__PURE__ */ d("div", null, /* @__PURE__ */ d("p", { className: "eyebrow" }, "Kagong report"), /* @__PURE__ */ d("h1", null, "Connection overview")), /* @__PURE__ */ d("span", { className: `collection-status collection-status--${report.collectionStatus}` }, /* @__PURE__ */ d("span", { className: "status__marker", "aria-hidden": "true" }), "Collection ", safeText(report.collectionStatus))), /* @__PURE__ */ d("section", { className: "overview", "aria-labelledby": "overview-title" }, /* @__PURE__ */ d("h2", { id: "overview-title", className: "visually-hidden" }, "Overview summary"), /* @__PURE__ */ d("dl", { className: "overview__grid" }, /* @__PURE__ */ d("div", null, /* @__PURE__ */ d("dt", null, "Application"), /* @__PURE__ */ d("dd", null, safeText(report.application?.name), " ", safeText(report.application?.version))), /* @__PURE__ */ d("div", null, /* @__PURE__ */ d("dt", null, "Platform"), /* @__PURE__ */ d("dd", null, safeText(report.platform?.name), " ", safeText(report.platform?.version))), /* @__PURE__ */ d("div", null, /* @__PURE__ */ d("dt", null, "Collected"), /* @__PURE__ */ d("dd", null, formatDate(report.generatedAt))), /* @__PURE__ */ d("div", null, /* @__PURE__ */ d("dt", null, "Privilege"), /* @__PURE__ */ d("dd", null, report.collector?.isElevated ? "Elevated" : "Standard user"))), /* @__PURE__ */ d("div", { className: "overview__counts", "aria-label": "Finding summary" }, /* @__PURE__ */ d("div", null, /* @__PURE__ */ d("strong", null, findingCounts.action), /* @__PURE__ */ d("span", null, "action items")), /* @__PURE__ */ d("div", null, /* @__PURE__ */ d("strong", null, findingCounts.unknown), /* @__PURE__ */ d("span", null, "need verification")), /* @__PURE__ */ d("div", null, /* @__PURE__ */ d("strong", null, findingCounts.satisfied), /* @__PURE__ */ d("span", null, "satisfied checks")))), /* @__PURE__ */ d("section", { className: "section", "aria-labelledby": "findings-title" }, /* @__PURE__ */ d("div", { className: "section__heading" }, /* @__PURE__ */ d("h2", { id: "findings-title" }, "Security findings"), /* @__PURE__ */ d("p", null, "Ordered by significance. No overall security score is assigned.")), findings.length ? /* @__PURE__ */ d("div", { className: "findings" }, findings.map(findingCard)) : /* @__PURE__ */ d("p", { className: "empty-state" }, "No findings were included in this report.")), /* @__PURE__ */ d("section", { className: "section", "aria-labelledby": "observations-title" }, /* @__PURE__ */ d("div", { className: "section__heading" }, /* @__PURE__ */ d("h2", { id: "observations-title" }, "Observations"), /* @__PURE__ */ d("p", null, "Categorized collection results and their technical context.")), categorySection("Network", groups.network), categorySection("Wireless", groups.wireless), categorySection("Device", groups.device)), /* @__PURE__ */ d("section", { className: "section", "aria-labelledby": "limitations-title" }, /* @__PURE__ */ d("div", { className: "section__heading" }, /* @__PURE__ */ d("h2", { id: "limitations-title" }, "Collection limitations"), /* @__PURE__ */ d("p", null, "These boundaries explain which conclusions could not be verified.")), issues.length ? /* @__PURE__ */ d("ul", { className: "issue-list" }, issues.map((issue) => /* @__PURE__ */ d("li", null, /* @__PURE__ */ d("strong", null, safeText(issue.observationId)), /* @__PURE__ */ d("span", null, safeText(issue.kind)), /* @__PURE__ */ d("p", null, safeText(issue.message)), /* @__PURE__ */ d("small", null, safeText(issue.source), issue.code ? ` · ${safeText(issue.code)}` : "")))) : /* @__PURE__ */ d("p", { className: "empty-state" }, "No collection limitations or errors were reported.")), /* @__PURE__ */ d("section", { className: "section", "aria-labelledby": "metadata-title" }, /* @__PURE__ */ d("h2", { id: "metadata-title" }, "Report metadata"), /* @__PURE__ */ d("dl", { className: "metadata" }, /* @__PURE__ */ d("div", null, /* @__PURE__ */ d("dt", null, "Schema"), /* @__PURE__ */ d("dd", null, safeText(report.schemaVersion))), /* @__PURE__ */ d("div", null, /* @__PURE__ */ d("dt", null, "Collector"), /* @__PURE__ */ d("dd", null, safeText(report.collector?.name), " ", safeText(report.collector?.version))), /* @__PURE__ */ d("div", null, /* @__PURE__ */ d("dt", null, "Collection status"), /* @__PURE__ */ d("dd", null, safeText(report.collectionStatus))), /* @__PURE__ */ d("div", null, /* @__PURE__ */ d("dt", null, "Platform family"), /* @__PURE__ */ d("dd", null, safeText(report.platform?.family))), /* @__PURE__ */ d("div", null, /* @__PURE__ */ d("dt", null, "PowerShell"), /* @__PURE__ */ d("dd", null, safeText(report.platform?.powershell))), /* @__PURE__ */ d("div", null, /* @__PURE__ */ d("dt", null, "Privacy profile"), /* @__PURE__ */ d("dd", null, safeText(report.privacy?.profile))), /* @__PURE__ */ d("div", null, /* @__PURE__ */ d("dt", null, "Sensitive identifiers"), /* @__PURE__ */ d("dd", null, report.privacy?.containsSensitiveIdentifiers ? "Present" : "Not reported")), /* @__PURE__ */ d("div", null, /* @__PURE__ */ d("dt", null, "Redacted fields"), /* @__PURE__ */ d("dd", null, safeText(report.privacy?.redactedFields?.join(", "), "None"))))))
+      );
+    }
+  }
+  J.register(KagongReport);
+})();
