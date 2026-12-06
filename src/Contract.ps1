@@ -8,13 +8,21 @@ function Get-KagongCollectionFailure {
     )
 
     $message = if ($Exception) { [string]$Exception.Message } else { '' }
-    $isPermissionDenied = ($Exception -is [System.UnauthorizedAccessException]) -or ($message -match 'access is denied|not authorized|permission')
+    $nativeErrorCode = $null
+    if ($Exception -is [System.ComponentModel.Win32Exception]) {
+        $nativeErrorCode = [int]$Exception.NativeErrorCode
+    }
+    $isPermissionDenied = ($Exception -is [System.UnauthorizedAccessException]) `
+        -or ($Exception -is [System.Security.SecurityException]) `
+        -or ($nativeErrorCode -in @(5, 1314)) `
+        -or (($Exception -is [System.Management.Automation.CmdletInvocationException]) -and ($Exception.HResult -in @(0x80070005, 0x80070005)))
+
     if ($isPermissionDenied) {
         return [PSCustomObject]@{
             status = 'permissionDenied'
             kind = 'permissionDenied'
             code = 'permission.denied'
-            message = $message
+            message = 'Collection access was denied by the Windows permission boundary.'
         }
     }
 
@@ -22,7 +30,7 @@ function Get-KagongCollectionFailure {
         status = 'unavailable'
         kind = 'unavailable'
         code = 'collection.unavailable'
-        message = $message
+        message = 'Collection failed because the requested Windows capability could not be read.'
     }
 }
 

@@ -7,11 +7,10 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
-    "@thorbeck/ai-core": "^1.0.2",
     "@types/node": "^25.9.12",
     "typescript": "^5.9.3",
     "vite": "^7.3.8",
-    "vitest": "^3.2.7"
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "@thorbeck/embla": "^2.0.1"

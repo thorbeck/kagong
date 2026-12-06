@@ -72,6 +72,18 @@ describe('report utilities', () => {
   test('accepts only a structurally readable report contract', () => {
     expect(parseReportJson('not-json')).toBeNull();
     expect(parseReportJson('{"schemaVersion":"1.2"}')).toBeNull();
+    expect(parseReportJson(JSON.stringify({
+      schemaVersion: '1.2',
+      generatedAt: '2026-12-06T06:00:00Z',
+      application: { name: 'Kagong', version: '0.1.0' },
+      platform: { name: 'Windows', family: 'windows', version: '10', powershell: '5.1' },
+      collector: { name: 'test', version: '1.2', isElevated: false },
+      collectionStatus: 'complete',
+      collection: { status: 'complete', limitations: [], errors: [] },
+      privacy: { profile: 'test', redactedFields: [], containsSensitiveIdentifiers: false },
+      observations: [{ category: 'network', status: 'unknownValue', collectionMethod: 'api' }],
+      findings: []
+    }))).toBeNull();
 
     const report = parseReportJson(JSON.stringify({
       schemaVersion: '1.2',

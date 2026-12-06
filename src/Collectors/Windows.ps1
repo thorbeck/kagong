@@ -351,18 +351,35 @@ function Get-KagongDefenderObservation {
     try {
         $status = Get-MpComputerStatus -ErrorAction Stop
         $signatureAge = $null
-        if ($null -ne $status.AntivirusSignatureAge) {
+        $properties = $status.PSObject.Properties.Name
+        if (($properties -contains 'AntivirusSignatureAge') -and $null -ne $status.AntivirusSignatureAge) {
             $signatureAge = [int]$status.AntivirusSignatureAge
+        }
+        $realTimeProtection = $null
+        if (($properties -contains 'RealTimeProtectionEnabled') -and $null -ne $status.RealTimeProtectionEnabled) {
+            $realTimeProtection = [bool]$status.RealTimeProtectionEnabled
+        }
+        $antivirusEnabled = $null
+        if (($properties -contains 'AntivirusEnabled') -and $null -ne $status.AntivirusEnabled) {
+            $antivirusEnabled = [bool]$status.AntivirusEnabled
+        }
+        $antiSpywareEnabled = $null
+        if (($properties -contains 'AntispywareEnabled') -and $null -ne $status.AntispywareEnabled) {
+            $antiSpywareEnabled = [bool]$status.AntispywareEnabled
+        }
+        $tamperProtected = $null
+        if (($properties -contains 'IsTamperProtected') -and $null -ne $status.IsTamperProtected) {
+            $tamperProtected = [bool]$status.IsTamperProtected
         }
 
         return New-KagongObservation -Id 'device.defender' -Category device `
             -Status observed -Confidence verified -Source 'Get-MpComputerStatus' -CollectionMethod api `
             -Value ([PSCustomObject]@{
-                realTimeProtectionEnabled = [bool]$status.RealTimeProtectionEnabled
-                antivirusEnabled = [bool]$status.AntivirusEnabled
-                antiSpywareEnabled = [bool]$status.AntispywareEnabled
+                realTimeProtectionEnabled = $realTimeProtection
+                antivirusEnabled = $antivirusEnabled
+                antiSpywareEnabled = $antiSpywareEnabled
                 signatureAgeDays = $signatureAge
-                isTamperProtected = if ($null -ne $status.IsTamperProtected) { [bool]$status.IsTamperProtected } else { $null }
+                isTamperProtected = $tamperProtected
             })
     }
     catch {
@@ -489,6 +506,7 @@ function Get-KagongVpnObservation {
                 $allUserFailure = Get-KagongCollectionFailure -Exception $_.Exception
                 if ($allUserFailure.status -eq 'permissionDenied') {
                     $allUserPermissionLimited = $true
+                    $active = $null
                 }
             }
         }
@@ -646,17 +664,38 @@ function Get-KagongWindowsObservations {
     param()
 
     $observations = @()
-    $observations += Get-KagongFirewallObservation
-    $observations += Get-KagongNetworkProfileObservation
-    $observations += Get-KagongDnsObservation
-    $observations += Get-KagongDefenderObservation
-    $observations += Get-KagongWirelessConnectionObservation
-    $observations += Get-KagongNetshWirelessObservation
-    $observations += Get-KagongMacRandomizationObservation
-    $observations += Get-KagongNetworkInterfacesObservation
-    $observations += Get-KagongRoutingObservation
-    $observations += Get-KagongVpnObservation
-    $observations += Get-KagongListenersObservation
-    $observations += Get-KagongSharingObservation
+    $collectors = @(
+        @{ Id = 'device.firewall'; Name = 'Get-KagongFirewallObservation'; Category = 'device'; Source = 'Get-NetFirewallProfile' }
+        @{ Id = 'network.connection-profile'; Name = 'Get-KagongNetworkProfileObservation'; Category = 'network'; Source = 'Get-NetConnectionProfile' }
+        @{ Id = 'network.dns'; Name = 'Get-KagongDnsObservation'; Category = 'network'; Source = 'Get-DnsClientServerAddress' }
+        @{ Id = 'device.defender'; Name = 'Get-KagongDefenderObservation'; Category = 'device'; Source = 'Get-MpComputerStatus' }
+        @{ Id = 'wireless.connection'; Name = 'Get-KagongWirelessConnectionObservation'; Category = 'wireless'; Source = 'Get-NetAdapter' }
+        @{ Id = 'wireless.active-profile'; Name = 'Get-KagongNetshWirelessObservation'; Category = 'wireless'; Source = 'netsh wlan' }
+        @{ Id = 'wireless.mac-randomization'; Name = 'Get-KagongMacRandomizationObservation'; Category = 'wireless'; Source = 'Get-NetAdapter;Get-NetAdapterAdvancedProperty' }
+        @{ Id = 'network.interfaces'; Name = 'Get-KagongNetworkInterfacesObservation'; Category = 'network'; Source = 'Get-NetAdapter' }
+        @{ Id = 'network.routing'; Name = 'Get-KagongRoutingObservation'; Category = 'network'; Source = 'Get-NetRoute' }
+        @{ Id = 'network.vpn'; Name = 'Get-KagongVpnObservation'; Category = 'network'; Source = 'Get-VpnConnection;Get-NetAdapter' }
+        @{ Id = 'network.listeners'; Name = 'Get-KagongListenersObservation'; Category = 'network'; Source = 'Get-NetTCPConnection;Get-NetUDPEndpoint' }
+        @{ Id = 'network.sharing'; Name = 'Get-KagongSharingObservation'; Category = 'network'; Source = 'Get-Service;Registry' }
+    )
+
+    foreach ($collector in $collectors) {
+        try {
+            $observations += & $collector.Name -ErrorAction Stop
+        }
+        catch {
+            $failure = Get-KagongCollectionFailure -Exception $_.Exception
+            $observations += New-KagongObservation `
+                -Id $collector.Id `
+                -Category $collector.Category `
+                -Status $failure.status `
+                -Confidence verified `
+                -Source $collector.Source `
+                -CollectionMethod api `
+                -Value $null `
+                -Error $failure.message `
+                -ErrorCode $failure.code
+        }
+    }
     return $observations
 }

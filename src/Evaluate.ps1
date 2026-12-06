@@ -197,9 +197,11 @@ function Get-KagongFindings {
     $dns = $byId['network.dns']
     if ($dns -and $dns.status -eq 'observed') {
         $configured = [bool]$dns.value.configured
+        $interfaceCount = if ($dns.value.PSObject.Properties.Name -contains 'interfaceCount') { [int]$dns.value.interfaceCount } else { $null }
+        $dnsStatus = if ($configured) { 'INFO' } elseif ($null -ne $interfaceCount -and $interfaceCount -gt 0) { 'WARN' } else { 'UNKNOWN' }
         $findings += New-KagongFinding -Id 'network.dns-configured' -Category network `
-            -Status $(if ($configured) { 'INFO' } else { 'WARN' }) `
-            -Title $(if ($configured) { 'DNS configuration is available' } else { 'DNS configuration is missing' }) `
+            -Status $dnsStatus `
+            -Title $(if ($configured) { 'DNS configuration is available' } elseif ($dnsStatus -eq 'WARN') { 'DNS configuration is missing' } else { 'DNS configuration could not be classified' }) `
             -Description 'Checks whether at least one DNS server is configured.' `
             -ObservedValue $dns.value -EvidenceSource $dns.source `
             -Implication $(if ($configured) { 'Configured DNS servers support name resolution, but this evidence does not establish DNS traffic encryption.' } else { 'No configured DNS server can prevent normal name resolution.' }) `
@@ -225,13 +227,24 @@ function Get-KagongFindings {
 
     $defender = $byId['device.defender']
     if ($defender -and $defender.status -eq 'observed') {
-        $enabled = $defender.value.realTimeProtectionEnabled -eq $true
-        $antivirusEnabled = $defender.value.antivirusEnabled -eq $true
+        $enabled = $null
+        if ($defender.value.PSObject.Properties.Name -contains 'realTimeProtectionEnabled') {
+            $enabled = $defender.value.realTimeProtectionEnabled
+        }
+        $antivirusEnabled = $null
+        if ($defender.value.PSObject.Properties.Name -contains 'antivirusEnabled') {
+            $antivirusEnabled = $defender.value.antivirusEnabled
+        }
         $signatureAge = $defender.value.signatureAgeDays
         $status = 'UNKNOWN'
         $implication = 'Security product state could not be fully classified.'
         $recommendation = 'Review your active antivirus product and update status in Windows Security.'
-        if ($enabled) {
+        if ($null -eq $enabled) {
+            $status = 'UNKNOWN'
+            $implication = 'Defender real-time protection state could not be verified.'
+            $recommendation = 'Confirm protection status in Windows Security.'
+        }
+        elseif ($enabled -eq $true) {
             if ($null -eq $signatureAge) {
                 $status = 'UNKNOWN'
                 $implication = 'Real-time protection is enabled, but signature age could not be verified.'
@@ -503,7 +516,7 @@ function Get-KagongFindings {
     if ($sharing -and $sharing.status -eq 'observed') {
         $rdpAllowed = $sharing.value.remoteDesktopConnectionsAllowed
         $sharingRunning = $sharing.value.fileSharingServiceRunning
-        $status = if (($rdpAllowed -eq $true) -or ($sharingRunning -eq $true)) { 'WARN' } else { 'INFO' }
+        $status = if ($rdpAllowed -eq $true) { 'WARN' } elseif ($sharingRunning -eq $true) { 'INFO' } else { 'INFO' }
 
         $findings += New-KagongFinding -Id 'network.sharing-config' -Category network `
             -Status $status -Title 'Sharing and remote-access configuration context' `

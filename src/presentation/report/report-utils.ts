@@ -24,6 +24,25 @@ export function parseReportJson(text: string): KagongReport | null {
   if (!isRecord(value.application) || !isRecord(value.platform) || !isRecord(value.collector)) return null;
   if (!Array.isArray(value.observations) || !Array.isArray(value.findings)) return null;
   if (!isRecord(value.collection) || !isRecord(value.privacy)) return null;
+  if (value.schemaVersion !== '1.2') return null;
+  if (value.collectionStatus !== 'complete' && value.collectionStatus !== 'partial') return null;
+
+  const observationStatuses = new Set(['observed', 'unknown', 'unavailable', 'unsupported', 'permissionDenied']);
+  const findingStatuses = new Set(['PASS', 'WARN', 'FAIL', 'INFO', 'UNKNOWN']);
+  const categories = new Set(['network', 'wireless', 'device']);
+  const methods = new Set(['api', 'command', 'heuristic', 'derived']);
+
+  for (const observation of value.observations) {
+    if (!isRecord(observation)) return null;
+    if (!categories.has(String(observation.category))) return null;
+    if (!observationStatuses.has(String(observation.status))) return null;
+    if (!methods.has(String(observation.collectionMethod))) return null;
+  }
+  for (const finding of value.findings) {
+    if (!isRecord(finding)) return null;
+    if (!categories.has(String(finding.category))) return null;
+    if (!findingStatuses.has(String(finding.status))) return null;
+  }
 
   return value as unknown as KagongReport;
 }

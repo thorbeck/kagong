@@ -170,6 +170,52 @@ Describe 'Kagong evaluator' {
         $finding.status | Should Be 'INFO'
     }
 
+    It 'treats missing Defender real-time state as UNKNOWN' {
+        $defender = New-KagongObservation -Id 'device.defender' -Category device `
+            -Status observed -Confidence verified -Source 'test' -CollectionMethod api `
+            -Value ([PSCustomObject]@{
+                realTimeProtectionEnabled = $null
+                antivirusEnabled = $true
+                signatureAgeDays = $null
+            })
+
+        $finding = Get-KagongFindings -Observations @($defender) |
+            Where-Object id -EQ 'defender.realtime-and-signatures'
+
+        $finding.status | Should Be 'UNKNOWN'
+    }
+
+    It 'uses UNKNOWN when DNS interface shape is unavailable' {
+        $dns = New-KagongObservation -Id 'network.dns' -Category network `
+            -Status observed -Confidence verified -Source 'test' -CollectionMethod api `
+            -Value ([PSCustomObject]@{
+                configured = $false
+                serverCount = 0
+                interfaceCount = 0
+                interfaceCountWithDns = 0
+            })
+
+        $finding = Get-KagongFindings -Observations @($dns) |
+            Where-Object id -EQ 'network.dns-configured'
+
+        $finding.status | Should Be 'UNKNOWN'
+    }
+
+    It 'uses INFO for file-sharing service context without RDP exposure evidence' {
+        $sharing = New-KagongObservation -Id 'network.sharing' -Category network `
+            -Status observed -Confidence verified -Source 'test' -CollectionMethod derived `
+            -Value ([PSCustomObject]@{
+                fileSharingServiceRunning = $true
+                remoteDesktopServiceRunning = $false
+                remoteDesktopConnectionsAllowed = $false
+            })
+
+        $finding = Get-KagongFindings -Observations @($sharing) |
+            Where-Object id -EQ 'network.sharing-config'
+
+        $finding.status | Should Be 'INFO'
+    }
+
     It 'records heuristic context for open wireless findings' {
         $open = New-KagongObservation -Id 'wireless.active-profile' -Category wireless `
             -Status observed -Confidence heuristic -Source 'test' -CollectionMethod command `
