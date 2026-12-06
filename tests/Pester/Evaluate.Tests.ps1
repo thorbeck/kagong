@@ -4,7 +4,7 @@ Describe 'SSIDious evaluator' {
     It 'returns FAIL for a disabled firewall' {
         $observations = @(
             New-SSIDiousObservation -Id 'device.firewall' -Category device `
-                -Status observed -Confidence verified -Source 'test' `
+                -Status observed -Confidence verified -Source 'test' -CollectionMethod api `
                 -Value ([PSCustomObject]@{ allEnabled = $false; profileCount = 3 })
         )
 
@@ -16,10 +16,10 @@ Describe 'SSIDious evaluator' {
 
     It 'returns PASS for enabled firewall and recent Defender signatures' {
         $firewall = New-SSIDiousObservation -Id 'device.firewall' -Category device `
-            -Status observed -Confidence verified -Source 'test' `
+            -Status observed -Confidence verified -Source 'test' -CollectionMethod api `
             -Value ([PSCustomObject]@{ allEnabled = $true; profileCount = 3 })
         $defender = New-SSIDiousObservation -Id 'device.defender' -Category device `
-            -Status observed -Confidence verified -Source 'test' `
+            -Status observed -Confidence verified -Source 'test' -CollectionMethod api `
             -Value ([PSCustomObject]@{
                 realTimeProtectionEnabled = $true
                 antivirusEnabled = $true
@@ -35,7 +35,7 @@ Describe 'SSIDious evaluator' {
     It 'never converts missing observations to FAIL' {
         $observations = @(
             New-SSIDiousObservation -Id 'device.firewall' -Category device `
-                -Status unavailable -Confidence verified -Source 'test' `
+                -Status unavailable -Confidence verified -Source 'test' -CollectionMethod api `
                 -Value $null -Error 'Unavailable'
         )
 
@@ -47,10 +47,10 @@ Describe 'SSIDious evaluator' {
 
     It 'classifies WPA3 and open networks with documented confidence' {
         $wpa3 = New-SSIDiousObservation -Id 'wireless.active-profile' -Category wireless `
-            -Status observed -Confidence heuristic -Source 'test' `
+            -Status observed -Confidence heuristic -Source 'test' -CollectionMethod command `
             -Value ([PSCustomObject]@{ authentication = 'WPA3-Personal'; cipher = 'CCMP' })
         $open = New-SSIDiousObservation -Id 'wireless.active-profile' -Category wireless `
-            -Status observed -Confidence heuristic -Source 'test' `
+            -Status observed -Confidence heuristic -Source 'test' -CollectionMethod command `
             -Value ([PSCustomObject]@{ authentication = 'Open'; cipher = 'None' })
 
         ($wpa3 | ForEach-Object { Get-SSIDiousFindings -Observations $_ } |

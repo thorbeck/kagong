@@ -1,0 +1,103 @@
+{
+  "schemaVersion": "1.1",
+  "generatedAt": "2026-12-06T06:15:00Z",
+  "application": {
+    "name": "SSIDious",
+    "version": "0.1.0"
+  },
+  "platform": {
+    "name": "Windows",
+    "family": "windows",
+    "version": "10.0.22631.4602",
+    "powershell": "5.1.22621.4249"
+  },
+  "collector": {
+    "name": "windows-powershell-collector",
+    "version": "1.1",
+    "isElevated": false
+  },
+  "collectionStatus": "partial",
+  "collection": {
+    "status": "partial",
+    "limitations": [],
+    "errors": [
+      {
+        "observationId": "network.vpn",
+        "kind": "unknown",
+        "message": "VPN protocol details are not fully classified in this collection.",
+        "source": "Get-NetAdapter",
+        "code": "vpn.partial-classification"
+      }
+    ]
+  },
+  "privacy": {
+    "profile": "default-redacted",
+    "redactedFields": ["ssid", "bssid", "macAddress", "hostname", "ipAddress"],
+    "containsSensitiveIdentifiers": false
+  },
+  "observations": [
+    {
+      "id": "network.vpn",
+      "category": "network",
+      "status": "observed",
+      "confidence": "verified",
+      "verification": "verified",
+      "source": "Get-NetAdapter",
+      "collectionMethod": "api",
+      "value": {
+        "active": true,
+        "adapterCount": 1,
+        "providerKnown": false
+      },
+      "error": null,
+      "errorCode": null,
+      "redactedFields": ["ipAddress"]
+    },
+    {
+      "id": "network.connection-profile",
+      "category": "network",
+      "status": "observed",
+      "confidence": "verified",
+      "verification": "verified",
+      "source": "Get-NetConnectionProfile",
+      "collectionMethod": "api",
+      "value": {
+        "categories": ["Public"],
+        "hasIpv4Connectivity": true,
+        "hasIpv6Connectivity": true
+      },
+      "error": null,
+      "errorCode": null,
+      "redactedFields": []
+    }
+  ],
+  "findings": [
+    {
+      "id": "network.vpn-active",
+      "category": "network",
+      "status": "INFO",
+      "title": "VPN connection is active",
+      "description": "Reports whether at least one VPN adapter appears active.",
+      "observedValue": {
+        "active": true
+      },
+      "evidenceSource": "Get-NetAdapter",
+      "implication": "VPN activity can reduce local network visibility, but does not guarantee endpoint trust.",
+      "recommendation": "Verify VPN provider, endpoint policy and DNS routing requirements.",
+      "confidence": "verified",
+      "verification": "verified",
+      "observationStatus": "observed",
+      "evidence": {
+        "source": "Get-NetAdapter",
+        "method": "api",
+        "observationIds": ["network.vpn"],
+        "verification": "verified"
+      },
+      "recommendationDetail": {
+        "id": "network.vpn-active.recommendation",
+        "priority": "medium",
+        "text": "Verify VPN provider, endpoint policy and DNS routing requirements."
+      }
+    }
+  ]
+}

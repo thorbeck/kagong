@@ -159,6 +159,15 @@ Each finding should include:
 - Verification method or confidence classification
 
 Reports must include a schema version and collection timestamp.
+The current report contract version is `1.1`.
+
+Collection observations must explicitly distinguish:
+
+- `false` (a collected boolean value)
+- `unknown` (data shape cannot be classified reliably)
+- `unavailable` (runtime collection failed)
+- `unsupported` (capability is not present on the platform)
+- `permissionDenied` (access boundary prevented collection)
 
 Sensitive identifiers should be omitted or redacted by default, particularly MAC addresses, BSSIDs, hostnames and IP addresses.
 

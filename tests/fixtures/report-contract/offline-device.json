@@ -1,0 +1,124 @@
+{
+  "schemaVersion": "1.1",
+  "generatedAt": "2026-12-06T06:25:00Z",
+  "application": {
+    "name": "SSIDious",
+    "version": "0.1.0"
+  },
+  "platform": {
+    "name": "Windows",
+    "family": "windows",
+    "version": "10.0.22631.4602",
+    "powershell": "5.1.22621.4249"
+  },
+  "collector": {
+    "name": "windows-powershell-collector",
+    "version": "1.1",
+    "isElevated": false
+  },
+  "collectionStatus": "partial",
+  "collection": {
+    "status": "partial",
+    "limitations": [],
+    "errors": [
+      {
+        "observationId": "network.connection-profile",
+        "kind": "unavailable",
+        "message": "No active connection profile found.",
+        "source": "Get-NetConnectionProfile",
+        "code": "collection.unavailable"
+      }
+    ]
+  },
+  "privacy": {
+    "profile": "default-redacted",
+    "redactedFields": ["ssid", "bssid", "macAddress", "hostname", "ipAddress"],
+    "containsSensitiveIdentifiers": false
+  },
+  "observations": [
+    {
+      "id": "network.connection-profile",
+      "category": "network",
+      "status": "unavailable",
+      "confidence": "verified",
+      "verification": "verified",
+      "source": "Get-NetConnectionProfile",
+      "collectionMethod": "api",
+      "value": null,
+      "error": "No active connection profile found.",
+      "errorCode": "collection.unavailable",
+      "redactedFields": []
+    },
+    {
+      "id": "network.dns",
+      "category": "network",
+      "status": "observed",
+      "confidence": "verified",
+      "verification": "verified",
+      "source": "Get-DnsClientServerAddress",
+      "collectionMethod": "api",
+      "value": {
+        "configured": false,
+        "serverCount": 0
+      },
+      "error": null,
+      "errorCode": null,
+      "redactedFields": []
+    }
+  ],
+  "findings": [
+    {
+      "id": "network.profile",
+      "category": "network",
+      "status": "UNKNOWN",
+      "title": "Network profile unavailable",
+      "description": "The network category could not be collected reliably.",
+      "observedValue": null,
+      "evidenceSource": "Get-NetConnectionProfile",
+      "implication": "The network context could not be verified.",
+      "recommendation": "Connect to a network and retry the audit.",
+      "confidence": "verified",
+      "verification": "verified",
+      "observationStatus": "unavailable",
+      "evidence": {
+        "source": "Get-NetConnectionProfile",
+        "method": "api",
+        "observationIds": ["network.connection-profile"],
+        "verification": "verified"
+      },
+      "recommendationDetail": {
+        "id": "network.profile.recommendation",
+        "priority": "medium",
+        "text": "Connect to a network and retry the audit."
+      }
+    },
+    {
+      "id": "network.dns-configured",
+      "category": "network",
+      "status": "WARN",
+      "title": "DNS configuration is available",
+      "description": "Checks whether at least one DNS server is configured.",
+      "observedValue": {
+        "configured": false,
+        "serverCount": 0
+      },
+      "evidenceSource": "Get-DnsClientServerAddress",
+      "implication": "No configured DNS server can prevent normal name resolution.",
+      "recommendation": "Verify the network DNS settings and retry if resolution fails.",
+      "confidence": "verified",
+      "verification": "verified",
+      "observationStatus": "observed",
+      "evidence": {
+        "source": "Get-DnsClientServerAddress",
+        "method": "api",
+        "observationIds": ["network.dns"],
+        "verification": "verified"
+      },
+      "recommendationDetail": {
+        "id": "network.dns-configured.recommendation",
+        "priority": "medium",
+        "text": "Verify the network DNS settings and retry if resolution fails."
+      }
+    }
+  ]
+}

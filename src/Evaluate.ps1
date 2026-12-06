@@ -15,7 +15,12 @@ function New-SSIDiousFinding {
         [string]$Implication,
         [string]$Recommendation,
         [ValidateSet('verified', 'heuristic')]
-        [string]$Confidence
+        [string]$Confidence,
+        [string]$EvidenceMethod = 'derived',
+        [string[]]$ObservationIds = @(),
+        [string]$RecommendationPriority = 'medium',
+        [ValidateSet('observed', 'unknown', 'unavailable', 'unsupported', 'permissionDenied')]
+        [string]$ObservationStatus = 'observed'
     )
 
     [PSCustomObject]@{
@@ -29,6 +34,19 @@ function New-SSIDiousFinding {
         implication = $Implication
         recommendation = $Recommendation
         confidence = $Confidence
+        verification = $Confidence
+        observationStatus = $ObservationStatus
+        evidence = [PSCustomObject]@{
+            source = $EvidenceSource
+            method = $EvidenceMethod
+            observationIds = @($ObservationIds)
+            verification = $Confidence
+        }
+        recommendationDetail = [PSCustomObject]@{
+            id = "$Id.recommendation"
+            priority = $RecommendationPriority
+            text = $Recommendation
+        }
     }
 }
 
@@ -58,7 +76,10 @@ function Get-SSIDiousFindings {
             -EvidenceSource $firewall.source `
             -Implication 'Disabled firewall profiles allow less-filtered inbound network traffic.' `
             -Recommendation 'Enable all applicable Windows Firewall profiles.' `
-            -Confidence verified
+            -Confidence verified `
+            -EvidenceMethod $firewall.collectionMethod `
+            -ObservationIds @('device.firewall') `
+            -ObservationStatus observed
     }
     else {
         $findings += New-SSIDiousFinding -Id 'firewall.enabled' -Category device `
@@ -67,7 +88,10 @@ function Get-SSIDiousFindings {
             -ObservedValue $null -EvidenceSource $(if ($firewall) { $firewall.source } else { 'Windows Firewall API' }) `
             -Implication 'Firewall protection could not be verified.' `
             -Recommendation 'Review Windows Security and collection permissions.' `
-            -Confidence verified
+            -Confidence verified `
+            -EvidenceMethod $(if ($firewall) { $firewall.collectionMethod } else { 'derived' }) `
+            -ObservationIds @('device.firewall') `
+            -ObservationStatus $(if ($firewall) { $firewall.status } else { 'unknown' })
     }
 
     $network = $byId['network.connection-profile']
@@ -93,7 +117,10 @@ function Get-SSIDiousFindings {
             -ObservedValue $network.value -EvidenceSource $network.source `
             -Implication $implication `
             -Recommendation 'Use the Public profile when connecting to an untrusted network.' `
-            -Confidence verified
+            -Confidence verified `
+            -EvidenceMethod $network.collectionMethod `
+            -ObservationIds @('network.connection-profile') `
+            -ObservationStatus observed
     }
     else {
         $findings += New-SSIDiousFinding -Id 'network.profile' -Category network `
@@ -102,7 +129,10 @@ function Get-SSIDiousFindings {
             -ObservedValue $null -EvidenceSource $(if ($network) { $network.source } else { 'Windows Network API' }) `
             -Implication 'The network context could not be verified.' `
             -Recommendation 'Connect to a network and retry the audit.' `
-            -Confidence verified
+            -Confidence verified `
+            -EvidenceMethod $(if ($network) { $network.collectionMethod } else { 'derived' }) `
+            -ObservationIds @('network.connection-profile') `
+            -ObservationStatus $(if ($network) { $network.status } else { 'unknown' })
     }
 
     $dns = $byId['network.dns']
@@ -115,7 +145,10 @@ function Get-SSIDiousFindings {
             -ObservedValue $dns.value -EvidenceSource $dns.source `
             -Implication 'No configured DNS server can prevent normal name resolution.' `
             -Recommendation 'Verify the network DNS settings and retry if resolution fails.' `
-            -Confidence verified
+            -Confidence verified `
+            -EvidenceMethod $dns.collectionMethod `
+            -ObservationIds @('network.dns') `
+            -ObservationStatus observed
     }
     else {
         $findings += New-SSIDiousFinding -Id 'network.dns-configured' -Category network `
@@ -124,7 +157,10 @@ function Get-SSIDiousFindings {
             -ObservedValue $null -EvidenceSource $(if ($dns) { $dns.source } else { 'Windows DNS API' }) `
             -Implication 'DNS availability could not be verified.' `
             -Recommendation 'Review network settings and retry the audit.' `
-            -Confidence verified
+            -Confidence verified `
+            -EvidenceMethod $(if ($dns) { $dns.collectionMethod } else { 'derived' }) `
+            -ObservationIds @('network.dns') `
+            -ObservationStatus $(if ($dns) { $dns.status } else { 'unknown' })
     }
 
     $defender = $byId['device.defender']
@@ -138,7 +174,10 @@ function Get-SSIDiousFindings {
             -ObservedValue $defender.value -EvidenceSource $defender.source `
             -Implication 'Inactive protection or stale signatures reduce malware detection coverage.' `
             -Recommendation 'Enable real-time protection and update Defender signatures.' `
-            -Confidence verified
+            -Confidence verified `
+            -EvidenceMethod $defender.collectionMethod `
+            -ObservationIds @('device.defender') `
+            -ObservationStatus observed
     }
     else {
         $findings += New-SSIDiousFinding -Id 'defender.realtime-and-signatures' -Category device `
@@ -147,7 +186,10 @@ function Get-SSIDiousFindings {
             -ObservedValue $null -EvidenceSource $(if ($defender) { $defender.source } else { 'Windows Defender API' }) `
             -Implication 'Defender protection could not be verified.' `
             -Recommendation 'Open Windows Security and review protection status.' `
-            -Confidence verified
+            -Confidence verified `
+            -EvidenceMethod $(if ($defender) { $defender.collectionMethod } else { 'derived' }) `
+            -ObservationIds @('device.defender') `
+            -ObservationStatus $(if ($defender) { $defender.status } else { 'unknown' })
     }
 
     $wireless = $byId['wireless.active-profile']
@@ -181,7 +223,10 @@ function Get-SSIDiousFindings {
             -ObservedValue $wireless.value -EvidenceSource $wireless.source `
             -Implication $implication `
             -Recommendation 'Prefer a WPA2 or WPA3 network and avoid sensitive traffic on open networks.' `
-            -Confidence heuristic
+            -Confidence heuristic `
+            -EvidenceMethod $wireless.collectionMethod `
+            -ObservationIds @('wireless.active-profile') `
+            -ObservationStatus observed
     }
     else {
         $findings += New-SSIDiousFinding -Id 'wireless.authentication' -Category wireless `
@@ -190,7 +235,10 @@ function Get-SSIDiousFindings {
             -ObservedValue $null -EvidenceSource $(if ($wireless) { $wireless.source } else { 'Windows WLAN API' }) `
             -Implication 'Wireless encryption could not be verified.' `
             -Recommendation 'Verify that WLAN interfaces are available and retry the audit.' `
-            -Confidence heuristic
+            -Confidence heuristic `
+            -EvidenceMethod $(if ($wireless) { $wireless.collectionMethod } else { 'derived' }) `
+            -ObservationIds @('wireless.active-profile') `
+            -ObservationStatus $(if ($wireless) { $wireless.status } else { 'unknown' })
     }
 
     return $findings

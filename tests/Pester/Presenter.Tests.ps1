@@ -3,14 +3,25 @@ Import-Module (Join-Path $PSScriptRoot '..\..\src\SSIDious.psd1') -Force
 Describe 'SSIDious presenters' {
     function New-TestReport {
         [PSCustomObject]@{
-            schemaVersion = '1.0'
+            schemaVersion = '1.1'
             generatedAt = '2026-12-06T00:00:00Z'
             application = [PSCustomObject]@{ name = 'SSIDious'; version = '0.1.0' }
-            platform = [PSCustomObject]@{ name = 'Windows'; version = '10'; powershell = '5.1' }
+            platform = [PSCustomObject]@{ name = 'Windows'; family = 'windows'; version = '10'; powershell = '5.1' }
+            collector = [PSCustomObject]@{ name = 'windows-powershell-collector'; version = '1.1'; isElevated = $false }
             collectionStatus = 'partial'
+            collection = [PSCustomObject]@{
+                status = 'partial'
+                limitations = @()
+                errors = @()
+            }
+            privacy = [PSCustomObject]@{
+                profile = 'default-redacted'
+                redactedFields = @('ssid', 'bssid', 'macAddress', 'hostname', 'ipAddress')
+                containsSensitiveIdentifiers = $false
+            }
             observations = @(
                 New-SSIDiousObservation -Id 'device.firewall' -Category device `
-                    -Status unavailable -Confidence verified -Source 'test' `
+                    -Status unavailable -Confidence verified -Source 'test' -CollectionMethod api `
                     -Value $null -Error '<missing>'
             )
             findings = @(
@@ -25,6 +36,19 @@ Describe 'SSIDious presenters' {
                     implication = 'Test implication'
                     recommendation = 'Test <recommendation>'
                     confidence = 'verified'
+                    verification = 'verified'
+                    observationStatus = 'unavailable'
+                    evidence = [PSCustomObject]@{
+                        source = 'test'
+                        method = 'api'
+                        observationIds = @('device.firewall')
+                        verification = 'verified'
+                    }
+                    recommendationDetail = [PSCustomObject]@{
+                        id = 'test.finding.recommendation'
+                        priority = 'medium'
+                        text = 'Test <recommendation>'
+                    }
                 }
             )
         }
@@ -44,7 +68,7 @@ Describe 'SSIDious presenters' {
 
         Test-Path $path | Should Be $true
         $parsed = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json
-        $parsed.schemaVersion | Should Be '1.0'
+        $parsed.schemaVersion | Should Be '1.1'
         $parsed.collectionStatus | Should Be 'partial'
     }
 

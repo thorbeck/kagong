@@ -6,6 +6,7 @@ The MVP is a read-only observation tool. It does not scan other devices, interce
 
 - The MVP does not require administrator privileges.
 - A capability may be unavailable because Windows edition, policy or permissions differ.
+- Permission-restricted checks are reported as `permissionDenied` instead of `unavailable`.
 - `netsh wlan` output is localized and may require a compatible fallback.
 - Active wireless security is heuristic until a native WLAN API is implemented.
 - MAC-address randomization is not checked.
