@@ -7,6 +7,7 @@
     "build:report": "vite build --config src/presentation/report/vite.config.ts",
     "dev:app": "npm run build:report && vite --config src/presentation/app/vite.config.ts",
     "dev:report": "vite --config src/presentation/report/vite.config.ts",
+    "dev:desktop" : "npm run tauri dev",
     "tauri": "tauri",
     "test": "vitest run",
     "test:e2e": "playwright test"
