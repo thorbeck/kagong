@@ -23,6 +23,6 @@
     "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-dialog": "^2.9.0",
     "@tauri-apps/plugin-updater": "^2.9.0",
-    "@thorbeck/embla": "^2.0.1"
+    "@thorbeck/embla": "^2.2.1"
   }
 }

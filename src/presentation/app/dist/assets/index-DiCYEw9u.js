@@ -27,61 +27,61 @@
     fetch(link.href, fetchOpts);
   }
 })();
-var I = Object.defineProperty;
-var R = (o) => {
-  throw TypeError(o);
+var T = Object.defineProperty;
+var C = (e) => {
+  throw TypeError(e);
 };
-var a = (o, t) => I(o, "name", { value: t, configurable: true });
-var S = (o, t, e) => t.has(o) || R("Cannot " + e);
-var x = (o, t, e) => (S(o, t, "read from private field"), e ? e.call(o) : t.get(o)), k = (o, t, e) => t.has(o) ? R("Cannot add the same private member more than once") : t instanceof WeakSet ? t.add(o) : t.set(o, e), N = (o, t, e, n) => (S(o, t, "write to private field"), t.set(o, e), e);
-function d(o, t, ...e) {
-  if (typeof o == "function")
-    return o(t, ...e);
-  const n = document.createElement(o);
-  return t && Object.entries(t).forEach(([s, r]) => {
-    if (s === "className")
-      n.className = String(r);
-    else if (s === "style" && typeof r == "object")
-      Object.assign(n.style, r);
-    else if (s.startsWith("on") && typeof r == "function") {
-      const i = s.substring(2).toLowerCase();
-      n.addEventListener(i, r);
-    } else s.startsWith("aria-") && typeof r == "boolean" ? n.setAttribute(s, String(r)) : typeof r == "boolean" ? r && n.setAttribute(s, "") : r != null && n.setAttribute(s, String(r));
-  }), f(n, e), n;
+var b = (e, t) => T(e, "name", { value: t, configurable: true });
+var R = (e, t, o) => t.has(e) || C("Cannot " + o);
+var S = (e, t, o) => (R(e, t, "read from private field"), o ? o.call(e) : t.get(e)), x = (e, t, o) => t.has(e) ? C("Cannot add the same private member more than once") : t instanceof WeakSet ? t.add(e) : t.set(e, o), N = (e, t, o, r) => (R(e, t, "write to private field"), t.set(e, o), o);
+function d(e, t, ...o) {
+  if (typeof e == "function")
+    return e(t, ...o);
+  const r = document.createElement(e);
+  return t && Object.entries(t).forEach(([n, a]) => {
+    if (n === "className")
+      r.className = String(a);
+    else if (n === "style" && typeof a == "object")
+      Object.assign(r.style, a);
+    else if (n.startsWith("on") && typeof a == "function") {
+      const c = n.substring(2).toLowerCase();
+      r.addEventListener(c, a);
+    } else n.startsWith("aria-") && typeof a == "boolean" ? r.setAttribute(n, String(a)) : typeof a == "boolean" ? a && r.setAttribute(n, "") : a != null && r.setAttribute(n, String(a));
+  }), h(r, o), r;
 }
-a(d, "h");
-function U(o, ...t) {
-  const e = document.createDocumentFragment();
-  return f(e, t), e;
+b(d, "h");
+function U(e, ...t) {
+  const o = document.createDocumentFragment();
+  return h(o, t), o;
 }
-a(U, "Fragment");
-function f(o, t) {
-  t.forEach((e) => {
-    if (Array.isArray(e)) {
-      f(o, e);
+b(U, "Fragment");
+function h(e, t) {
+  t.forEach((o) => {
+    if (Array.isArray(o)) {
+      h(e, o);
       return;
     }
-    e == null || e === false || e === true || (typeof e == "string" || typeof e == "number" ? o.appendChild(document.createTextNode(String(e))) : e instanceof Node && o.appendChild(e));
+    o == null || o === false || o === true || (typeof o == "string" || typeof o == "number" ? e.appendChild(document.createTextNode(String(o))) : o instanceof Node && e.appendChild(o));
   });
 }
-a(f, "appendChildren");
-var b;
-const g = class g2 extends HTMLElement {
-  constructor(e = []) {
+b(h, "appendChildren");
+var m;
+const f = class f2 extends HTMLElement {
+  constructor(o = []) {
     super();
-    k(this, b);
-    N(this, b, e), this.attachShadow({ mode: "open" });
+    x(this, m);
+    N(this, m, o), this.attachShadow({ mode: "open" });
   }
   connectedCallback() {
-    this.shadowRoot && (this.shadowRoot.adoptedStyleSheets = [...x(this, b)]), this.render();
+    this.shadowRoot && (this.shadowRoot.adoptedStyleSheets = [...S(this, m)]), this.render();
   }
-  attributeChangedCallback(e, n, s) {
-    n !== s && this.isConnected && this.render();
+  attributeChangedCallback(o, r, n) {
+    r !== n && this.isConnected && this.render();
   }
 };
-b = /* @__PURE__ */ new WeakMap(), a(g, "EmblaComponent");
-let h = g;
-const w = class w2 extends HTMLElement {
+m = /* @__PURE__ */ new WeakMap(), b(f, "EmblaComponent");
+let u = f;
+const p = class p2 extends HTMLElement {
   routes = [];
   notFoundRoute = null;
   baseRoute = null;
@@ -100,82 +100,82 @@ const w = class w2 extends HTMLElement {
   collectRoutes() {
     this.routes = [], this.notFoundRoute = null, this.baseRoute = null;
     const t = Array.from(this.querySelectorAll("embla-route"));
-    for (const e of t) {
-      const n = e.getAttribute("path"), s = e.getAttribute("component"), r = e.getAttribute("title"), i = e.hasAttribute("base"), u = e.hasAttribute("notfound"), c = {
-        path: n || "/",
-        component: s || void 0,
-        title: r || void 0,
-        element: e
+    for (const o of t) {
+      const r = o.getAttribute("path"), n = o.getAttribute("component"), a = o.getAttribute("title"), c = o.hasAttribute("base"), s = o.hasAttribute("notfound"), l = {
+        path: r || "/",
+        component: n || void 0,
+        title: a || void 0,
+        element: o
       };
-      i ? this.baseRoute = c : u ? this.notFoundRoute = c : this.routes.push(c);
+      c ? this.baseRoute = l : s ? this.notFoundRoute = l : this.routes.push(l);
     }
   }
   setupNavigationListeners() {
     window.addEventListener("popstate", this.handlePopState), window.addEventListener("embla:navigate", this.handleNavigationEvent);
   }
-  handlePopState = /* @__PURE__ */ a(() => {
+  handlePopState = /* @__PURE__ */ b(() => {
     this.navigate(window.location.pathname);
   }, "handlePopState");
-  handleNavigationEvent = /* @__PURE__ */ a((t) => {
-    const { path: e, replace: n } = t.detail;
-    this.navigate(e, n);
+  handleNavigationEvent = /* @__PURE__ */ b((t) => {
+    const { path: o, replace: r } = t.detail;
+    this.navigate(o, r);
   }, "handleNavigationEvent");
-  navigate(t, e = false) {
-    const n = new URL(t, window.location.href), s = n.pathname;
-    if ((s === "/" || s === "") && this.baseRoute) {
-      this.renderRoute(this.baseRoute, {}, s, n.searchParams), this.updateHistory(t, e);
+  navigate(t, o = false) {
+    const r = new URL(t, window.location.href), n = r.pathname;
+    if ((n === "/" || n === "") && this.baseRoute) {
+      this.renderRoute(this.baseRoute, {}, n, r.searchParams), this.updateHistory(t, o);
       return;
     }
-    const r = this.matchRoute(s);
-    r ? (this.renderRoute(
-      r.route,
-      r.params,
-      s,
-      n.searchParams
-    ), this.updateHistory(t, e)) : this.notFoundRoute && (this.renderRoute(
+    const a = this.matchRoute(n);
+    a ? (this.renderRoute(
+      a.route,
+      a.params,
+      n,
+      r.searchParams
+    ), this.updateHistory(t, o)) : this.notFoundRoute && (this.renderRoute(
       this.notFoundRoute,
       {},
-      s,
-      n.searchParams
-    ), this.updateHistory(t, e));
+      n,
+      r.searchParams
+    ), this.updateHistory(t, o));
   }
   matchRoute(t) {
-    for (const e of this.routes) {
-      const n = this.matchPattern(e.path, t);
-      if (n !== null)
-        return { route: e, params: n };
+    for (const o of this.routes) {
+      const r = this.matchPattern(o.path, t);
+      if (r !== null)
+        return { route: o, params: r };
     }
     return null;
   }
-  matchPattern(t, e) {
-    const n = [], s = t.replace(/:[^/]+/g, (c) => (n.push(c.substring(1)), "([^/]+)")), r = new RegExp(`^${s}$`), i = e.match(r);
-    if (!i)
+  matchPattern(t, o) {
+    const r = [], n = t.replace(/:[^/]+/g, (l) => (r.push(l.substring(1)), "([^/]+)")), a = new RegExp(`^${n}$`), c = o.match(a);
+    if (!c)
       return null;
-    const u = {};
-    return n.forEach((c, l) => {
-      u[c] = i[l + 1] || "";
-    }), u;
+    const s = {};
+    return r.forEach((l, i) => {
+      s[l] = c[i + 1] || "";
+    }), s;
   }
-  updateHistory(t, e) {
-    e ? window.history.replaceState({}, "", t) : `${window.location.pathname}${window.location.search}${window.location.hash}` !== t && window.history.pushState({}, "", t);
+  updateHistory(t, o) {
+    o ? window.history.replaceState({}, "", t) : `${window.location.pathname}${window.location.search}${window.location.hash}` !== t && window.history.pushState({}, "", t);
   }
-  renderRoute(t, e, n, s) {
+  renderRoute(t, o, r, n) {
     if (t.title && (document.title = t.title), t.component) {
-      const r = document.createElement(t.component), i = r;
-      i.params = e, i.query = s, i.path = n, Object.entries(e).forEach(([u, c]) => {
-        r.setAttribute(u, c);
-      }), this.shadowRoot?.replaceChildren(r);
+      const a = document.createElement(t.component), c = a;
+      c.params = o, c.query = n, c.path = r, Object.entries(o).forEach(([s, l]) => {
+        a.setAttribute(s, l);
+      }), this.shadowRoot?.replaceChildren(a);
     } else if (t.element) {
-      const r = Array.from(
+      const a = Array.from(
         t.element.childNodes,
-        (i) => i.cloneNode(true)
+        (c) => c.cloneNode(true)
       );
-      this.shadowRoot?.replaceChildren(...r);
+      this.shadowRoot?.replaceChildren(...a);
     }
     this.dispatchEvent(new CustomEvent("route-change", {
       detail: {
-        path: n,
-        params: e,
+        path: r,
+        params: o,
         route: t
       },
       bubbles: true,
@@ -183,103 +183,103 @@ const w = class w2 extends HTMLElement {
     }));
   }
 };
-a(w, "EmblaRouter");
-const v = class v2 extends HTMLElement {
+b(p, "EmblaRouter");
+const y = class y2 extends HTMLElement {
   // This component is purely declarative - it doesn't render anything
   // The embla-router reads its attributes to build the route table
   connectedCallback() {
     this.style.display = "none";
   }
 };
-a(v, "EmblaRoute");
-const y = class y2 extends h {
+b(y, "EmblaRoute");
+const w = class w2 extends u {
   static get observedAttributes() {
     return ["href", "replace"];
   }
   render() {
     const t = this.getAttribute("href") || "/";
     if (this.shadowRoot) {
-      const e = /* @__PURE__ */ d("a", { href: t, onClick: this.handleClick }, /* @__PURE__ */ d("slot", null));
-      this.shadowRoot.replaceChildren(e);
+      const o = /* @__PURE__ */ d("a", { href: t, onClick: this.handleClick }, /* @__PURE__ */ d("slot", null));
+      this.shadowRoot.replaceChildren(o);
     }
   }
-  handleClick = /* @__PURE__ */ a((t) => {
+  handleClick = /* @__PURE__ */ b((t) => {
     if (t.ctrlKey || t.metaKey || t.shiftKey || t.button !== 0 || new URL(this.getAttribute("href") || "/", window.location.href).origin !== window.location.origin)
       return;
     t.preventDefault();
-    const e = this.getAttribute("href") || "/", n = this.hasAttribute("replace");
+    const o = this.getAttribute("href") || "/", r = this.hasAttribute("replace");
     window.dispatchEvent(
       new CustomEvent("embla:navigate", {
-        detail: { path: e, replace: n },
+        detail: { path: o, replace: r },
         bubbles: true,
         composed: true
       })
     );
   }, "handleClick");
 };
-a(y, "EmblaLink");
-const T = "*,*:before,*:after{box-sizing:border-box}button,input,select,textarea{font:inherit}img,picture,video,canvas,svg{display:block;max-inline-size:100%}", p = new CSSStyleSheet();
-p.replaceSync(T);
-const q = ':host{display:inline-block;--embla-button-background: #667eea;--embla-button-background-hover: #5a67d8;--embla-button-border-color: #667eea;--embla-button-color: #fff}:host([disabled]){pointer-events:none}button{display:inline-flex;align-items:center;justify-content:center;gap:var(--embla-button-gap, .5rem);padding:var(--embla-button-padding, .5rem 1.25rem);border-radius:var(--embla-button-border-radius, 6px);border:var(--embla-button-border-width, 1px) solid var(--embla-button-border-color);font-size:var(--embla-button-font-size, .875rem);font-weight:var(--embla-button-font-weight, 500);font-family:inherit;line-height:var(--embla-button-line-height, 1.5);cursor:pointer;transition:var( --embla-button-transition, background-color .15s, border-color .15s, opacity .15s );white-space:nowrap}button:disabled{opacity:var(--embla-button-disabled-opacity, .5);cursor:not-allowed}:host([variant="secondary"]){--embla-button-background: transparent;--embla-button-background-hover: #eef2ff;--embla-button-border-color: #667eea;--embla-button-color: #667eea}:host([variant="danger"]){--embla-button-background: #e53e3e;--embla-button-background-hover: #c53030;--embla-button-border-color: #e53e3e;--embla-button-color: #fff}button{background-color:var(--embla-button-background);color:var(--embla-button-color)}button:hover:not(:disabled){background-color:var(--embla-button-background-hover);border-color:var( --embla-button-border-color-hover, var(--embla-button-border-color) )}', j = new CSSStyleSheet();
+b(w, "EmblaLink");
+const I = "*,*:before,*:after{box-sizing:border-box}button,input,select,textarea{font:inherit}img,picture,video,canvas,svg{display:block;max-inline-size:100%}", g = new CSSStyleSheet();
+g.replaceSync(I);
+const q = ':host{display:inline-block;--embla-button-primary-background: var( --embla-color-action-primary-bg-default, #f97316 );--embla-button-primary-background-hover: var( --embla-color-action-primary-bg-hover, #ea580c );--embla-button-primary-background-active: var( --embla-color-action-primary-bg-active, #c2410c );--embla-button-primary-border-color: var( --embla-color-action-primary-border-default, #ea580c );--embla-button-primary-border-color-hover: var( --embla-color-action-primary-border-hover, #c2410c );--embla-button-primary-border-color-active: var( --embla-color-action-primary-border-active, #c2410c );--embla-button-primary-color: var(--embla-color-action-primary-fg-default, #171717);--embla-button-primary-color-hover: var( --embla-color-action-primary-fg-hover, #171717 );--embla-button-primary-color-active: var( --embla-color-action-primary-fg-active, #ffffff );--embla-button-secondary-background: var( --embla-color-action-secondary-bg-default, transparent );--embla-button-secondary-background-hover: var( --embla-color-action-secondary-bg-hover, #fff7ed );--embla-button-secondary-background-active: var( --embla-color-action-secondary-bg-active, #ffedd5 );--embla-button-secondary-border-color: var( --embla-color-action-secondary-border-default, #c2410c );--embla-button-secondary-border-color-hover: var( --embla-color-action-secondary-border-hover, #c2410c );--embla-button-secondary-border-color-active: var( --embla-color-action-secondary-border-active, #9a3412 );--embla-button-secondary-color: var( --embla-color-action-secondary-fg-default, #c2410c );--embla-button-secondary-color-hover: var( --embla-color-action-secondary-fg-hover, #c2410c );--embla-button-secondary-color-active: var( --embla-color-action-secondary-fg-active, #9a3412 );--embla-button-tertiary-background: var( --embla-color-action-tertiary-bg-default, transparent );--embla-button-tertiary-background-hover: var( --embla-color-action-tertiary-bg-hover, #fff7ed );--embla-button-tertiary-background-active: var( --embla-color-action-tertiary-bg-active, #ffedd5 );--embla-button-tertiary-border-color: var( --embla-color-action-tertiary-border-default, transparent );--embla-button-tertiary-border-color-hover: var( --embla-color-action-tertiary-border-hover, transparent );--embla-button-tertiary-border-color-active: var( --embla-color-action-tertiary-border-active, transparent );--embla-button-tertiary-color: var( --embla-color-action-tertiary-fg-default, #c2410c );--embla-button-tertiary-color-hover: var( --embla-color-action-tertiary-fg-hover, #9a3412 );--embla-button-tertiary-color-active: var( --embla-color-action-tertiary-fg-active, #7c2d12 );--embla-button-danger-background: var(--embla-color-action-danger-bg-default, #b91c1c);--embla-button-danger-background-hover: var( --embla-color-action-danger-bg-hover, #991b1b );--embla-button-danger-background-active: var( --embla-color-action-danger-bg-active, #7f1d1d );--embla-button-danger-border-color: var( --embla-color-action-danger-border-default, #b91c1c );--embla-button-danger-border-color-hover: var( --embla-color-action-danger-border-hover, #991b1b );--embla-button-danger-border-color-active: var( --embla-color-action-danger-border-active, #7f1d1d );--embla-button-danger-color: var(--embla-color-action-danger-fg-default, #ffffff);--embla-button-danger-color-hover: var(--embla-color-action-danger-fg-hover, #ffffff);--embla-button-danger-color-active: var(--embla-color-action-danger-fg-active, #ffffff);--embla-button-background: var(--embla-button-primary-background);--embla-button-background-hover: var(--embla-button-primary-background-hover);--embla-button-background-active: var(--embla-button-primary-background-active);--embla-button-border-color: var(--embla-button-primary-border-color);--embla-button-border-color-hover: var(--embla-button-primary-border-color-hover);--embla-button-border-color-active: var(--embla-button-primary-border-color-active);--embla-button-color: var(--embla-button-primary-color);--embla-button-color-hover: var(--embla-button-primary-color-hover);--embla-button-color-active: var(--embla-button-primary-color-active)}:host([disabled]),:host([loading]){pointer-events:none}button{display:inline-flex;align-items:center;justify-content:center;gap:var(--embla-button-gap, .5rem);padding:var(--embla-button-padding, .5rem 1.25rem);border-radius:var(--embla-button-border-radius, 6px);border:var(--embla-button-border-width, 1px) solid var(--embla-button-border-color);font-size:var(--embla-button-font-size, .875rem);font-weight:var(--embla-button-font-weight, 500);font-family:inherit;line-height:var(--embla-button-line-height, 1.5);cursor:pointer;transition:var( --embla-button-transition, background-color .15s, border-color .15s, color .15s );white-space:nowrap;background-color:var(--embla-button-background);color:var(--embla-button-color)}button:hover:not(:disabled){background-color:var(--embla-button-background-hover, var(--embla-button-background));border-color:var(--embla-button-border-color-hover, var(--embla-button-border-color));color:var(--embla-button-color-hover, var(--embla-button-color))}button:active:not(:disabled){background-color:var(--embla-button-background-active, var(--embla-button-background-hover));border-color:var(--embla-button-border-color-active, var(--embla-button-border-color-hover));color:var(--embla-button-color-active, var(--embla-button-color-hover))}button:focus-visible{outline:var(--embla-button-focus-width, 2px) solid var(--embla-button-focus-color, var(--embla-color-focus-ring, #c2410c));outline-offset:var(--embla-button-focus-offset, 2px)}button:disabled{background-color:var( --embla-button-disabled-background, var(--embla-color-action-disabled-bg, #e5e5e5) );border-color:var( --embla-button-disabled-border-color, var(--embla-color-action-disabled-border, #e5e5e5) );color:var( --embla-button-disabled-color, var(--embla-color-action-disabled-fg, #525252) );opacity:var(--embla-button-disabled-opacity, 1);cursor:not-allowed}:host([loading]) button{background-color:var( --embla-button-loading-background, var(--embla-color-action-loading-bg, #f5f5f5) );border-color:var( --embla-button-loading-border-color, var(--embla-color-action-loading-border, #737373) );color:var( --embla-button-loading-color, var(--embla-color-action-loading-fg, #525252) )}:host([variant="secondary"]){--embla-button-background: var(--embla-button-secondary-background);--embla-button-background-hover: var(--embla-button-secondary-background-hover);--embla-button-background-active: var(--embla-button-secondary-background-active);--embla-button-border-color: var(--embla-button-secondary-border-color);--embla-button-border-color-hover: var(--embla-button-secondary-border-color-hover);--embla-button-border-color-active: var(--embla-button-secondary-border-color-active);--embla-button-color: var(--embla-button-secondary-color);--embla-button-color-hover: var(--embla-button-secondary-color-hover);--embla-button-color-active: var(--embla-button-secondary-color-active)}:host([variant="tertiary"]){--embla-button-background: var(--embla-button-tertiary-background);--embla-button-background-hover: var(--embla-button-tertiary-background-hover);--embla-button-background-active: var(--embla-button-tertiary-background-active);--embla-button-border-color: var(--embla-button-tertiary-border-color);--embla-button-border-color-hover: var(--embla-button-tertiary-border-color-hover);--embla-button-border-color-active: var(--embla-button-tertiary-border-color-active);--embla-button-color: var(--embla-button-tertiary-color);--embla-button-color-hover: var(--embla-button-tertiary-color-hover);--embla-button-color-active: var(--embla-button-tertiary-color-active)}:host([variant="danger"]){--embla-button-background: var(--embla-button-danger-background);--embla-button-background-hover: var(--embla-button-danger-background-hover);--embla-button-background-active: var(--embla-button-danger-background-active);--embla-button-border-color: var(--embla-button-danger-border-color);--embla-button-border-color-hover: var(--embla-button-danger-border-color-hover);--embla-button-border-color-active: var(--embla-button-danger-border-color-active);--embla-button-color: var(--embla-button-danger-color);--embla-button-color-hover: var(--embla-button-danger-color-hover);--embla-button-color-active: var(--embla-button-danger-color-active)}@media(forced-colors:active){button{border-color:ButtonText}button:focus-visible{outline-color:Highlight}}', j = new CSSStyleSheet();
 j.replaceSync(q);
-const A = class A2 extends h {
+const k = class k2 extends u {
   constructor() {
-    super([p, j]);
+    super([g, j]);
   }
   static get observedAttributes() {
-    return ["variant", "disabled", "type"];
+    return ["variant", "disabled", "loading", "type"];
   }
   render() {
     if (!this.shadowRoot) return;
-    const t = this.hasAttribute("disabled"), e = this.getAttribute("type") ?? "button";
+    const t = this.hasAttribute("disabled") || this.hasAttribute("loading"), o = this.getAttribute("type") ?? "button";
     this.shadowRoot.replaceChildren(
-      /* @__PURE__ */ d("button", { part: "button", type: e, disabled: t }, /* @__PURE__ */ d("slot", null))
+      /* @__PURE__ */ d("button", { part: "button", type: o, disabled: t }, /* @__PURE__ */ d("slot", null))
     );
   }
 };
-a(A, "EmblaButton");
-let m = {};
-function _(o) {
-  m = { ...o };
+b(k, "EmblaButton");
+let L = k, v = {};
+function _(e) {
+  v = { ...e };
 }
-a(_, "setIconRegistry");
+b(_, "setIconRegistry");
 function Z() {
-  m = {};
+  v = {};
 }
-a(Z, "clearIconRegistry");
-function K(o) {
-  return m[o];
+b(Z, "clearIconRegistry");
+function K(e) {
+  return v[e];
 }
-a(K, "getIcon");
-function D(o) {
-  return Object.prototype.hasOwnProperty.call(m, o);
+b(K, "getIcon");
+function B(e) {
+  return Object.prototype.hasOwnProperty.call(v, e);
 }
-a(D, "hasIcon");
+b(B, "hasIcon");
 function G() {
-  return { ...m };
+  return { ...v };
 }
-a(G, "getIconRegistry");
-const M = "._icon_zgdeq_1{display:inline-block;flex-shrink:0;vertical-align:middle;color:var(--embla-icon-color, currentColor)}._icon-missing_zgdeq_8{opacity:.5;border:1px dashed currentColor}", F = new CSSStyleSheet();
-F.replaceSync(M);
-const C = class C2 extends h {
+b(G, "getIconRegistry");
+const D = "._icon_zgdeq_1{display:inline-block;flex-shrink:0;vertical-align:middle;color:var(--embla-icon-color, currentColor)}._icon-missing_zgdeq_8{opacity:.5;border:1px dashed currentColor}", H = new CSSStyleSheet();
+H.replaceSync(D);
+const A = class A2 extends u {
   constructor() {
-    super([p, F]);
+    super([g, H]);
   }
   static get observedAttributes() {
     return ["name", "size", "stroke-width", "color"];
   }
   render() {
     if (!this.shadowRoot) return;
-    const t = this.getAttribute("name"), e = this.getAttribute("size") ?? "24", n = this.getAttribute("stroke-width") ?? "1.5", s = this.getAttribute("color");
-    if (!t || !D(t)) {
+    const t = this.getAttribute("name"), o = this.getAttribute("size") ?? "24", r = this.getAttribute("stroke-width") ?? "1.5", n = this.getAttribute("color");
+    if (!t || !B(t)) {
       this.shadowRoot.replaceChildren(
         /* @__PURE__ */ d(
           "svg",
           {
             className: "icon icon-missing",
             viewBox: "0 0 24 24",
-            width: e,
-            height: e,
+            width: o,
+            height: o,
             "aria-label": `Icon not found: ${t || "unknown"}`,
             role: "img"
           }
@@ -287,16 +287,16 @@ const C = class C2 extends h {
       );
       return;
     }
-    const r = K(t);
-    if (!r) {
+    const a = K(t);
+    if (!a) {
       this.shadowRoot.replaceChildren(
         /* @__PURE__ */ d(
           "svg",
           {
             className: "icon icon-missing",
             viewBox: "0 0 24 24",
-            width: e,
-            height: e,
+            width: o,
+            height: o,
             "aria-label": `Icon not found: ${t}`,
             role: "img"
           }
@@ -304,34 +304,34 @@ const C = class C2 extends h {
       );
       return;
     }
-    const i = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    i.setAttribute("class", "icon"), i.setAttribute("viewBox", r.viewBox), i.setAttribute("width", e), i.setAttribute("height", e), i.setAttribute("aria-label", t), i.setAttribute("role", "img"), i.setAttribute("part", "svg"), s && (i.style.color = s);
-    const u = r.nodes ?? (r.paths ?? []).map((c) => ({
+    const c = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    c.setAttribute("class", "icon"), c.setAttribute("viewBox", a.viewBox), c.setAttribute("width", o), c.setAttribute("height", o), c.setAttribute("aria-label", t), c.setAttribute("role", "img"), c.setAttribute("part", "svg"), n && (c.style.color = n);
+    const s = a.nodes ?? (a.paths ?? []).map((l) => ({
       tag: "path",
-      attributes: { d: c }
+      attributes: { d: l }
     }));
-    for (const c of u) {
-      const l = document.createElementNS(
+    for (const l of s) {
+      const i = document.createElementNS(
         "http://www.w3.org/2000/svg",
-        c.tag
+        l.tag
       );
-      for (const [H, O] of Object.entries(c.attributes))
-        l.setAttribute(H, O);
-      l.setAttribute("fill", "none"), l.setAttribute("stroke", "currentColor"), l.setAttribute("stroke-width", n), l.setAttribute("stroke-linecap", "round"), l.setAttribute("stroke-linejoin", "round"), l.setAttribute("part", "path"), i.appendChild(l);
+      for (const [F, O] of Object.entries(l.attributes))
+        i.setAttribute(F, O);
+      i.setAttribute("fill", "none"), i.setAttribute("stroke", "currentColor"), i.setAttribute("stroke-width", r), i.setAttribute("stroke-linecap", "round"), i.setAttribute("stroke-linejoin", "round"), i.setAttribute("part", "path"), c.appendChild(i);
     }
-    this.shadowRoot.replaceChildren(i);
+    this.shadowRoot.replaceChildren(c);
   }
 };
-a(C, "EmblaIcon");
-function W(o) {
-  const t = o.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+b(A, "EmblaIcon");
+function M(e) {
+  const t = e.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
   if (!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)+$/.test(t))
     throw new TypeError(
-      `Cannot derive a valid custom-element name from "${o}". Component class names must contain at least two words, for example "ProfileCard".`
+      `Cannot derive a valid custom-element name from "${e}". Component class names must contain at least two words, for example "ProfileCard".`
     );
   return t;
 }
-a(W, "toKebabCase");
+b(M, "toKebabCase");
 const J = {
   /**
    * Registers a custom element, deriving the tag name from the class name.
@@ -341,21 +341,21 @@ const J = {
    * effects. Re-registering the same constructor is safe; a tag-name collision
    * throws instead of leaving the application with a different component.
    */
-  register(o) {
-    const t = W(o.name), e = customElements.get(t);
-    if (e && e !== o)
+  register(e) {
+    const t = M(e.name), o = customElements.get(t);
+    if (o && o !== e)
       throw new Error(
-        `Cannot register "${o.name}" as <${t}> because that tag name belongs to another custom-element constructor.`
+        `Cannot register "${e.name}" as <${t}> because that tag name belongs to another custom-element constructor.`
       );
-    return e || customElements.define(t, o), t;
+    return o || customElements.define(t, e), t;
   }
 };
-function __classPrivateFieldGet(receiver, state, kind, f2) {
-  if (kind === "a" && !f2) throw new TypeError("Private accessor was defined without a getter");
-  if (typeof state === "function" ? receiver !== state || !f2 : !state.has(receiver)) throw new TypeError("Cannot read private member from an object whose class did not declare it");
-  return kind === "m" ? f2 : kind === "a" ? f2.call(receiver) : f2 ? f2.value : state.get(receiver);
+function __classPrivateFieldGet(receiver, state, kind, f3) {
+  if (kind === "a" && !f3) throw new TypeError("Private accessor was defined without a getter");
+  if (typeof state === "function" ? receiver !== state || !f3 : !state.has(receiver)) throw new TypeError("Cannot read private member from an object whose class did not declare it");
+  return kind === "m" ? f3 : kind === "a" ? f3.call(receiver) : f3 ? f3.value : state.get(receiver);
 }
-function __classPrivateFieldSet(receiver, state, value, kind, f2) {
+function __classPrivateFieldSet(receiver, state, value, kind, f3) {
   if (typeof state === "function" ? receiver !== state || true : !state.has(receiver)) throw new TypeError("Cannot write private member to an object whose class did not declare it");
   return state.set(receiver, value), value;
 }
@@ -660,7 +660,7 @@ async function check(options) {
 function toRustHeaders(headers) {
   return headers ? Array.from(new Headers(headers).entries()) : void 0;
 }
-const styles = ':host {\r\n  --report-bg: #f4f6f8;\r\n  --report-surface: #ffffff;\r\n  --report-text: #18212b;\r\n  --report-muted: #5d6976;\r\n  --report-line: #dbe1e7;\r\n  --report-accent: #315f8a;\r\n  --report-action: #a33a38;\r\n  --report-review: #8a6718;\r\n  --report-unknown: #606d79;\r\n  --report-pass: #28705a;\r\n  display: block;\r\n  min-height: 100vh;\r\n  color: var(--report-text);\r\n  background: var(--report-bg);\r\n  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;\r\n  line-height: 1.5;\r\n}\r\n\r\n* { box-sizing: border-box; }\r\n\r\n.visually-hidden {\r\n  position: absolute;\r\n  width: 1px;\r\n  height: 1px;\r\n  padding: 0;\r\n  margin: -1px;\r\n  overflow: hidden;\r\n  clip: rect(0, 0, 0, 0);\r\n  white-space: nowrap;\r\n  border: 0;\r\n}\r\n\r\n.report {\r\n  width: min(1120px, calc(100% - 32px));\r\n  margin-inline: auto;\r\n  padding-block: 32px 64px;\r\n}\r\n\r\n.report__header,\r\n.section__heading,\r\n.finding__header,\r\n.observation__heading {\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: space-between;\r\n  gap: 16px;\r\n}\r\n\r\n.report__header h1,\r\n.section h2,\r\n.category h2,\r\n.finding__title,\r\n.observation h3 {\r\n  margin: 0;\r\n}\r\n\r\n.report__header h1 { font-size: clamp(1.65rem, 3vw, 2.35rem); }\r\n.eyebrow { margin: 0 0 4px; color: var(--report-accent); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }\r\n\r\n.collection-status,\r\n.status,\r\n.priority {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 8px;\r\n  width: fit-content;\r\n  border-radius: 999px;\r\n  padding: 5px 10px;\r\n  font-size: .82rem;\r\n  font-weight: 700;\r\n  white-space: nowrap;\r\n}\r\n\r\n.status__marker { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }\r\n.collection-status { color: var(--report-accent); background: color-mix(in srgb, var(--report-accent) 10%, var(--report-surface)); }\r\n.collection-status--partial { color: var(--report-review); }\r\n\r\n.overview,\r\n.section,\r\n.finding,\r\n.observation,\r\n.issue-list li {\r\n  background: var(--report-surface);\r\n  border: 1px solid var(--report-line);\r\n  border-radius: 12px;\r\n}\r\n\r\n.overview { margin-top: 24px; padding: 20px; }\r\n.overview__grid,\r\n.metadata {\r\n  display: grid;\r\n  grid-template-columns: repeat(4, minmax(0, 1fr));\r\n  gap: 16px;\r\n  margin: 0;\r\n}\r\n\r\n.overview__grid div,\r\n.metadata div { min-width: 0; }\r\ndt { color: var(--report-muted); font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }\r\ndd { margin: 4px 0 0; overflow-wrap: anywhere; }\r\n\r\n.overview__counts {\r\n  display: grid;\r\n  grid-template-columns: repeat(3, 1fr);\r\n  margin-top: 20px;\r\n  border-top: 1px solid var(--report-line);\r\n  padding-top: 16px;\r\n}\r\n\r\n.overview__counts div { display: flex; align-items: baseline; gap: 8px; }\r\n.overview__counts strong { font-size: 1.4rem; }\r\n.overview__counts span { color: var(--report-muted); }\r\n\r\n.section { margin-top: 24px; padding: 20px; }\r\n.section__heading { align-items: end; margin-bottom: 16px; }\r\n.section__heading p { margin: 0; color: var(--report-muted); text-align: right; }\r\n.findings,\r\n.category__grid { display: grid; gap: 12px; }\r\n.finding { padding: 16px; border-inline-start: 4px solid var(--report-unknown); }\r\n.finding__header { justify-content: flex-start; }\r\n.finding__title { margin-top: 10px; font-size: 1.08rem; }\r\n.finding__description,\r\n.finding__context { margin: 8px 0 0; }\r\n.finding__context { color: var(--report-muted); }\r\n\r\n.status--fail { color: var(--report-action); background: color-mix(in srgb, var(--report-action) 10%, var(--report-surface)); }\r\n.status--warn { color: var(--report-review); background: color-mix(in srgb, var(--report-review) 10%, var(--report-surface)); }\r\n.status--unknown,\r\n.status--info { color: var(--report-unknown); background: color-mix(in srgb, var(--report-unknown) 10%, var(--report-surface)); }\r\n.status--pass { color: var(--report-pass); background: color-mix(in srgb, var(--report-pass) 10%, var(--report-surface)); }\r\n.finding:has(.status--fail) { border-inline-start-color: var(--report-action); }\r\n.finding:has(.status--warn) { border-inline-start-color: var(--report-review); }\r\n.finding:has(.status--pass) { border-inline-start-color: var(--report-pass); }\r\n.priority { color: var(--report-muted); border: 1px solid var(--report-line); }\r\n\r\n.recommendation {\r\n  margin-top: 12px;\r\n  padding: 12px;\r\n  border-left: 3px solid var(--report-accent);\r\n  background: color-mix(in srgb, var(--report-accent) 6%, var(--report-surface));\r\n}\r\n.recommendation h4 { margin: 0 0 4px; }\r\n.recommendation p { margin: 0; }\r\n\r\ndetails { margin-top: 12px; }\r\nsummary { width: fit-content; cursor: pointer; font-weight: 700; }\r\nsummary:focus-visible,\r\na:focus-visible,\r\nbutton:focus-visible {\r\n  outline: 3px solid var(--report-accent);\r\n  outline-offset: 3px;\r\n}\r\ndetails dl,\r\n.metadata {\r\n  margin-top: 12px;\r\n}\r\ndetails dl {\r\n  display: grid;\r\n  grid-template-columns: minmax(120px, 180px) minmax(0, 1fr);\r\n  gap: 8px 16px;\r\n  padding: 12px;\r\n  border-radius: 8px;\r\n  background: color-mix(in srgb, var(--report-muted) 5%, var(--report-surface));\r\n}\r\ndetails dd { margin: 0; }\r\npre {\r\n  margin: 0;\r\n  white-space: pre-wrap;\r\n  overflow-wrap: anywhere;\r\n  font: 0.82rem/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;\r\n}\r\n\r\n.category { margin-top: 16px; }\r\n.category h2 { font-size: 1rem; }\r\n.category__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 8px; }\r\n.observation { padding: 12px; }\r\n.observation--limited { border-style: dashed; }\r\n.observation__heading h3 { font-size: .92rem; overflow-wrap: anywhere; }\r\n.observation__status { color: var(--report-muted); font-size: .8rem; }\r\n.observation__value { margin: 10px 0 0; }\r\n.empty-state { color: var(--report-muted); }\r\n\r\n.issue-list {\r\n  display: grid;\r\n  gap: 10px;\r\n  margin: 0;\r\n  padding: 0;\r\n  list-style: none;\r\n}\r\n.issue-list li { display: grid; grid-template-columns: minmax(160px, 1fr) auto; gap: 4px 16px; padding: 12px; }\r\n.issue-list li span { color: var(--report-review); font-weight: 700; }\r\n.issue-list li p { grid-column: 1 / -1; margin: 4px 0 0; }\r\n.issue-list li small { grid-column: 1 / -1; color: var(--report-muted); }\r\n.metadata { grid-template-columns: repeat(2, minmax(0, 1fr)); }\r\n\r\n@media (max-width: 760px) {\r\n  .report { width: min(100% - 20px, 1120px); padding-block: 20px 40px; }\r\n  .report__header,\r\n  .section__heading { align-items: flex-start; }\r\n  .report__header { flex-direction: column; }\r\n  .section__heading { display: block; }\r\n  .section__heading p { text-align: left; margin-top: 4px; }\r\n  .overview__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }\r\n  .category__grid { grid-template-columns: 1fr; }\r\n  .metadata { grid-template-columns: 1fr; }\r\n}\r\n\r\n@media (max-width: 480px) {\r\n  .overview__grid,\r\n  .overview__counts { grid-template-columns: 1fr; }\r\n  .overview__counts { gap: 8px; }\r\n  .finding__header { flex-wrap: wrap; }\r\n  details dl { grid-template-columns: 1fr; }\r\n  .issue-list li { grid-template-columns: 1fr; }\r\n}\r\n\r\n@media (prefers-color-scheme: dark) {\r\n  :host {\r\n    --report-bg: #11171d;\r\n    --report-surface: #192129;\r\n    --report-text: #edf2f5;\r\n    --report-muted: #abb6c0;\r\n    --report-line: #33404b;\r\n    --report-accent: #82add1;\r\n    --report-action: #d58a87;\r\n    --report-review: #d1b46c;\r\n    --report-unknown: #bac4cc;\r\n    --report-pass: #79baa3;\r\n  }\r\n}\r\n\r\n@media (prefers-reduced-motion: reduce) {\r\n  * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }\r\n}\r\n';
+const styles = ':host {\r\n  --report-bg: var(--embla-color-background);\r\n  --report-surface: var(--embla-color-surface);\r\n  --report-surface-subtle: var(--embla-color-surface-subtle);\r\n  --report-text: var(--embla-color-text-primary);\r\n  --report-muted: var(--embla-color-text-secondary);\r\n  --report-line: var(--embla-color-border-decorative);\r\n  --report-accent: var(--embla-color-brand);\r\n  --report-action: var(--embla-color-feedback-error-fg);\r\n  --report-review: var(--embla-color-feedback-warning-fg);\r\n  --report-info: var(--embla-color-feedback-info-fg);\r\n  --report-pass: var(--embla-color-feedback-success-fg);\r\n  display: block;\r\n  min-height: 100vh;\r\n  color: var(--report-text);\r\n  background: var(--report-bg);\r\n  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;\r\n  line-height: 1.5;\r\n}\r\n\r\n* { box-sizing: border-box; }\r\n\r\n.visually-hidden {\r\n  position: absolute;\r\n  width: 1px;\r\n  height: 1px;\r\n  padding: 0;\r\n  margin: -1px;\r\n  overflow: hidden;\r\n  clip: rect(0, 0, 0, 0);\r\n  white-space: nowrap;\r\n  border: 0;\r\n}\r\n\r\n.report {\r\n  width: min(1120px, calc(100% - 32px));\r\n  margin-inline: auto;\r\n  padding-block: 40px 72px;\r\n}\r\n\r\n.report__header,\r\n.section__heading,\r\n.finding__header,\r\n.observation__heading {\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: space-between;\r\n  gap: 16px;\r\n}\r\n\r\n.report__header h1,\r\n.section h2,\r\n.category h2,\r\n.finding__title,\r\n.observation h3 {\r\n  margin: 0;\r\n}\r\n\r\n.report__header h1 {\r\n  font-size: clamp(1.75rem, 3vw, 2.4rem);\r\n  line-height: 1.05;\r\n  letter-spacing: -.035em;\r\n}\r\n\r\n.eyebrow {\r\n  margin: 0 0 7px;\r\n  color: var(--embla-color-text-accent);\r\n  font-size: .72rem;\r\n  font-weight: 800;\r\n  letter-spacing: .11em;\r\n  text-transform: uppercase;\r\n}\r\n\r\n.collection-status,\r\n.status,\r\n.priority {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 8px;\r\n  width: fit-content;\r\n  border-radius: 999px;\r\n  padding: 6px 10px;\r\n  font-size: .78rem;\r\n  font-weight: 800;\r\n  white-space: nowrap;\r\n}\r\n\r\n.status__marker {\r\n  width: 7px;\r\n  height: 7px;\r\n  border-radius: 50%;\r\n  background: currentColor;\r\n}\r\n\r\n.collection-status {\r\n  color: var(--embla-color-feedback-info-fg);\r\n  background: var(--embla-color-feedback-info-bg);\r\n  border: 1px solid color-mix(in srgb, var(--embla-color-feedback-info-fg) 24%, transparent);\r\n}\r\n\r\n.collection-status--partial,\r\n.collection-status--unknown {\r\n  color: var(--report-review);\r\n  background: var(--embla-color-feedback-warning-bg);\r\n  border-color: color-mix(in srgb, var(--report-review) 24%, transparent);\r\n}\r\n\r\n.overview,\r\n.section,\r\n.finding,\r\n.observation,\r\n.issue-list li {\r\n  border: 1px solid var(--report-line);\r\n  border-radius: 14px;\r\n  background: var(--report-surface);\r\n}\r\n\r\n.overview {\r\n  margin-top: 28px;\r\n  overflow: hidden;\r\n  box-shadow: 0 16px 40px rgb(23 23 23 / 6%);\r\n}\r\n\r\n.overview__grid,\r\n.metadata {\r\n  display: grid;\r\n  grid-template-columns: repeat(4, minmax(0, 1fr));\r\n  gap: 16px;\r\n  margin: 0;\r\n  padding: 20px;\r\n}\r\n\r\n.overview__grid div,\r\n.metadata div { min-width: 0; }\r\n\r\ndt {\r\n  color: var(--report-muted);\r\n  font-size: .72rem;\r\n  font-weight: 800;\r\n  letter-spacing: .055em;\r\n  text-transform: uppercase;\r\n}\r\n\r\ndd {\r\n  margin: 5px 0 0;\r\n  overflow-wrap: anywhere;\r\n  font-weight: 650;\r\n}\r\n\r\n.overview__counts {\r\n  display: grid;\r\n  grid-template-columns: repeat(3, 1fr);\r\n  border-top: 1px solid var(--report-line);\r\n  background: var(--report-surface-subtle);\r\n}\r\n\r\n.overview__counts div {\r\n  display: flex;\r\n  align-items: baseline;\r\n  gap: 8px;\r\n  padding: 18px 20px;\r\n  border-right: 1px solid var(--report-line);\r\n}\r\n\r\n.overview__counts div:last-child { border-right: 0; }\r\n.overview__counts strong { font-size: 1.55rem; line-height: 1; }\r\n.overview__counts span { color: var(--report-muted); font-size: .86rem; }\r\n\r\n.section {\r\n  margin-top: 24px;\r\n  padding: 20px;\r\n  box-shadow: 0 10px 28px rgb(23 23 23 / 4%);\r\n}\r\n\r\n.section__heading {\r\n  align-items: end;\r\n  margin-bottom: 16px;\r\n  padding-bottom: 14px;\r\n  border-bottom: 1px solid var(--report-line);\r\n}\r\n\r\n.section__heading h2 {\r\n  font-size: 1.12rem;\r\n  letter-spacing: -.015em;\r\n}\r\n\r\n.section__heading p {\r\n  max-width: 430px;\r\n  margin: 0;\r\n  color: var(--report-muted);\r\n  text-align: right;\r\n  font-size: .82rem;\r\n}\r\n\r\n.findings,\r\n.category__grid { display: grid; gap: 12px; }\r\n\r\n.finding {\r\n  position: relative;\r\n  padding: 16px;\r\n  border-inline-start: 4px solid var(--report-info);\r\n}\r\n\r\n.finding__header { justify-content: flex-start; }\r\n.finding__title { margin-top: 10px; font-size: 1.08rem; }\r\n.finding__description,\r\n.finding__context { margin: 8px 0 0; }\r\n.finding__context { color: var(--report-muted); }\r\n\r\n.status--fail {\r\n  color: var(--report-action);\r\n  background: var(--embla-color-feedback-error-bg);\r\n  border: 1px solid color-mix(in srgb, var(--report-action) 18%, transparent);\r\n}\r\n\r\n.status--warn {\r\n  color: var(--report-review);\r\n  background: var(--embla-color-feedback-warning-bg);\r\n  border: 1px solid color-mix(in srgb, var(--report-review) 18%, transparent);\r\n}\r\n\r\n.status--unknown,\r\n.status--info {\r\n  color: var(--report-info);\r\n  background: var(--embla-color-feedback-info-bg);\r\n  border: 1px solid color-mix(in srgb, var(--report-info) 18%, transparent);\r\n}\r\n\r\n.status--pass {\r\n  color: var(--report-pass);\r\n  background: var(--embla-color-feedback-success-bg);\r\n  border: 1px solid color-mix(in srgb, var(--report-pass) 18%, transparent);\r\n}\r\n\r\n.finding:has(.status--fail) { border-inline-start-color: var(--report-action); }\r\n.finding:has(.status--warn) { border-inline-start-color: var(--report-review); }\r\n.finding:has(.status--pass) { border-inline-start-color: var(--report-pass); }\r\n\r\n.priority {\r\n  color: var(--report-muted);\r\n  border: 1px solid var(--report-line);\r\n  background: var(--report-surface-subtle);\r\n}\r\n\r\n.recommendation {\r\n  margin-top: 12px;\r\n  padding: 12px;\r\n  border-left: 3px solid var(--embla-color-brand);\r\n  border-radius: 0 8px 8px 0;\r\n  background: var(--embla-color-selected-bg);\r\n  color: var(--embla-color-selected-fg);\r\n}\r\n\r\n.recommendation h4 { margin: 0 0 4px; }\r\n.recommendation p { margin: 0; }\r\n\r\ndetails { margin-top: 12px; }\r\n\r\nsummary {\r\n  width: fit-content;\r\n  cursor: pointer;\r\n  color: var(--embla-color-link);\r\n  font-weight: 800;\r\n}\r\n\r\nsummary:focus-visible,\r\na:focus-visible,\r\nbutton:focus-visible {\r\n  outline: 3px solid var(--embla-color-focus-ring);\r\n  outline-offset: 3px;\r\n}\r\n\r\ndetails dl,\r\n.metadata { margin-top: 12px; }\r\n\r\ndetails dl {\r\n  display: grid;\r\n  grid-template-columns: minmax(120px, 180px) minmax(0, 1fr);\r\n  gap: 8px 16px;\r\n  padding: 12px;\r\n  border-radius: 8px;\r\n  background: var(--report-surface-subtle);\r\n}\r\n\r\ndetails dd { margin: 0; }\r\n\r\npre {\r\n  margin: 0;\r\n  white-space: pre-wrap;\r\n  overflow-wrap: anywhere;\r\n  font: 0.82rem/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;\r\n}\r\n\r\n.category { margin-top: 16px; }\r\n.category h2 {\r\n  font-size: .82rem;\r\n  color: var(--report-muted);\r\n  letter-spacing: .065em;\r\n  text-transform: uppercase;\r\n}\r\n\r\n.category__grid {\r\n  grid-template-columns: repeat(2, minmax(0, 1fr));\r\n  margin-top: 8px;\r\n}\r\n\r\n.observation { padding: 12px; }\r\n.observation--limited { border-style: dashed; }\r\n.observation__heading h3 { font-size: .92rem; overflow-wrap: anywhere; }\r\n.observation__status { color: var(--report-muted); font-size: .78rem; }\r\n.observation__value { margin: 10px 0 0; }\r\n.empty-state { margin: 12px 0 0; color: var(--report-muted); }\r\n\r\n.issue-list {\r\n  display: grid;\r\n  gap: 10px;\r\n  margin: 0;\r\n  padding: 0;\r\n  list-style: none;\r\n}\r\n\r\n.issue-list li {\r\n  display: grid;\r\n  grid-template-columns: minmax(160px, 1fr) auto;\r\n  gap: 4px 16px;\r\n  padding: 12px;\r\n}\r\n\r\n.issue-list li span { color: var(--report-review); font-weight: 800; }\r\n.issue-list li p { grid-column: 1 / -1; margin: 4px 0 0; }\r\n.issue-list li small { grid-column: 1 / -1; color: var(--report-muted); }\r\n.metadata { grid-template-columns: repeat(2, minmax(0, 1fr)); }\r\n\r\n@media (max-width: 760px) {\r\n  .report { width: min(100% - 20px, 1120px); padding-block: 20px 40px; }\r\n  .report__header,\r\n  .section__heading { align-items: flex-start; }\r\n  .report__header { flex-direction: column; }\r\n  .section__heading { display: block; }\r\n  .section__heading p { text-align: left; margin-top: 6px; }\r\n  .overview__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }\r\n  .category__grid { grid-template-columns: 1fr; }\r\n  .metadata { grid-template-columns: 1fr; }\r\n}\r\n\r\n@media (max-width: 480px) {\r\n  .overview__grid,\r\n  .overview__counts { grid-template-columns: 1fr; }\r\n  .overview__counts div { border-right: 0; border-bottom: 1px solid var(--report-line); }\r\n  .overview__counts div:last-child { border-bottom: 0; }\r\n  .finding__header { flex-wrap: wrap; }\r\n  details dl { grid-template-columns: 1fr; }\r\n  .issue-list li { grid-template-columns: 1fr; }\r\n}\r\n\r\n@media (prefers-reduced-motion: reduce) {\r\n  * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }\r\n}\r\n';
 function isRecord(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -786,7 +786,7 @@ function categorySection(title, observations) {
 function invalidReport() {
   return /* @__PURE__ */ d("main", { className: "report report--invalid", role: "main" }, /* @__PURE__ */ d("h1", null, "Report unavailable"), /* @__PURE__ */ d("p", null, "The embedded report data does not match a readable Kagong report contract."));
 }
-class KagongReport extends h {
+class KagongReport extends u {
   static get observedAttributes() {
     return ["report-data"];
   }
@@ -831,6 +831,7 @@ function updateCheckErrorMessage(error) {
 function updatePromptMessage(currentVersion, nextVersion) {
   return `Kagong ${nextVersion} is available (current version: ${currentVersion}). Do you want to download and install it now?`;
 }
+J.register(L);
 J.register(KagongReport);
 const bridge = {
   async runAudit() {
@@ -853,6 +854,13 @@ function requireElements() {
     throw new Error("The Kagong application shell is incomplete.");
   }
 }
+function setButtonDisabled(button, disabled) {
+  if (disabled) {
+    button.setAttribute("disabled", "");
+  } else {
+    button.removeAttribute("disabled");
+  }
+}
 function setUpdateStatus(message, isError = false) {
   requireElements();
   updateStatus.textContent = message;
@@ -866,8 +874,8 @@ function showRunning() {
   stateMessage.textContent = "Kagong is checking the current network and device configuration.";
   stateElement.hidden = false;
   reportElement.hidden = true;
-  runButton.disabled = true;
-  exportButton.disabled = true;
+  setButtonDisabled(runButton, true);
+  setButtonDisabled(exportButton, true);
 }
 function showReport(report) {
   requireElements();
@@ -877,8 +885,8 @@ function showReport(report) {
   stateTitle.textContent = "Local audit complete";
   stateMessage.textContent = "The report uses only evidence collected on this device.";
   stateElement.hidden = false;
-  runButton.disabled = false;
-  exportButton.disabled = false;
+  setButtonDisabled(runButton, false);
+  setButtonDisabled(exportButton, false);
 }
 function showError(error) {
   requireElements();
@@ -887,8 +895,8 @@ function showError(error) {
   stateMessage.textContent = auditErrorMessage(error);
   stateElement.hidden = false;
   reportElement.hidden = true;
-  runButton.disabled = false;
-  exportButton.disabled = true;
+  setButtonDisabled(runButton, false);
+  setButtonDisabled(exportButton, true);
 }
 async function runAudit() {
   showRunning();
@@ -907,7 +915,7 @@ async function runAudit() {
 }
 async function exportReport() {
   if (!currentReport) return;
-  exportButton.disabled = true;
+  setButtonDisabled(exportButton, true);
   try {
     const path = await save({
       title: "Export Kagong report",
@@ -924,7 +932,7 @@ async function exportReport() {
     stateMessage.textContent = auditErrorMessage(error);
     reportElement.hidden = false;
   } finally {
-    exportButton.disabled = currentReport === null;
+    setButtonDisabled(exportButton, currentReport === null);
   }
 }
 async function checkForUpdatesAtStartup() {

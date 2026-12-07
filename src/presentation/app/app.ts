@@ -1,4 +1,6 @@
-import { embla } from '@thorbeck/embla';
+import '@thorbeck/embla/reset.css';
+import '@thorbeck/embla/tokens.css';
+import { EmblaButton, embla } from '@thorbeck/embla';
 import { invoke } from '@tauri-apps/api/core';
 import { confirm, save } from '@tauri-apps/plugin-dialog';
 import { check } from '@tauri-apps/plugin-updater';
@@ -8,6 +10,7 @@ import { parseReportJson } from '../report/report-utils';
 import { auditErrorMessage, updateCheckErrorMessage, updatePromptMessage } from './app-utils';
 import './app.css';
 
+embla.register(EmblaButton);
 embla.register(ReportElement);
 
 interface AuditBridge {
@@ -28,8 +31,8 @@ const stateElement = document.querySelector<HTMLElement>('#audit-state');
 const stateTitle = document.querySelector<HTMLElement>('#audit-state-title');
 const stateMessage = document.querySelector<HTMLElement>('#audit-state-message');
 const reportElement = document.querySelector<ReportElement>('#report');
-const runButton = document.querySelector<HTMLButtonElement>('#run-audit');
-const exportButton = document.querySelector<HTMLButtonElement>('#export-report');
+const runButton = document.querySelector<EmblaButton>('#run-audit');
+const exportButton = document.querySelector<EmblaButton>('#export-report');
 const updateStatus = document.querySelector<HTMLElement>('#update-status');
 
 let currentReport: KagongReport | null = null;
@@ -37,6 +40,14 @@ let currentReport: KagongReport | null = null;
 function requireElements(): void {
   if (!stateElement || !stateTitle || !stateMessage || !reportElement || !runButton || !exportButton || !updateStatus) {
     throw new Error('The Kagong application shell is incomplete.');
+  }
+}
+
+function setButtonDisabled(button: EmblaButton, disabled: boolean): void {
+  if (disabled) {
+    button.setAttribute('disabled', '');
+  } else {
+    button.removeAttribute('disabled');
   }
 }
 
@@ -54,8 +65,8 @@ function showRunning(): void {
   stateMessage!.textContent = 'Kagong is checking the current network and device configuration.';
   stateElement!.hidden = false;
   reportElement!.hidden = true;
-  runButton!.disabled = true;
-  exportButton!.disabled = true;
+  setButtonDisabled(runButton!, true);
+  setButtonDisabled(exportButton!, true);
 }
 
 function showReport(report: KagongReport): void {
@@ -66,8 +77,8 @@ function showReport(report: KagongReport): void {
   stateTitle!.textContent = 'Local audit complete';
   stateMessage!.textContent = 'The report uses only evidence collected on this device.';
   stateElement!.hidden = false;
-  runButton!.disabled = false;
-  exportButton!.disabled = false;
+  setButtonDisabled(runButton!, false);
+  setButtonDisabled(exportButton!, false);
 }
 
 function showError(error: unknown): void {
@@ -77,8 +88,8 @@ function showError(error: unknown): void {
   stateMessage!.textContent = auditErrorMessage(error);
   stateElement!.hidden = false;
   reportElement!.hidden = true;
-  runButton!.disabled = false;
-  exportButton!.disabled = true;
+  setButtonDisabled(runButton!, false);
+  setButtonDisabled(exportButton!, true);
 }
 
 async function runAudit(): Promise<void> {
@@ -101,7 +112,7 @@ async function runAudit(): Promise<void> {
 async function exportReport(): Promise<void> {
   if (!currentReport) return;
 
-  exportButton!.disabled = true;
+  setButtonDisabled(exportButton!, true);
   try {
     const path = await save({
       title: 'Export Kagong report',
@@ -121,7 +132,7 @@ async function exportReport(): Promise<void> {
     reportElement!.hidden = false;
   }
   finally {
-    exportButton!.disabled = currentReport === null;
+    setButtonDisabled(exportButton!, currentReport === null);
   }
 }
 

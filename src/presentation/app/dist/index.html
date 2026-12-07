@@ -5,19 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>Kagong</title>
-  <script type="module" crossorigin src="/assets/index-CKs6nJ7T.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-D7rVylNg.css">
+  <script type="module" crossorigin src="/assets/index-DiCYEw9u.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-CDsz4mpF.css">
 </head>
 <body>
   <header class="app-bar">
-    <div>
+    <div class="app-bar__identity">
+      <span class="app-bar__mark" aria-hidden="true"></span>
+      <div>
       <p class="app-bar__eyebrow">Local network audit</p>
       <h1>Kagong</h1>
       <p id="update-status" class="app-bar__status" hidden></p>
+      </div>
     </div>
     <div class="app-bar__actions">
-      <button id="run-audit" type="button">Run again</button>
-      <button id="export-report" type="button" class="button--primary" disabled>Export report</button>
+      <embla-button id="run-audit" variant="secondary" type="button">Run again</embla-button>
+      <embla-button id="export-report" variant="primary" type="button" disabled>Export report</embla-button>
     </div>
   </header>
 

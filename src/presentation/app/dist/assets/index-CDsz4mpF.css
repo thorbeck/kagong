@@ -1,0 +1,609 @@
+*:where(
+  :not(html, iframe, canvas, img, svg, video, audio):not(svg *, symbol *)
+) {
+  all: unset;
+  display: revert;
+}
+
+/* Preferred box-sizing value */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Fix mobile Safari increase font-size on landscape mode */
+html {
+  -moz-text-size-adjust: none;
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+  color-scheme: light dark;
+}
+
+/* Reapply the pointer cursor for anchor tags */
+a,
+button {
+  cursor: revert;
+}
+
+/* Remove list styles (bullets/numbers) */
+ol,
+ul,
+menu,
+summary {
+  list-style: none;
+}
+
+/* Firefox: solve issue where nested ordered lists continue numbering from parent (https://bugzilla.mozilla.org/show_bug.cgi?id=1881517) */
+ol {
+  counter-reset: revert;
+}
+
+/* For images to not be able to exceed their container */
+img {
+  max-inline-size: 100%;
+  max-block-size: 100%;
+}
+
+/* removes spacing between cells in tables */
+table {
+  border-collapse: collapse;
+}
+
+/* Safari - solving issue when using user-select:none on the <body> text input doesn't working */
+input,
+textarea {
+  -webkit-user-select: auto;
+}
+
+/* revert the 'white-space' property for textarea elements on Safari */
+textarea {
+  white-space: revert;
+}
+
+/* minimum style to allow to style meter element */
+meter {
+  -webkit-appearance: revert;
+  appearance: revert;
+}
+
+/* preformatted text - use only for this feature */
+:where(pre) {
+  all: revert;
+  box-sizing: border-box;
+}
+
+/* reset default text opacity of input placeholder */
+::placeholder {
+  color: unset;
+}
+
+/* fix the feature of 'hidden' attribute.
+   display:revert; revert to element instead of attribute */
+:where([hidden]) {
+  display: none;
+}
+
+/* revert for bug in Chromium browsers
+   - fix for the content editable attribute will work properly.
+   - webkit-user-select: auto; added for Safari in case of using user-select:none on wrapper element*/
+:where([contenteditable]:not([contenteditable="false"])) {
+  -moz-user-modify: read-write;
+  -webkit-user-modify: read-write;
+  overflow-wrap: break-word;
+  -webkit-line-break: after-white-space;
+  -webkit-user-select: auto;
+}
+
+/* apply back the draggable feature - exist only in Chromium and Safari */
+:where([draggable="true"]) {
+  -webkit-user-drag: element;
+}
+
+/* Revert Modal native behavior */
+:where(dialog:modal) {
+  all: revert;
+  box-sizing: border-box;
+}
+
+/* Remove details summary webkit styles */
+::-webkit-details-marker {
+  display: none;
+}
+
+/* Enable animations to/from auto, fit-content, etc. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    interpolate-size: allow-keywords;
+  }
+}
+
+/* Improve text wrapping */
+h1, h2, h3, h4, h5, h6 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+:root {
+  /* Primitive tokens: neutral */
+  --embla-color-neutral-0: #ffffff;
+  --embla-color-neutral-50: #fafafa;
+  --embla-color-neutral-100: #f5f5f5;
+  --embla-color-neutral-200: #e5e5e5;
+  --embla-color-neutral-300: #d4d4d4;
+  --embla-color-neutral-400: #a3a3a3;
+  --embla-color-neutral-500: #737373;
+  --embla-color-neutral-600: #525252;
+  --embla-color-neutral-700: #404040;
+  --embla-color-neutral-800: #262626;
+  --embla-color-neutral-900: #171717;
+  --embla-color-neutral-950: #0a0a0a;
+
+  /* Primitive tokens: orange */
+  --embla-color-orange-50: #fff7ed;
+  --embla-color-orange-100: #ffedd5;
+  --embla-color-orange-200: #fed7aa;
+  --embla-color-orange-300: #fdba74;
+  --embla-color-orange-400: #fb923c;
+  --embla-color-orange-500: #f97316;
+  --embla-color-orange-600: #ea580c;
+  --embla-color-orange-700: #c2410c;
+  --embla-color-orange-800: #9a3412;
+  --embla-color-orange-900: #7c2d12;
+  --embla-color-orange-950: #431407;
+
+  /* Primitive tokens: semantic feedback */
+  --embla-color-success-50: #f0fdf4;
+  --embla-color-success-700: #15803d;
+  --embla-color-error-50: #fef2f2;
+  --embla-color-error-700: #b91c1c;
+  --embla-color-warning-50: #fefce8;
+  --embla-color-warning-800: #854d0e;
+  --embla-color-info-50: #eff6ff;
+  --embla-color-info-700: #1d4ed8;
+}
+
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  /* Semantic tokens */
+  --embla-color-brand: var(--embla-color-orange-500);
+  --embla-color-background: var(--embla-color-neutral-50);
+  --embla-color-surface: var(--embla-color-neutral-0);
+  --embla-color-surface-subtle: var(--embla-color-neutral-100);
+  --embla-color-text-primary: var(--embla-color-neutral-900);
+  --embla-color-text-secondary: var(--embla-color-neutral-600);
+  --embla-color-text-accent: var(--embla-color-orange-700);
+  --embla-color-link: var(--embla-color-orange-700);
+  --embla-color-border-interactive: var(--embla-color-neutral-500);
+  --embla-color-border-decorative: var(--embla-color-neutral-200);
+  --embla-color-focus-ring: var(--embla-color-orange-700);
+  --embla-color-selected-bg: var(--embla-color-orange-100);
+  --embla-color-selected-fg: var(--embla-color-orange-900);
+  --embla-color-disabled-bg: var(--embla-color-neutral-200);
+  --embla-color-disabled-fg: var(--embla-color-neutral-600);
+
+  --embla-color-feedback-success-fg: var(--embla-color-success-700);
+  --embla-color-feedback-success-bg: var(--embla-color-success-50);
+  --embla-color-feedback-error-fg: var(--embla-color-error-700);
+  --embla-color-feedback-error-bg: var(--embla-color-error-50);
+  --embla-color-feedback-warning-fg: var(--embla-color-warning-800);
+  --embla-color-feedback-warning-bg: var(--embla-color-warning-50);
+  --embla-color-feedback-info-fg: var(--embla-color-info-700);
+  --embla-color-feedback-info-bg: var(--embla-color-info-50);
+
+  /* Interactive state tokens */
+  --embla-color-action-primary-bg-default: var(--embla-color-orange-500);
+  --embla-color-action-primary-bg-hover: var(--embla-color-orange-600);
+  --embla-color-action-primary-bg-active: var(--embla-color-orange-700);
+  --embla-color-action-primary-fg-default: var(--embla-color-neutral-900);
+  --embla-color-action-primary-fg-hover: var(--embla-color-neutral-900);
+  --embla-color-action-primary-fg-active: var(--embla-color-neutral-0);
+  --embla-color-action-primary-border-default: var(--embla-color-orange-600);
+  --embla-color-action-primary-border-hover: var(--embla-color-orange-700);
+  --embla-color-action-primary-border-active: var(--embla-color-orange-700);
+
+  --embla-color-action-secondary-bg-default: transparent;
+  --embla-color-action-secondary-bg-hover: var(--embla-color-orange-50);
+  --embla-color-action-secondary-bg-active: var(--embla-color-orange-100);
+  --embla-color-action-secondary-fg-default: var(--embla-color-orange-700);
+  --embla-color-action-secondary-fg-hover: var(--embla-color-orange-700);
+  --embla-color-action-secondary-fg-active: var(--embla-color-orange-800);
+  --embla-color-action-secondary-border-default: var(--embla-color-orange-700);
+  --embla-color-action-secondary-border-hover: var(--embla-color-orange-700);
+  --embla-color-action-secondary-border-active: var(--embla-color-orange-800);
+
+  --embla-color-action-tertiary-bg-default: transparent;
+  --embla-color-action-tertiary-bg-hover: var(--embla-color-orange-50);
+  --embla-color-action-tertiary-bg-active: var(--embla-color-orange-100);
+  --embla-color-action-tertiary-fg-default: var(--embla-color-orange-700);
+  --embla-color-action-tertiary-fg-hover: var(--embla-color-orange-800);
+  --embla-color-action-tertiary-fg-active: var(--embla-color-orange-900);
+  --embla-color-action-tertiary-border-default: transparent;
+  --embla-color-action-tertiary-border-hover: transparent;
+  --embla-color-action-tertiary-border-active: transparent;
+
+  --embla-color-action-danger-bg-default: var(--embla-color-feedback-error-fg);
+  --embla-color-action-danger-bg-hover: #991b1b;
+  --embla-color-action-danger-bg-active: #7f1d1d;
+  --embla-color-action-danger-fg-default: var(--embla-color-neutral-0);
+  --embla-color-action-danger-fg-hover: var(--embla-color-neutral-0);
+  --embla-color-action-danger-fg-active: var(--embla-color-neutral-0);
+  --embla-color-action-danger-border-default: var(--embla-color-feedback-error-fg);
+  --embla-color-action-danger-border-hover: #991b1b;
+  --embla-color-action-danger-border-active: #7f1d1d;
+
+  --embla-color-action-disabled-bg: var(--embla-color-disabled-bg);
+  --embla-color-action-disabled-fg: var(--embla-color-disabled-fg);
+  --embla-color-action-disabled-border: var(--embla-color-disabled-bg);
+  --embla-color-action-loading-bg: var(--embla-color-surface-subtle);
+  --embla-color-action-loading-fg: var(--embla-color-text-secondary);
+  --embla-color-action-loading-border: var(--embla-color-border-interactive);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --embla-color-brand: var(--embla-color-orange-500);
+  --embla-color-background: var(--embla-color-neutral-950);
+  --embla-color-surface: var(--embla-color-neutral-900);
+  --embla-color-surface-subtle: var(--embla-color-neutral-800);
+  --embla-color-text-primary: var(--embla-color-neutral-50);
+  --embla-color-text-secondary: var(--embla-color-neutral-400);
+  --embla-color-text-accent: var(--embla-color-orange-400);
+  --embla-color-link: var(--embla-color-orange-400);
+  --embla-color-border-interactive: var(--embla-color-neutral-500);
+  --embla-color-border-decorative: var(--embla-color-neutral-700);
+  --embla-color-focus-ring: var(--embla-color-orange-400);
+  --embla-color-selected-bg: var(--embla-color-orange-950);
+  --embla-color-selected-fg: var(--embla-color-orange-300);
+  --embla-color-disabled-bg: var(--embla-color-neutral-800);
+  --embla-color-disabled-fg: var(--embla-color-neutral-400);
+
+  --embla-color-feedback-success-fg: #4ade80;
+  --embla-color-feedback-success-bg: #052e16;
+  --embla-color-feedback-error-fg: #fca5a5;
+  --embla-color-feedback-error-bg: #450a0a;
+  --embla-color-feedback-warning-fg: #fcd34d;
+  --embla-color-feedback-warning-bg: #451a03;
+  --embla-color-feedback-info-fg: #93c5fd;
+  --embla-color-feedback-info-bg: #172554;
+
+  --embla-color-action-primary-bg-default: var(--embla-color-orange-500);
+  --embla-color-action-primary-bg-hover: var(--embla-color-orange-600);
+  --embla-color-action-primary-bg-active: var(--embla-color-orange-700);
+  --embla-color-action-primary-fg-default: var(--embla-color-neutral-900);
+  --embla-color-action-primary-fg-hover: var(--embla-color-neutral-900);
+  --embla-color-action-primary-fg-active: var(--embla-color-neutral-0);
+  --embla-color-action-primary-border-default: var(--embla-color-orange-500);
+  --embla-color-action-primary-border-hover: var(--embla-color-orange-400);
+  --embla-color-action-primary-border-active: var(--embla-color-orange-300);
+
+  --embla-color-action-secondary-bg-default: transparent;
+  --embla-color-action-secondary-bg-hover: var(--embla-color-orange-950);
+  --embla-color-action-secondary-bg-active: var(--embla-color-orange-900);
+  --embla-color-action-secondary-fg-default: var(--embla-color-orange-300);
+  --embla-color-action-secondary-fg-hover: var(--embla-color-orange-300);
+  --embla-color-action-secondary-fg-active: var(--embla-color-orange-200);
+  --embla-color-action-secondary-border-default: var(--embla-color-orange-300);
+  --embla-color-action-secondary-border-hover: var(--embla-color-orange-200);
+  --embla-color-action-secondary-border-active: var(--embla-color-orange-200);
+
+  --embla-color-action-tertiary-bg-default: transparent;
+  --embla-color-action-tertiary-bg-hover: var(--embla-color-orange-950);
+  --embla-color-action-tertiary-bg-active: var(--embla-color-orange-900);
+  --embla-color-action-tertiary-fg-default: var(--embla-color-orange-300);
+  --embla-color-action-tertiary-fg-hover: var(--embla-color-orange-200);
+  --embla-color-action-tertiary-fg-active: var(--embla-color-orange-100);
+  --embla-color-action-tertiary-border-default: transparent;
+  --embla-color-action-tertiary-border-hover: transparent;
+  --embla-color-action-tertiary-border-active: transparent;
+
+  --embla-color-action-danger-bg-default: #b91c1c;
+  --embla-color-action-danger-bg-hover: #991b1b;
+  --embla-color-action-danger-bg-active: #7f1d1d;
+  --embla-color-action-danger-fg-default: #fee2e2;
+  --embla-color-action-danger-fg-hover: #fee2e2;
+  --embla-color-action-danger-fg-active: #ffffff;
+  --embla-color-action-danger-border-default: #ef4444;
+  --embla-color-action-danger-border-hover: #f87171;
+  --embla-color-action-danger-border-active: #fca5a5;
+
+  --embla-color-action-disabled-bg: var(--embla-color-disabled-bg);
+  --embla-color-action-disabled-fg: var(--embla-color-disabled-fg);
+  --embla-color-action-disabled-border: var(--embla-color-disabled-bg);
+  --embla-color-action-loading-bg: var(--embla-color-surface-subtle);
+  --embla-color-action-loading-fg: var(--embla-color-text-secondary);
+  --embla-color-action-loading-border: var(--embla-color-border-interactive);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']):not([data-theme='dark']) {
+    color-scheme: dark;
+
+    --embla-color-brand: var(--embla-color-orange-500);
+    --embla-color-background: var(--embla-color-neutral-950);
+    --embla-color-surface: var(--embla-color-neutral-900);
+    --embla-color-surface-subtle: var(--embla-color-neutral-800);
+    --embla-color-text-primary: var(--embla-color-neutral-50);
+    --embla-color-text-secondary: var(--embla-color-neutral-400);
+    --embla-color-text-accent: var(--embla-color-orange-400);
+    --embla-color-link: var(--embla-color-orange-400);
+    --embla-color-border-interactive: var(--embla-color-neutral-500);
+    --embla-color-border-decorative: var(--embla-color-neutral-700);
+    --embla-color-focus-ring: var(--embla-color-orange-400);
+    --embla-color-selected-bg: var(--embla-color-orange-950);
+    --embla-color-selected-fg: var(--embla-color-orange-300);
+    --embla-color-disabled-bg: var(--embla-color-neutral-800);
+    --embla-color-disabled-fg: var(--embla-color-neutral-400);
+
+    --embla-color-feedback-success-fg: #4ade80;
+    --embla-color-feedback-success-bg: #052e16;
+    --embla-color-feedback-error-fg: #fca5a5;
+    --embla-color-feedback-error-bg: #450a0a;
+    --embla-color-feedback-warning-fg: #fcd34d;
+    --embla-color-feedback-warning-bg: #451a03;
+    --embla-color-feedback-info-fg: #93c5fd;
+    --embla-color-feedback-info-bg: #172554;
+
+    --embla-color-action-primary-bg-default: var(--embla-color-orange-500);
+    --embla-color-action-primary-bg-hover: var(--embla-color-orange-600);
+    --embla-color-action-primary-bg-active: var(--embla-color-orange-700);
+    --embla-color-action-primary-fg-default: var(--embla-color-neutral-900);
+    --embla-color-action-primary-fg-hover: var(--embla-color-neutral-900);
+    --embla-color-action-primary-fg-active: var(--embla-color-neutral-0);
+    --embla-color-action-primary-border-default: var(--embla-color-orange-500);
+    --embla-color-action-primary-border-hover: var(--embla-color-orange-400);
+    --embla-color-action-primary-border-active: var(--embla-color-orange-300);
+
+    --embla-color-action-secondary-bg-default: transparent;
+    --embla-color-action-secondary-bg-hover: var(--embla-color-orange-950);
+    --embla-color-action-secondary-bg-active: var(--embla-color-orange-900);
+    --embla-color-action-secondary-fg-default: var(--embla-color-orange-300);
+    --embla-color-action-secondary-fg-hover: var(--embla-color-orange-300);
+    --embla-color-action-secondary-fg-active: var(--embla-color-orange-200);
+    --embla-color-action-secondary-border-default: var(--embla-color-orange-300);
+    --embla-color-action-secondary-border-hover: var(--embla-color-orange-200);
+    --embla-color-action-secondary-border-active: var(--embla-color-orange-200);
+
+    --embla-color-action-tertiary-bg-default: transparent;
+    --embla-color-action-tertiary-bg-hover: var(--embla-color-orange-950);
+    --embla-color-action-tertiary-bg-active: var(--embla-color-orange-900);
+    --embla-color-action-tertiary-fg-default: var(--embla-color-orange-300);
+    --embla-color-action-tertiary-fg-hover: var(--embla-color-orange-200);
+    --embla-color-action-tertiary-fg-active: var(--embla-color-orange-100);
+    --embla-color-action-tertiary-border-default: transparent;
+    --embla-color-action-tertiary-border-hover: transparent;
+    --embla-color-action-tertiary-border-active: transparent;
+
+    --embla-color-action-danger-bg-default: #b91c1c;
+    --embla-color-action-danger-bg-hover: #991b1b;
+    --embla-color-action-danger-bg-active: #7f1d1d;
+    --embla-color-action-danger-fg-default: #fee2e2;
+    --embla-color-action-danger-fg-hover: #fee2e2;
+    --embla-color-action-danger-fg-active: #ffffff;
+    --embla-color-action-danger-border-default: #ef4444;
+    --embla-color-action-danger-border-hover: #f87171;
+    --embla-color-action-danger-border-active: #fca5a5;
+
+    --embla-color-action-disabled-bg: var(--embla-color-disabled-bg);
+    --embla-color-action-disabled-fg: var(--embla-color-disabled-fg);
+    --embla-color-action-disabled-border: var(--embla-color-disabled-bg);
+    --embla-color-action-loading-bg: var(--embla-color-surface-subtle);
+    --embla-color-action-loading-fg: var(--embla-color-text-secondary);
+    --embla-color-action-loading-border: var(--embla-color-border-interactive);
+  }
+}
+:root {
+  --app-radius: 14px;
+  --app-shadow: 0 18px 48px rgb(23 23 23 / 8%);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--embla-color-background);
+  color: var(--embla-color-text-primary);
+}
+
+* { box-sizing: border-box; }
+
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  background:
+    radial-gradient(circle at 100% 0, var(--embla-color-selected-bg) 0, transparent 26rem),
+    var(--embla-color-background);
+}
+
+.app-bar {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 88px;
+  padding: 16px clamp(16px, 4vw, 48px);
+  border-bottom: 1px solid var(--embla-color-border-decorative);
+  background: color-mix(in srgb, var(--embla-color-surface) 92%, transparent);
+  backdrop-filter: blur(16px);
+}
+
+.app-bar__identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.app-bar__mark {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  border: 1px solid var(--embla-color-action-primary-border-default);
+  border-radius: 12px;
+  background:
+    linear-gradient(135deg, transparent 44%, var(--embla-color-action-primary-fg-default) 44%, var(--embla-color-action-primary-fg-default) 56%, transparent 56%),
+    var(--embla-color-brand);
+  box-shadow: inset 0 0 0 7px color-mix(in srgb, var(--embla-color-neutral-0) 18%, transparent);
+}
+
+.app-bar h1,
+.app-bar p,
+.audit-state h2,
+.audit-state p {
+  margin: 0;
+}
+
+.app-bar h1 {
+  font-size: 1.28rem;
+  line-height: 1.1;
+  letter-spacing: -.02em;
+}
+
+.app-bar__status {
+  max-width: 420px;
+  margin-top: 5px;
+  color: var(--embla-color-text-secondary);
+  font-size: .82rem;
+}
+
+.app-bar__status--error {
+  color: var(--embla-color-feedback-error-fg);
+}
+
+.app-bar__eyebrow {
+  margin-bottom: 3px;
+  color: var(--embla-color-text-accent);
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+}
+
+.app-bar__actions {
+  display: flex;
+  gap: 10px;
+}
+
+.app-bar embla-button {
+  --embla-button-border-radius: 9px;
+  --embla-button-padding: .65rem 1rem;
+  --embla-button-font-size: .88rem;
+  --embla-button-font-weight: 750;
+}
+
+embla-button::part(button):focus-visible {
+  outline: 3px solid var(--embla-color-focus-ring);
+  outline-offset: 3px;
+}
+
+main {
+  min-height: calc(100vh - 89px);
+}
+
+.audit-state {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  width: min(760px, calc(100% - 32px));
+  margin: 48px auto;
+  padding: 18px 20px;
+  border: 1px solid var(--embla-color-border-decorative);
+  border-radius: var(--app-radius);
+  background: var(--embla-color-surface);
+  box-shadow: var(--app-shadow);
+}
+
+.audit-state h2 {
+  font-size: 1rem;
+}
+
+.audit-state p {
+  margin-top: 4px;
+  color: var(--embla-color-text-secondary);
+  font-size: .92rem;
+}
+
+.audit-state__indicator {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--embla-color-brand);
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+}
+
+.audit-state--error {
+  border-color: var(--embla-color-feedback-error-fg);
+  background: var(--embla-color-feedback-error-bg);
+}
+
+.audit-state--error .audit-state__indicator {
+  border: 0;
+  background:
+    linear-gradient(var(--embla-color-neutral-0), var(--embla-color-neutral-0)) center / 2px 8px no-repeat,
+    linear-gradient(var(--embla-color-neutral-0), var(--embla-color-neutral-0)) center / 8px 2px no-repeat,
+    var(--embla-color-feedback-error-fg);
+  border-radius: 50%;
+  transform: rotate(45deg);
+  animation: none;
+}
+
+.audit-state--complete {
+  width: min(1120px, calc(100% - 32px));
+  margin: 24px auto 16px;
+  padding: 12px 16px;
+  background: var(--embla-color-feedback-success-bg);
+  border-color: color-mix(in srgb, var(--embla-color-feedback-success-fg) 35%, var(--embla-color-border-decorative));
+  box-shadow: none;
+}
+
+.audit-state--complete .audit-state__indicator {
+  border: 0;
+  border-radius: 4px;
+  background:
+    linear-gradient(135deg, transparent 48%, var(--embla-color-neutral-0) 48%, var(--embla-color-neutral-0) 58%, transparent 58%) 2px 2px / 14px 14px no-repeat,
+    var(--embla-color-feedback-success-fg);
+  animation: none;
+}
+
+kagong-report[hidden] {
+  display: none;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 560px) {
+  .app-bar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .app-bar__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .app-bar__actions embla-button {
+    display: block;
+  }
+
+  .app-bar__status {
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .audit-state__indicator {
+    animation: none;
+  }
+}

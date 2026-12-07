@@ -1,15 +1,9 @@
 :root {
-  color-scheme: light dark;
-  --app-background: #e9eef2;
-  --app-surface: #ffffff;
-  --app-text: #18212b;
-  --app-muted: #5d6976;
-  --app-line: #cfd8df;
-  --app-accent: #315f8a;
-  --app-error: #9d3432;
+  --app-radius: 14px;
+  --app-shadow: 0 18px 48px rgb(23 23 23 / 8%);
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  background: var(--app-background);
-  color: var(--app-text);
+  background: var(--embla-color-background);
+  color: var(--embla-color-text-primary);
 }
 
 * { box-sizing: border-box; }
@@ -20,6 +14,12 @@ body {
   margin: 0;
 }
 
+body {
+  background:
+    radial-gradient(circle at 100% 0, var(--embla-color-selected-bg) 0, transparent 26rem),
+    var(--embla-color-background);
+}
+
 .app-bar {
   position: sticky;
   z-index: 2;
@@ -28,10 +28,30 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  padding: 14px clamp(16px, 3vw, 36px);
-  border-bottom: 1px solid var(--app-line);
-  background: color-mix(in srgb, var(--app-surface) 94%, transparent);
-  backdrop-filter: blur(12px);
+  min-height: 88px;
+  padding: 16px clamp(16px, 4vw, 48px);
+  border-bottom: 1px solid var(--embla-color-border-decorative);
+  background: color-mix(in srgb, var(--embla-color-surface) 92%, transparent);
+  backdrop-filter: blur(16px);
+}
+
+.app-bar__identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.app-bar__mark {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  border: 1px solid var(--embla-color-action-primary-border-default);
+  border-radius: 12px;
+  background:
+    linear-gradient(135deg, transparent 44%, var(--embla-color-action-primary-fg-default) 44%, var(--embla-color-action-primary-fg-default) 56%, transparent 56%),
+    var(--embla-color-brand);
+  box-shadow: inset 0 0 0 7px color-mix(in srgb, var(--embla-color-neutral-0) 18%, transparent);
 }
 
 .app-bar h1,
@@ -42,24 +62,28 @@ body {
 }
 
 .app-bar h1 {
-  font-size: 1.35rem;
+  font-size: 1.28rem;
+  line-height: 1.1;
+  letter-spacing: -.02em;
 }
 
 .app-bar__status {
-  margin-top: 6px;
-  color: var(--app-muted);
-  font-size: .88rem;
+  max-width: 420px;
+  margin-top: 5px;
+  color: var(--embla-color-text-secondary);
+  font-size: .82rem;
 }
 
 .app-bar__status--error {
-  color: var(--app-error);
+  color: var(--embla-color-feedback-error-fg);
 }
 
 .app-bar__eyebrow {
-  color: var(--app-accent);
-  font-size: .72rem;
-  font-weight: 700;
-  letter-spacing: .08em;
+  margin-bottom: 3px;
+  color: var(--embla-color-text-accent);
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .11em;
   text-transform: uppercase;
 }
 
@@ -68,79 +92,86 @@ body {
   gap: 10px;
 }
 
-button {
-  min-height: 42px;
-  padding: 9px 15px;
-  border: 1px solid var(--app-line);
-  border-radius: 8px;
-  background: var(--app-surface);
-  color: var(--app-text);
-  font: inherit;
-  font-weight: 650;
-  cursor: pointer;
+.app-bar embla-button {
+  --embla-button-border-radius: 9px;
+  --embla-button-padding: .65rem 1rem;
+  --embla-button-font-size: .88rem;
+  --embla-button-font-weight: 750;
 }
 
-button:disabled {
-  cursor: not-allowed;
-  opacity: .55;
+embla-button::part(button):focus-visible {
+  outline: 3px solid var(--embla-color-focus-ring);
+  outline-offset: 3px;
 }
 
-.button--primary {
-  border-color: var(--app-accent);
-  background: var(--app-accent);
-  color: #ffffff;
-}
-
-button:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--app-accent) 45%, transparent);
-  outline-offset: 2px;
+main {
+  min-height: calc(100vh - 89px);
 }
 
 .audit-state {
-  display: flex;
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
   align-items: center;
-  gap: 16px;
-  width: min(720px, calc(100% - 32px));
+  gap: 14px;
+  width: min(760px, calc(100% - 32px));
   margin: 48px auto;
-  padding: 20px;
-  border: 1px solid var(--app-line);
-  border-radius: 12px;
-  background: var(--app-surface);
+  padding: 18px 20px;
+  border: 1px solid var(--embla-color-border-decorative);
+  border-radius: var(--app-radius);
+  background: var(--embla-color-surface);
+  box-shadow: var(--app-shadow);
+}
+
+.audit-state h2 {
+  font-size: 1rem;
+}
+
+.audit-state p {
+  margin-top: 4px;
+  color: var(--embla-color-text-secondary);
+  font-size: .92rem;
 }
 
 .audit-state__indicator {
-  width: 14px;
-  height: 14px;
-  flex: 0 0 auto;
-  border: 2px solid var(--app-accent);
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--embla-color-brand);
   border-top-color: transparent;
   border-radius: 50%;
   animation: spin .8s linear infinite;
 }
 
-.audit-state p {
-  margin-top: 4px;
-  color: var(--app-muted);
-}
-
 .audit-state--error {
-  border-color: color-mix(in srgb, var(--app-error) 55%, var(--app-line));
+  border-color: var(--embla-color-feedback-error-fg);
+  background: var(--embla-color-feedback-error-bg);
 }
 
 .audit-state--error .audit-state__indicator {
-  border-color: var(--app-error);
-  background: var(--app-error);
+  border: 0;
+  background:
+    linear-gradient(var(--embla-color-neutral-0), var(--embla-color-neutral-0)) center / 2px 8px no-repeat,
+    linear-gradient(var(--embla-color-neutral-0), var(--embla-color-neutral-0)) center / 8px 2px no-repeat,
+    var(--embla-color-feedback-error-fg);
+  border-radius: 50%;
+  transform: rotate(45deg);
   animation: none;
 }
 
 .audit-state--complete {
-  width: min(720px, calc(100% - 32px));
-  margin: 24px auto 0;
+  width: min(1120px, calc(100% - 32px));
+  margin: 24px auto 16px;
+  padding: 12px 16px;
+  background: var(--embla-color-feedback-success-bg);
+  border-color: color-mix(in srgb, var(--embla-color-feedback-success-fg) 35%, var(--embla-color-border-decorative));
+  box-shadow: none;
 }
 
 .audit-state--complete .audit-state__indicator {
   border: 0;
-  background: var(--app-accent);
+  border-radius: 4px;
+  background:
+    linear-gradient(135deg, transparent 48%, var(--embla-color-neutral-0) 48%, var(--embla-color-neutral-0) 58%, transparent 58%) 2px 2px / 14px 14px no-repeat,
+    var(--embla-color-feedback-success-fg);
   animation: none;
 }
 
@@ -162,21 +193,18 @@ kagong-report[hidden] {
     display: grid;
     grid-template-columns: 1fr 1fr;
   }
+
+  .app-bar__actions embla-button {
+    display: block;
+  }
+
+  .app-bar__status {
+    max-width: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .audit-state__indicator {
     animation: none;
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --app-background: #0d1318;
-    --app-surface: #182129;
-    --app-text: #e8edf1;
-    --app-muted: #aeb8c1;
-    --app-line: #34414b;
-    --app-accent: #79a9d1;
   }
 }
