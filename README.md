@@ -241,6 +241,28 @@ npm run tauri -- build
 
 The installer is written to `src-tauri\target\release\bundle\nsis\`.
 
+Downloadable desktop builds are published in GitHub Releases:
+
+- https://github.com/thorbeck/kagong/releases
+
+On startup, the app checks the latest stable release metadata and can prompt to download and install an update.
+
+Maintainer release and update setup:
+
+1. Generate updater keys once:
+
+   ```powershell
+   npm run tauri signer generate -- -w "$HOME\.tauri\kagong.key"
+   ```
+
+2. Add the public key content to `src-tauri\tauri.conf.json` as `plugins.updater.pubkey`.
+3. Configure repository secrets:
+   - `TAURI_SIGNING_PRIVATE_KEY` (path or private key content)
+   - `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` (optional)
+4. Create and push a stable tag (for example `v0.2.0`) to trigger `.github/workflows/release-desktop.yml`.
+
+The workflow publishes installer assets and `latest.json` metadata used by the in-app updater.
+
 ### PowerShell and portable report
 
 The command-line workflow remains available without the desktop application.

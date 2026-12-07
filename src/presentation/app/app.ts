@@ -1,10 +1,11 @@
 import { embla } from '@thorbeck/embla';
 import { invoke } from '@tauri-apps/api/core';
-import { save } from '@tauri-apps/plugin-dialog';
+import { confirm, save } from '@tauri-apps/plugin-dialog';
+import { check } from '@tauri-apps/plugin-updater';
 import type { KagongReport } from '../report-contract';
 import { KagongReport as ReportElement } from '../report/report-shell';
 import { parseReportJson } from '../report/report-utils';
-import { auditErrorMessage } from './app-utils';
+import { auditErrorMessage, updateCheckErrorMessage, updatePromptMessage } from './app-utils';
 import './app.css';
 
 embla.register(ReportElement);
@@ -29,13 +30,21 @@ const stateMessage = document.querySelector<HTMLElement>('#audit-state-message')
 const reportElement = document.querySelector<ReportElement>('#report');
 const runButton = document.querySelector<HTMLButtonElement>('#run-audit');
 const exportButton = document.querySelector<HTMLButtonElement>('#export-report');
+const updateStatus = document.querySelector<HTMLElement>('#update-status');
 
 let currentReport: KagongReport | null = null;
 
 function requireElements(): void {
-  if (!stateElement || !stateTitle || !stateMessage || !reportElement || !runButton || !exportButton) {
+  if (!stateElement || !stateTitle || !stateMessage || !reportElement || !runButton || !exportButton || !updateStatus) {
     throw new Error('The Kagong application shell is incomplete.');
   }
+}
+
+function setUpdateStatus(message: string, isError = false): void {
+  requireElements();
+  updateStatus!.textContent = message;
+  updateStatus!.className = isError ? 'app-bar__status app-bar__status--error' : 'app-bar__status';
+  updateStatus!.hidden = message.length === 0;
 }
 
 function showRunning(): void {
@@ -116,7 +125,50 @@ async function exportReport(): Promise<void> {
   }
 }
 
+async function checkForUpdatesAtStartup(): Promise<void> {
+  setUpdateStatus('Checking for updates...');
+  try {
+    const update = await check();
+    if (!update) {
+      setUpdateStatus('App is up to date.');
+      return;
+    }
+
+    setUpdateStatus(`Update ${update.version} is available.`);
+    const installNow = await confirm(
+      updatePromptMessage(update.currentVersion, update.version),
+      {
+        title: 'Update available',
+        kind: 'info',
+        okLabel: 'Install now',
+        cancelLabel: 'Later'
+      }
+    );
+
+    if (!installNow) {
+      await update.close();
+      setUpdateStatus(`Update ${update.version} is available. You can install it on a later launch.`);
+      return;
+    }
+
+    setUpdateStatus(`Installing update ${update.version}...`);
+    await update.downloadAndInstall();
+  }
+  catch (error) {
+    setUpdateStatus(updateCheckErrorMessage(error), true);
+  }
+}
+
+async function runStartupFlow(): Promise<void> {
+  try {
+    await runAudit();
+  }
+  finally {
+    await checkForUpdatesAtStartup();
+  }
+}
+
 requireElements();
 runButton!.addEventListener('click', () => void runAudit());
 exportButton!.addEventListener('click', () => void exportReport());
-void runAudit();
+void runStartupFlow();

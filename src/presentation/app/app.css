@@ -45,6 +45,16 @@ body {
   font-size: 1.35rem;
 }
 
+.app-bar__status {
+  margin-top: 6px;
+  color: var(--app-muted);
+  font-size: .88rem;
+}
+
+.app-bar__status--error {
+  color: var(--app-error);
+}
+
 .app-bar__eyebrow {
   color: var(--app-accent);
   font-size: .72rem;

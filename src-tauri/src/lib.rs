@@ -161,6 +161,7 @@ async fn export_report(app: AppHandle, report: Value, path: String) -> Result<()
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![run_audit, export_report])
         .setup(|app| {
             if cfg!(debug_assertions) {

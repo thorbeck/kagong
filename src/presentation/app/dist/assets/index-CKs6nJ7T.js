@@ -350,18 +350,315 @@ const J = {
     return e || customElements.define(t, o), t;
   }
 };
+function __classPrivateFieldGet(receiver, state, kind, f2) {
+  if (kind === "a" && !f2) throw new TypeError("Private accessor was defined without a getter");
+  if (typeof state === "function" ? receiver !== state || !f2 : !state.has(receiver)) throw new TypeError("Cannot read private member from an object whose class did not declare it");
+  return kind === "m" ? f2 : kind === "a" ? f2.call(receiver) : f2 ? f2.value : state.get(receiver);
+}
+function __classPrivateFieldSet(receiver, state, value, kind, f2) {
+  if (typeof state === "function" ? receiver !== state || true : !state.has(receiver)) throw new TypeError("Cannot write private member to an object whose class did not declare it");
+  return state.set(receiver, value), value;
+}
 typeof SuppressedError === "function" ? SuppressedError : function(error, suppressed, message) {
   var e = new Error(message);
   return e.name = "SuppressedError", e.error = error, e.suppressed = suppressed, e;
 };
+var _Channel_instances, _Channel_onmessage, _Channel_nextMessageIndex, _Channel_pendingMessages, _Channel_messageEndIndex, _Channel_deliver, _Resource_rid;
+const SERIALIZE_TO_IPC_FN = "__TAURI_TO_IPC_KEY__";
+function transformCallback(callback, once = false) {
+  return window.__TAURI_INTERNALS__.transformCallback(callback, once);
+}
+class Channel {
+  constructor(onmessage) {
+    _Channel_instances.add(this);
+    _Channel_onmessage.set(this, void 0);
+    _Channel_nextMessageIndex.set(this, 0);
+    _Channel_pendingMessages.set(this, []);
+    _Channel_messageEndIndex.set(this, void 0);
+    __classPrivateFieldSet(this, _Channel_onmessage, onmessage || (() => {
+    }));
+    this.id = transformCallback((rawMessage) => {
+      const index = rawMessage.index;
+      if ("end" in rawMessage) {
+        if (index == __classPrivateFieldGet(this, _Channel_nextMessageIndex, "f")) {
+          this.cleanupCallback();
+        } else {
+          __classPrivateFieldSet(this, _Channel_messageEndIndex, index);
+        }
+        return;
+      }
+      const message = rawMessage.message;
+      if (index == __classPrivateFieldGet(this, _Channel_nextMessageIndex, "f")) {
+        __classPrivateFieldGet(this, _Channel_instances, "m", _Channel_deliver).call(this, message);
+        __classPrivateFieldSet(this, _Channel_nextMessageIndex, __classPrivateFieldGet(this, _Channel_nextMessageIndex, "f") + 1);
+        while (__classPrivateFieldGet(this, _Channel_nextMessageIndex, "f") in __classPrivateFieldGet(this, _Channel_pendingMessages, "f")) {
+          const message2 = __classPrivateFieldGet(this, _Channel_pendingMessages, "f")[__classPrivateFieldGet(this, _Channel_nextMessageIndex, "f")];
+          __classPrivateFieldGet(this, _Channel_instances, "m", _Channel_deliver).call(this, message2);
+          delete __classPrivateFieldGet(this, _Channel_pendingMessages, "f")[__classPrivateFieldGet(this, _Channel_nextMessageIndex, "f")];
+          __classPrivateFieldSet(this, _Channel_nextMessageIndex, __classPrivateFieldGet(this, _Channel_nextMessageIndex, "f") + 1);
+        }
+        if (__classPrivateFieldGet(this, _Channel_nextMessageIndex, "f") === __classPrivateFieldGet(this, _Channel_messageEndIndex, "f")) {
+          this.cleanupCallback();
+        }
+      } else {
+        __classPrivateFieldGet(this, _Channel_pendingMessages, "f")[index] = message;
+      }
+    });
+  }
+  cleanupCallback() {
+    window.__TAURI_INTERNALS__.unregisterCallback(this.id);
+  }
+  /**
+   * The handler called for every message sent by the Rust side of this channel.
+   *
+   * Assigning a new handler replaces the previous one; messages that arrived
+   * before a handler was set are not replayed, so set it (or pass it to the
+   * constructor) before sending the channel to the backend.
+   */
+  set onmessage(handler) {
+    __classPrivateFieldSet(this, _Channel_onmessage, handler);
+  }
+  get onmessage() {
+    return __classPrivateFieldGet(this, _Channel_onmessage, "f");
+  }
+  [(_Channel_onmessage = /* @__PURE__ */ new WeakMap(), _Channel_nextMessageIndex = /* @__PURE__ */ new WeakMap(), _Channel_pendingMessages = /* @__PURE__ */ new WeakMap(), _Channel_messageEndIndex = /* @__PURE__ */ new WeakMap(), _Channel_instances = /* @__PURE__ */ new WeakSet(), _Channel_deliver = function _Channel_deliver2(message) {
+    try {
+      __classPrivateFieldGet(this, _Channel_onmessage, "f").call(this, message);
+    } catch (error) {
+      queueMicrotask(() => {
+        throw error;
+      });
+    }
+  }, SERIALIZE_TO_IPC_FN)]() {
+    return `__CHANNEL__:${this.id}`;
+  }
+  toJSON() {
+    return this[SERIALIZE_TO_IPC_FN]();
+  }
+}
 async function invoke(cmd, args = {}, options) {
   return window.__TAURI_INTERNALS__.invoke(cmd, args, options);
+}
+class Resource {
+  get rid() {
+    return __classPrivateFieldGet(this, _Resource_rid, "f");
+  }
+  constructor(rid) {
+    _Resource_rid.set(this, void 0);
+    __classPrivateFieldSet(this, _Resource_rid, rid);
+  }
+  /**
+   * Destroys and cleans up this resource from memory.
+   * **You should not call any method on this object anymore and should drop any reference to it.**
+   *
+   * @remarks Uses the `core:resources:allow-close` permission, which is part of
+   * the `core:resources:default` permission set enabled by default.
+   */
+  async close() {
+    return invoke("plugin:resources|close", {
+      rid: this.rid
+    });
+  }
+  async [(_Resource_rid = /* @__PURE__ */ new WeakMap(), Symbol.asyncDispose)]() {
+    await this.close();
+  }
+}
+function buttonsToRust(buttons) {
+  if (buttons === void 0) {
+    return void 0;
+  }
+  if (typeof buttons === "string") {
+    return buttons;
+  } else if ("ok" in buttons && "cancel" in buttons) {
+    return { OkCancelCustom: [buttons.ok, buttons.cancel] };
+  } else if ("yes" in buttons && "no" in buttons && "cancel" in buttons) {
+    return {
+      YesNoCancelCustom: [buttons.yes, buttons.no, buttons.cancel]
+    };
+  } else if ("ok" in buttons) {
+    return { OkCustom: buttons.ok };
+  }
+  return void 0;
 }
 async function save(options = {}) {
   if (typeof options === "object") {
     Object.freeze(options);
   }
   return await invoke("plugin:dialog|save", { options });
+}
+async function messageCommand(message, options) {
+  return await invoke("plugin:dialog|message", {
+    message,
+    title: options?.title,
+    kind: options?.kind,
+    buttons: buttonsToRust(options?.buttons)
+  });
+}
+async function confirm(message, options) {
+  const opts = typeof options === "string" ? { title: options } : options;
+  const customButtons = opts?.okLabel || opts?.cancelLabel;
+  const okLabel = opts?.okLabel ?? "Ok";
+  return await messageCommand(message, {
+    title: opts?.title,
+    kind: opts?.kind,
+    buttons: customButtons ? { ok: okLabel, cancel: opts.cancelLabel ?? "Cancel" } : "OkCancel"
+  }) === okLabel;
+}
+class Update extends Resource {
+  /**
+   * Creates an update from the metadata returned by the backend.
+   * You should not need to call this yourself, use {@linkcode check} instead.
+   *
+   * @param metadata The update information returned by the backend, including the resource identifier of the update.
+   *
+   * @example
+   * ```typescript
+   * import { check } from '@tauri-apps/plugin-updater';
+   * // the update instance is created for you by `check`
+   * const update = await check();
+   * ```
+   */
+  constructor(metadata) {
+    super(metadata.rid);
+    this.available = true;
+    this.currentVersion = metadata.currentVersion;
+    this.version = metadata.version;
+    this.date = metadata.date;
+    this.body = metadata.body;
+    this.rawJson = metadata.rawJson;
+  }
+  /**
+   * Downloads the updater package. Call {@linkcode install} later to install it.
+   *
+   * @example
+   * ```typescript
+   * import { check } from '@tauri-apps/plugin-updater';
+   *
+   * const update = await check();
+   * if (update) {
+   *   let downloaded = 0;
+   *   await update.download((event) => {
+   *     if (event.event === 'Progress') {
+   *       downloaded += event.data.chunkLength;
+   *       console.log(`downloaded ${downloaded} bytes`);
+   *     }
+   *   });
+   *   await update.install();
+   * }
+   * ```
+   *
+   * @param onEvent Callback invoked with a `Started` event when the first chunk is received, a `Progress` event for every downloaded chunk and a `Finished` event when the download completes.
+   * @param options The headers and the timeout to use for the download request.
+   */
+  async download(onEvent, options) {
+    const channel = new Channel();
+    if (onEvent) {
+      channel.onmessage = onEvent;
+    }
+    const downloadedBytesRid = await invoke("plugin:updater|download", {
+      onEvent: channel,
+      rid: this.rid,
+      ...options,
+      headers: toRustHeaders(options?.headers)
+    });
+    await this.downloadedBytes?.close().catch(() => {
+    });
+    this.downloadedBytes = new Resource(downloadedBytesRid);
+  }
+  /**
+   * Install downloaded updater package. Must be called after {@linkcode download}.
+   *
+   * ## Platform-specific:
+   *
+   * - **Windows:** This function exits the app after launching the updater installer successfully
+   * - **macOS / Linux:** You need to relaunch the app to run the newly install version
+   *
+   * @example
+   * ```typescript
+   * import { check } from '@tauri-apps/plugin-updater';
+   *
+   * const update = await check();
+   * if (update) {
+   *   await update.download();
+   *   await update.install();
+   * }
+   * ```
+   *
+   * @param options Options for the installation, such as whether the Windows installer should restart the app afterwards.
+   */
+  async install(options) {
+    if (!this.downloadedBytes) {
+      throw new Error("Update.install called before Update.download");
+    }
+    await invoke("plugin:updater|install", {
+      updateRid: this.rid,
+      bytesRid: this.downloadedBytes.rid,
+      ...options
+    });
+    this.downloadedBytes = void 0;
+  }
+  /**
+   * Downloads the updater package and installs it
+   *
+   * ## Platform-specific:
+   *
+   * - **Windows:** This function exits the app after launching the updater installer successfully
+   * - **macOS / Linux:** You need to relaunch the app to run the newly install version
+   *
+   * @example
+   * ```typescript
+   * import { check } from '@tauri-apps/plugin-updater';
+   *
+   * const update = await check();
+   * if (update) {
+   *   await update.downloadAndInstall((event) => {
+   *     console.log(event.event);
+   *   });
+   * }
+   * ```
+   *
+   * @param onEvent Callback invoked with a `Started` event when the first chunk is received, a `Progress` event for every downloaded chunk and a `Finished` event when the download completes.
+   * @param options The headers and the timeout to use for the download request, and the installation options.
+   */
+  async downloadAndInstall(onEvent, options) {
+    const channel = new Channel();
+    if (onEvent) {
+      channel.onmessage = onEvent;
+    }
+    await invoke("plugin:updater|download_and_install", {
+      onEvent: channel,
+      rid: this.rid,
+      ...options,
+      headers: toRustHeaders(options?.headers)
+    });
+  }
+  /**
+   * Releases the update resource and the downloaded bytes held by the backend.
+   *
+   * @example
+   * ```typescript
+   * import { check } from '@tauri-apps/plugin-updater';
+   *
+   * const update = await check();
+   * if (update) {
+   *   await update.close();
+   * }
+   * ```
+   */
+  async close() {
+    await this.downloadedBytes?.close();
+    await super.close();
+  }
+}
+async function check(options) {
+  const metadata = await invoke("plugin:updater|check", {
+    ...options,
+    headers: toRustHeaders(options?.headers)
+  });
+  return metadata ? new Update(metadata) : null;
+}
+function toRustHeaders(headers) {
+  return headers ? Array.from(new Headers(headers).entries()) : void 0;
 }
 const styles = ':host {\r\n  --report-bg: #f4f6f8;\r\n  --report-surface: #ffffff;\r\n  --report-text: #18212b;\r\n  --report-muted: #5d6976;\r\n  --report-line: #dbe1e7;\r\n  --report-accent: #315f8a;\r\n  --report-action: #a33a38;\r\n  --report-review: #8a6718;\r\n  --report-unknown: #606d79;\r\n  --report-pass: #28705a;\r\n  display: block;\r\n  min-height: 100vh;\r\n  color: var(--report-text);\r\n  background: var(--report-bg);\r\n  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;\r\n  line-height: 1.5;\r\n}\r\n\r\n* { box-sizing: border-box; }\r\n\r\n.visually-hidden {\r\n  position: absolute;\r\n  width: 1px;\r\n  height: 1px;\r\n  padding: 0;\r\n  margin: -1px;\r\n  overflow: hidden;\r\n  clip: rect(0, 0, 0, 0);\r\n  white-space: nowrap;\r\n  border: 0;\r\n}\r\n\r\n.report {\r\n  width: min(1120px, calc(100% - 32px));\r\n  margin-inline: auto;\r\n  padding-block: 32px 64px;\r\n}\r\n\r\n.report__header,\r\n.section__heading,\r\n.finding__header,\r\n.observation__heading {\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: space-between;\r\n  gap: 16px;\r\n}\r\n\r\n.report__header h1,\r\n.section h2,\r\n.category h2,\r\n.finding__title,\r\n.observation h3 {\r\n  margin: 0;\r\n}\r\n\r\n.report__header h1 { font-size: clamp(1.65rem, 3vw, 2.35rem); }\r\n.eyebrow { margin: 0 0 4px; color: var(--report-accent); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }\r\n\r\n.collection-status,\r\n.status,\r\n.priority {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 8px;\r\n  width: fit-content;\r\n  border-radius: 999px;\r\n  padding: 5px 10px;\r\n  font-size: .82rem;\r\n  font-weight: 700;\r\n  white-space: nowrap;\r\n}\r\n\r\n.status__marker { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }\r\n.collection-status { color: var(--report-accent); background: color-mix(in srgb, var(--report-accent) 10%, var(--report-surface)); }\r\n.collection-status--partial { color: var(--report-review); }\r\n\r\n.overview,\r\n.section,\r\n.finding,\r\n.observation,\r\n.issue-list li {\r\n  background: var(--report-surface);\r\n  border: 1px solid var(--report-line);\r\n  border-radius: 12px;\r\n}\r\n\r\n.overview { margin-top: 24px; padding: 20px; }\r\n.overview__grid,\r\n.metadata {\r\n  display: grid;\r\n  grid-template-columns: repeat(4, minmax(0, 1fr));\r\n  gap: 16px;\r\n  margin: 0;\r\n}\r\n\r\n.overview__grid div,\r\n.metadata div { min-width: 0; }\r\ndt { color: var(--report-muted); font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }\r\ndd { margin: 4px 0 0; overflow-wrap: anywhere; }\r\n\r\n.overview__counts {\r\n  display: grid;\r\n  grid-template-columns: repeat(3, 1fr);\r\n  margin-top: 20px;\r\n  border-top: 1px solid var(--report-line);\r\n  padding-top: 16px;\r\n}\r\n\r\n.overview__counts div { display: flex; align-items: baseline; gap: 8px; }\r\n.overview__counts strong { font-size: 1.4rem; }\r\n.overview__counts span { color: var(--report-muted); }\r\n\r\n.section { margin-top: 24px; padding: 20px; }\r\n.section__heading { align-items: end; margin-bottom: 16px; }\r\n.section__heading p { margin: 0; color: var(--report-muted); text-align: right; }\r\n.findings,\r\n.category__grid { display: grid; gap: 12px; }\r\n.finding { padding: 16px; border-inline-start: 4px solid var(--report-unknown); }\r\n.finding__header { justify-content: flex-start; }\r\n.finding__title { margin-top: 10px; font-size: 1.08rem; }\r\n.finding__description,\r\n.finding__context { margin: 8px 0 0; }\r\n.finding__context { color: var(--report-muted); }\r\n\r\n.status--fail { color: var(--report-action); background: color-mix(in srgb, var(--report-action) 10%, var(--report-surface)); }\r\n.status--warn { color: var(--report-review); background: color-mix(in srgb, var(--report-review) 10%, var(--report-surface)); }\r\n.status--unknown,\r\n.status--info { color: var(--report-unknown); background: color-mix(in srgb, var(--report-unknown) 10%, var(--report-surface)); }\r\n.status--pass { color: var(--report-pass); background: color-mix(in srgb, var(--report-pass) 10%, var(--report-surface)); }\r\n.finding:has(.status--fail) { border-inline-start-color: var(--report-action); }\r\n.finding:has(.status--warn) { border-inline-start-color: var(--report-review); }\r\n.finding:has(.status--pass) { border-inline-start-color: var(--report-pass); }\r\n.priority { color: var(--report-muted); border: 1px solid var(--report-line); }\r\n\r\n.recommendation {\r\n  margin-top: 12px;\r\n  padding: 12px;\r\n  border-left: 3px solid var(--report-accent);\r\n  background: color-mix(in srgb, var(--report-accent) 6%, var(--report-surface));\r\n}\r\n.recommendation h4 { margin: 0 0 4px; }\r\n.recommendation p { margin: 0; }\r\n\r\ndetails { margin-top: 12px; }\r\nsummary { width: fit-content; cursor: pointer; font-weight: 700; }\r\nsummary:focus-visible,\r\na:focus-visible,\r\nbutton:focus-visible {\r\n  outline: 3px solid var(--report-accent);\r\n  outline-offset: 3px;\r\n}\r\ndetails dl,\r\n.metadata {\r\n  margin-top: 12px;\r\n}\r\ndetails dl {\r\n  display: grid;\r\n  grid-template-columns: minmax(120px, 180px) minmax(0, 1fr);\r\n  gap: 8px 16px;\r\n  padding: 12px;\r\n  border-radius: 8px;\r\n  background: color-mix(in srgb, var(--report-muted) 5%, var(--report-surface));\r\n}\r\ndetails dd { margin: 0; }\r\npre {\r\n  margin: 0;\r\n  white-space: pre-wrap;\r\n  overflow-wrap: anywhere;\r\n  font: 0.82rem/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;\r\n}\r\n\r\n.category { margin-top: 16px; }\r\n.category h2 { font-size: 1rem; }\r\n.category__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 8px; }\r\n.observation { padding: 12px; }\r\n.observation--limited { border-style: dashed; }\r\n.observation__heading h3 { font-size: .92rem; overflow-wrap: anywhere; }\r\n.observation__status { color: var(--report-muted); font-size: .8rem; }\r\n.observation__value { margin: 10px 0 0; }\r\n.empty-state { color: var(--report-muted); }\r\n\r\n.issue-list {\r\n  display: grid;\r\n  gap: 10px;\r\n  margin: 0;\r\n  padding: 0;\r\n  list-style: none;\r\n}\r\n.issue-list li { display: grid; grid-template-columns: minmax(160px, 1fr) auto; gap: 4px 16px; padding: 12px; }\r\n.issue-list li span { color: var(--report-review); font-weight: 700; }\r\n.issue-list li p { grid-column: 1 / -1; margin: 4px 0 0; }\r\n.issue-list li small { grid-column: 1 / -1; color: var(--report-muted); }\r\n.metadata { grid-template-columns: repeat(2, minmax(0, 1fr)); }\r\n\r\n@media (max-width: 760px) {\r\n  .report { width: min(100% - 20px, 1120px); padding-block: 20px 40px; }\r\n  .report__header,\r\n  .section__heading { align-items: flex-start; }\r\n  .report__header { flex-direction: column; }\r\n  .section__heading { display: block; }\r\n  .section__heading p { text-align: left; margin-top: 4px; }\r\n  .overview__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }\r\n  .category__grid { grid-template-columns: 1fr; }\r\n  .metadata { grid-template-columns: 1fr; }\r\n}\r\n\r\n@media (max-width: 480px) {\r\n  .overview__grid,\r\n  .overview__counts { grid-template-columns: 1fr; }\r\n  .overview__counts { gap: 8px; }\r\n  .finding__header { flex-wrap: wrap; }\r\n  details dl { grid-template-columns: 1fr; }\r\n  .issue-list li { grid-template-columns: 1fr; }\r\n}\r\n\r\n@media (prefers-color-scheme: dark) {\r\n  :host {\r\n    --report-bg: #11171d;\r\n    --report-surface: #192129;\r\n    --report-text: #edf2f5;\r\n    --report-muted: #abb6c0;\r\n    --report-line: #33404b;\r\n    --report-accent: #82add1;\r\n    --report-action: #d58a87;\r\n    --report-review: #d1b46c;\r\n    --report-unknown: #bac4cc;\r\n    --report-pass: #79baa3;\r\n  }\r\n}\r\n\r\n@media (prefers-reduced-motion: reduce) {\r\n  * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }\r\n}\r\n';
 function isRecord(value) {
@@ -526,6 +823,14 @@ function auditErrorMessage(error) {
   if (typeof error === "string" && error.length > 0) return error;
   return "The local audit could not be completed.";
 }
+function updateCheckErrorMessage(error) {
+  if (error instanceof Error) return `Could not check for updates: ${error.message}`;
+  if (typeof error === "string" && error.length > 0) return `Could not check for updates: ${error}`;
+  return "Could not check for updates right now.";
+}
+function updatePromptMessage(currentVersion, nextVersion) {
+  return `Kagong ${nextVersion} is available (current version: ${currentVersion}). Do you want to download and install it now?`;
+}
 J.register(KagongReport);
 const bridge = {
   async runAudit() {
@@ -541,11 +846,18 @@ const stateMessage = document.querySelector("#audit-state-message");
 const reportElement = document.querySelector("#report");
 const runButton = document.querySelector("#run-audit");
 const exportButton = document.querySelector("#export-report");
+const updateStatus = document.querySelector("#update-status");
 let currentReport = null;
 function requireElements() {
-  if (!stateElement || !stateTitle || !stateMessage || !reportElement || !runButton || !exportButton) {
+  if (!stateElement || !stateTitle || !stateMessage || !reportElement || !runButton || !exportButton || !updateStatus) {
     throw new Error("The Kagong application shell is incomplete.");
   }
+}
+function setUpdateStatus(message, isError = false) {
+  requireElements();
+  updateStatus.textContent = message;
+  updateStatus.className = isError ? "app-bar__status app-bar__status--error" : "app-bar__status";
+  updateStatus.hidden = message.length === 0;
 }
 function showRunning() {
   requireElements();
@@ -615,7 +927,43 @@ async function exportReport() {
     exportButton.disabled = currentReport === null;
   }
 }
+async function checkForUpdatesAtStartup() {
+  setUpdateStatus("Checking for updates...");
+  try {
+    const update = await check();
+    if (!update) {
+      setUpdateStatus("App is up to date.");
+      return;
+    }
+    setUpdateStatus(`Update ${update.version} is available.`);
+    const installNow = await confirm(
+      updatePromptMessage(update.currentVersion, update.version),
+      {
+        title: "Update available",
+        kind: "info",
+        okLabel: "Install now",
+        cancelLabel: "Later"
+      }
+    );
+    if (!installNow) {
+      await update.close();
+      setUpdateStatus(`Update ${update.version} is available. You can install it on a later launch.`);
+      return;
+    }
+    setUpdateStatus(`Installing update ${update.version}...`);
+    await update.downloadAndInstall();
+  } catch (error) {
+    setUpdateStatus(updateCheckErrorMessage(error), true);
+  }
+}
+async function runStartupFlow() {
+  try {
+    await runAudit();
+  } finally {
+    await checkForUpdatesAtStartup();
+  }
+}
 requireElements();
 runButton.addEventListener("click", () => void runAudit());
 exportButton.addEventListener("click", () => void exportReport());
-void runAudit();
+void runStartupFlow();
