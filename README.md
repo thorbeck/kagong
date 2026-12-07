@@ -76,9 +76,9 @@ Use established web standards:
 
 Avoid frontend frameworks and third-party dependencies unless a concrete requirement justifies their introduction.
 
-The initial interface may be delivered as a self-contained HTML report that can be opened directly in a browser.
+The initial interface is delivered as a self-contained HTML report that can be opened directly in a browser.
 
-A PWA or native application shell may be considered later without requiring changes to the underlying data contract.
+The Windows desktop application uses Tauri v2 and the same report component. The native layer runs the existing local PowerShell audit and passes the versioned report to the web interface.
 
 ## Security checks
 
@@ -210,7 +210,7 @@ The first release should provide:
 
 Keep the initial implementation deliberately small.
 
-Additional platforms, historical reports, continuous monitoring, remediation and application packaging are future considerations.
+Additional platforms, historical reports, continuous monitoring and remediation are future considerations.
 
 ## Guiding principle
 
@@ -218,7 +218,32 @@ Trust the evidence, not the network.
 
 ## MVP usage
 
-The MVP runs with Windows PowerShell 5.1 or later. It does not require administrator privileges.
+The MVP runs on Windows with PowerShell 5.1 or later. It does not require administrator privileges.
+
+### Desktop application
+
+Install and launch the Kagong application. Kagong runs the audit automatically, displays the existing report interface, and provides controls to run the audit again or export a self-contained HTML report.
+
+The packaged application has no telemetry and makes no external request. It uses the installed Windows WebView2 runtime and invokes the bundled PowerShell collector locally.
+
+Development requires Node.js, npm, Rust 1.94 or later, and Visual Studio Build Tools with the C++ workload.
+
+```powershell
+npm install
+npm run tauri dev
+```
+
+Build the Windows installer:
+
+```powershell
+npm run tauri -- build
+```
+
+The installer is written to `src-tauri\target\release\bundle\nsis\`.
+
+### PowerShell and portable report
+
+The command-line workflow remains available without the desktop application.
 
 ```powershell
 powershell.exe -NoProfile -File .\scripts\Invoke-Kagong.ps1

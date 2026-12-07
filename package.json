@@ -1,18 +1,27 @@
 {
+  "name": "kagong",
+  "private": true,
+  "version": "0.1.0",
   "scripts": {
+    "build:app": "npm run build:report && vite build --config src/presentation/app/vite.config.ts",
     "build:report": "vite build --config src/presentation/report/vite.config.ts",
+    "dev:app": "npm run build:report && vite --config src/presentation/app/vite.config.ts",
     "dev:report": "vite --config src/presentation/report/vite.config.ts",
+    "tauri": "tauri",
     "test": "vitest run",
     "test:e2e": "playwright test"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
+    "@tauri-apps/cli": "^2.13.0",
     "@types/node": "^25.9.12",
     "typescript": "^5.9.3",
     "vite": "^7.3.8",
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-dialog": "^2.9.0",
     "@thorbeck/embla": "^2.0.1"
   }
 }

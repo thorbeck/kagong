@@ -12,6 +12,7 @@
     "noEmit": true
   },
   "include": [
+    "src/presentation/app/**/*.ts",
     "src/presentation/report/**/*.ts",
     "src/presentation/report/**/*.tsx",
     "src/presentation/report-contract.ts"

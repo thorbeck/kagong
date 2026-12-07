@@ -450,13 +450,17 @@
     return /* @__PURE__ */ d("main", { className: "report report--invalid", role: "main" }, /* @__PURE__ */ d("h1", null, "Report unavailable"), /* @__PURE__ */ d("p", null, "The embedded report data does not match a readable Kagong report contract."));
   }
   class KagongReport extends h {
+    static get observedAttributes() {
+      return ["report-data"];
+    }
     constructor() {
       super([sheet]);
     }
     render() {
       if (!this.shadowRoot) return;
       const dataElement = document.getElementById("kagong-report-data");
-      const report = parseReportJson(dataElement?.textContent ?? "");
+      const reportText = this.getAttribute("report-data") ?? dataElement?.textContent ?? "";
+      const report = parseReportJson(reportText);
       if (!report) {
         this.shadowRoot.replaceChildren(invalidReport());
         return;

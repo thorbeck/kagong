@@ -123,6 +123,10 @@ function invalidReport(): Node {
 }
 
 export class KagongReport extends EmblaComponent {
+  static get observedAttributes(): readonly string[] {
+    return ['report-data'];
+  }
+
   constructor() {
     super([sheet]);
   }
@@ -131,7 +135,8 @@ export class KagongReport extends EmblaComponent {
     if (!this.shadowRoot) return;
 
     const dataElement = document.getElementById('kagong-report-data');
-    const report = parseReportJson(dataElement?.textContent ?? '');
+    const reportText = this.getAttribute('report-data') ?? dataElement?.textContent ?? '';
+    const report = parseReportJson(reportText);
     if (!report) {
       this.shadowRoot.replaceChildren(invalidReport());
       return;

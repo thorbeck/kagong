@@ -1,0 +1,50 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "Kagong",
+  "version": "0.1.0",
+  "identifier": "com.thorbeck.kagong",
+  "build": {
+    "frontendDist": "../src/presentation/app/dist",
+    "devUrl": "http://127.0.0.1:1420",
+    "beforeDevCommand": "npm run dev:app",
+    "beforeBuildCommand": "npm run build:app"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Kagong",
+        "width": 1120,
+        "height": 800,
+        "resizable": true,
+        "fullscreen": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'none'; font-src 'none'; connect-src ipc: http://ipc.localhost; object-src 'none'; base-uri 'none'; form-action 'none'",
+      "devCsp": "default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'none'; font-src 'none'; connect-src 'self' ipc: http://ipc.localhost ws://127.0.0.1:1420; object-src 'none'; base-uri 'none'; form-action 'none'",
+      "freezePrototype": true
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "resources": {
+      "../scripts/Invoke-KagongApp.ps1": "powershell/scripts/Invoke-KagongApp.ps1",
+      "../src/Contract.ps1": "powershell/src/Contract.ps1",
+      "../src/Evaluate.ps1": "powershell/src/Evaluate.ps1",
+      "../src/Kagong.psd1": "powershell/src/Kagong.psd1",
+      "../src/Kagong.psm1": "powershell/src/Kagong.psm1",
+      "../src/Presenters.ps1": "powershell/src/Presenters.ps1",
+      "../src/Collectors/": "powershell/src/Collectors",
+      "../src/Evaluate/": "powershell/src/Evaluate",
+      "../src/presentation/report/dist/kagong-report.iife.js": "powershell/src/presentation/report/dist/kagong-report.iife.js"
+    }
+  }
+}

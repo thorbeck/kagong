@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Kagong</title>
+  <script type="module" crossorigin src="/assets/index-DgP9P0bS.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-DyEf6uPU.css">
+</head>
+<body>
+  <header class="app-bar">
+    <div>
+      <p class="app-bar__eyebrow">Local network audit</p>
+      <h1>Kagong</h1>
+    </div>
+    <div class="app-bar__actions">
+      <button id="run-audit" type="button">Run again</button>
+      <button id="export-report" type="button" class="button--primary" disabled>Export report</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="audit-state" class="audit-state" role="status" aria-live="polite">
+      <span class="audit-state__indicator" aria-hidden="true"></span>
+      <div>
+        <h2 id="audit-state-title">Collecting local evidence</h2>
+        <p id="audit-state-message">Kagong is checking the current network and device configuration.</p>
+      </div>
+    </section>
+    <kagong-report id="report" hidden></kagong-report>
+  </main>
+
+</body>
+</html>
